@@ -1,13 +1,10 @@
-package ternaryGEMM
+package gemacc.src.sim.naive
 
 import spinal.core._
 
 // We pass the matrix dimension (N) and the bit-width of our numbers as parameters
 class NaiveMatrixMult(val M: Int, val N: Int, val K: Int, val dataWidth: Int) extends Component {
   
-  // 1. Define the input and output sizes
-  // Multiplying two numbers doubles the bit width. 
-  // Adding N of those products together requires an extra log2(N) bits to prevent overflow.
   val outWidth = (dataWidth * 2) + log2Up(N)
 
   val io = new Bundle {
@@ -31,8 +28,6 @@ class NaiveMatrixMult(val M: Int, val N: Int, val K: Int, val dataWidth: Int) ex
         io.matrixA(i)(k) * io.matrixB(k)(j)
       }
       
-      // Use Scala's 'reduce' function to build an adder tree
-      // This automatically wires up the outputs of the multipliers into adders
       io.matrixC(i)(j) := products.reduce(_ + _).resized
     }
   }
