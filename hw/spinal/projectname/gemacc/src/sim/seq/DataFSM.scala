@@ -22,6 +22,18 @@ class MinimalBufferLoader extends Component {
     val done   = out Bool()
     val waitReached = out Bool() // Debug signal to check if we reach wait_buf state successfully
     val waitExited = out Bool() // Debug signal to check if we exited wait_buf state successfully
+    val dataReady = out Bool()
+    val readTarget = out Bool() 
+    val writeTarget = out Bool()
+    val readDataW1 = out Bits(512 bits)
+    val readDataX1 = out Bits(512 bits)
+    val readDataW2 = out Bits(512 bits)
+    val readDataX2 = out Bits(512 bits)
+    val readAddress = in UInt(6 bits)
+    val writeAddressY = in UInt(6 bits)
+    val writeDataY    = in Bits(512 bits)
+    val writeEnableY1 = in Bool()
+    val writeEnableY2 = in Bool()
   }
 
   // Instantiate ping and pong buffers
@@ -33,12 +45,21 @@ class MinimalBufferLoader extends Component {
   val bufferW2 = Mem(Bits(dataWidth bits), wordCount = entries4KB).simPublic()
   val bufferY2 = Mem(Bits(dataWidth bits), wordCount = entries4KB).simPublic()
 
+  bufferY1.write(address = io.writeAddressY, data = io.writeDataY, enable = io.writeEnableY1)
+  bufferY2.write(address = io.writeAddressY, data = io.writeDataY, enable = io.writeEnableY2)
+
 
   // Default Signal Values
   io.dataIn.ready := False
   io.done := False
   io.waitReached := False
   io.waitExited := False
+  //io.writeAddressY := False
+  
+   
+    
+  //val writeEnableY1 = in Bool()
+  //val writeEnableY2 = in Bool()
 
   val writeAddress = Reg(UInt(log2Up(entries4KB) bits)) init(0)
 
@@ -53,32 +74,39 @@ class MinimalBufferLoader extends Component {
   // Internal control signals/registers. These keep track of whether a buffer is already filled.
   val dataReady1 = RegInit(False)
   val dataReady2 = RegInit(False)
+  io.dataReady :=  dataReady1 || dataReady2
 
-  val readTarget = RegInit(False) // False := Buffer 1, True := Buffer 2
-  val writeTarget = RegInit(False)
+  //io.readTarget := RegInit(False) // False := Buffer 1, True := Buffer 2
+  //io.writeTarget := RegInit(False)
+
+  val readTargetReg  = RegInit(False)
+  val writeTargetReg = RegInit(False)
+
+  io.readTarget  := readTargetReg
+  io.writeTarget := writeTargetReg
   
   val bufferAvailable = Bool() 
-  bufferAvailable := (!writeTarget && !dataReady1) || (writeTarget && !dataReady2) // buffer we want to write to is not full  
+  bufferAvailable := (!io.writeTarget && !dataReady1) || (io.writeTarget && !dataReady2) // buffer we want to write to is not full  
 
   // Connect memory write ports to our signals
   bufferX1.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableX1)
   bufferW1.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableW1)
-  bufferY1.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableY1)
+  //bufferY1.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableY1)
 
   bufferX2.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableX2)
   bufferW2.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableW2)
-  bufferY2.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableY2)
+  //bufferY2.write(address = writeAddress, data = io.dataIn.payload, enable = writeEnableY2)
 
 
 // global signal 
   when(io.readDone) {
-    when(!readTarget) { 
+    when(!io.readTarget) { 
       dataReady1 := False
     } otherwise {
       dataReady2 := False
     }
     // Flip the read pointer to the other buffer
-    readTarget := !readTarget 
+    // readTargetReg := !readTargetReg enable once PE actually goes through full buffer
   }
 
   // FSM
@@ -125,7 +153,7 @@ class MinimalBufferLoader extends Component {
       io.dataIn.ready := True 
       io.waitExited := True
       when(io.dataIn.fire) {  // "fire" means valid and ready are both True
-        when(!writeTarget) {
+        when(!io.writeTarget) {
         writeEnableX1 := True  
         } otherwise {
         writeEnableX2 := True 
@@ -143,7 +171,7 @@ class MinimalBufferLoader extends Component {
     LOAD_W.whenIsActive {
       io.dataIn.ready := True
       when(io.dataIn.fire) {
-        when(!writeTarget) {
+        when(!io.writeTarget) {
         writeEnableW1 := True  
         } otherwise {
         writeEnableW2 := True 
@@ -153,11 +181,12 @@ class MinimalBufferLoader extends Component {
         
         when(beatCounter.willOverflowIfInc) {
           writeAddress := 0
-          goto(LOAD_Y)
+          //goto(LOAD_Y)
+          goto(DONE)
         }
       }
     }
-
+/* 
     LOAD_Y.whenIsActive {
       io.dataIn.ready := True
       when(io.dataIn.fire) {
@@ -174,15 +203,15 @@ class MinimalBufferLoader extends Component {
           goto(DONE)
         }
       }
-    }
+    } */
     DONE.onEntry {
-      when(!writeTarget) {
+      when(!io.writeTarget) {
         dataReady1 := True
       } otherwise {
         dataReady2 := True
       }
       
-      writeTarget := !writeTarget 
+     writeTargetReg := !writeTargetReg
     }
 
     DONE.whenIsActive {
@@ -193,6 +222,10 @@ class MinimalBufferLoader extends Component {
       }
     }
   }
+  io.readDataW1 := bufferW1.readAsync(io.readAddress)
+  io.readDataX1 := bufferX1.readAsync(io.readAddress)
+  io.readDataW2 := bufferW2.readAsync(io.readAddress)
+  io.readDataX2 := bufferX2.readAsync(io.readAddress)
 }
 
 object BufferLoaderTestbench extends App {

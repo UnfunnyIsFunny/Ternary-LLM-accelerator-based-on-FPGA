@@ -1,0 +1,162 @@
+[info] welcome to sbt 1.10.2 (Arch Linux Java 1.8.0_482)
+[info] loading settings for project custom_code-build from plugins.sbt ...
+[info] loading project definition from /home/Chris/Documents/Bachelor Thesis/Custom_Code/project
+[info] loading settings for project projectname from build.sbt ...
+[info] set current project to myproject (in build file:/home/Chris/Documents/Bachelor%20Thesis/Custom_Code/)
+[info] compiling 1 Scala source to /home/Chris/Documents/Bachelor Thesis/Custom_Code/target/scala-2.13/classes ...
+[info] done compiling
+[info] running (fork) gemacc.src.sim.seq.TopLevelTestbench 
+[info] [Runtime] SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
+[info] [Runtime] JVM max memory : 8830.5MiB
+[info] [Runtime] Current date : 2026.03.24 18:54:01
+[info] [Progress] at 0.000 : Elaborate components
+[info] [Progress] at 0.560 : Checks and transforms
+[info] spinal.core.SpinalExit$.apply(Misc.scala:459)
+[info] spinal.core.SpinalError$.apply(Misc.scala:514)
+[info] spinal.core.internals.PhaseContext.checkPendingErrors(Phase.scala:178)
+[info] spinal.core.internals.PhaseContext.doPhase(Phase.scala:194)
+[info] spinal.core.internals.SpinalVerilogBoot$.$anonfun$singleShot$12(Phase.scala:3528)
+[info] spinal.core.internals.SpinalVerilogBoot$.$anonfun$singleShot$12$adapted(Phase.scala:3526)
+[info] scala.collection.IterableOnceOps.foreach(IterableOnce.scala:619)
+[info] scala.collection.IterableOnceOps.foreach$(IterableOnce.scala:617)
+[info] scala.collection.AbstractIterable.foreach(Iterable.scala:935)
+[info] spinal.core.internals.SpinalVerilogBoot$.$anonfun$singleShot$7(Phase.scala:3526)
+[info] spinal.core.ScopeProperty$.sandbox(ScopeProperty.scala:71)
+[info] spinal.core.internals.SpinalVerilogBoot$.singleShot(Phase.scala:3457)
+[info] spinal.core.internals.SpinalVerilogBoot$.apply(Phase.scala:3426)
+[info] spinal.core.Spinal$.apply(Spinal.scala:468)
+[info] spinal.core.SpinalConfig.generateVerilog(Spinal.scala:226)
+[info] spinal.core.sim.SpinalSimConfig.compileCloned(SimBootstraps.scala:990)
+[info] spinal.core.sim.SpinalSimConfig.compile(SimBootstraps.scala:954)
+[info] gemacc.src.sim.seq.TopLevelTestbench$.delayedEndpoint$gemacc$src$sim$seq$TopLevelTestbench$1(TopLevel.scala:149)
+[info] gemacc.src.sim.seq.TopLevelTestbench$delayedInit$body.apply(TopLevel.scala:147)
+[info] scala.Function0.apply$mcV$sp(Function0.scala:42)
+[info] scala.Function0.apply$mcV$sp$(Function0.scala:42)
+[info] scala.runtime.AbstractFunction0.apply$mcV$sp(AbstractFunction0.scala:17)
+[info] scala.App.$anonfun$main$1(App.scala:98)
+[info] scala.App.$anonfun$main$1$adapted(App.scala:98)
+[info] scala.collection.IterableOnceOps.foreach(IterableOnce.scala:619)
+[info] scala.collection.IterableOnceOps.foreach$(IterableOnce.scala:617)
+[info] scala.collection.AbstractIterable.foreach(Iterable.scala:935)
+[info] scala.App.main(App.scala:98)
+[info] scala.App.main$(App.scala:96)
+[info] gemacc.src.sim.seq.TopLevelTestbench$.main(TopLevel.scala:147)
+[info] gemacc.src.sim.seq.TopLevelTestbench.main(TopLevel.scala)
+[info] **********************************************************************************************
+[info] [Warning] Elaboration failed (7 errors).
+[info]           Spinal will restart with scala trace to help you to find the problem.
+[info] **********************************************************************************************
+[info] [Progress] at 0.720 : Elaborate components
+[info] [Progress] at 0.755 : Checks and transforms
+[error] Exception in thread "main" spinal.core.SpinalExit: 
+[error]  Error detected in phase PhaseCheckHierarchy
+[error] ********************************************************************************
+[error] ********************************************************************************
+[error] HIERARCHY VIOLATION (read access):
+[error]   Attempted to read signal '(toplevel/writeAddress :  UInt[6 bits])' (an instance of UInt),
+[error]   which is defined in component 'toplevel' with direction 'directionless',
+[error]   but is not readable from component 'bufferLoader' (parent: 'toplevel').
+[error]   (Accessed by statement: 'null')
+[error] To be readable from component 'bufferLoader' (parent: 'toplevel'), this signal must satisfy one of the following:
+[error]   1. Be any signal (directionless, in, out, or inout) defined directly within component 'bufferLoader' (parent: 'toplevel').
+[error]   2. Be an 'in', 'out', or 'inout' port of a direct child component of component 'bufferLoader' (parent: 'toplevel').
+[error] Location of read:
+[error] ???
+[error] ********************************************************************************
+[error] ********************************************************************************
+[error] HIERARCHY VIOLATION (read access):
+[error]   Attempted to read signal '(toplevel/??? :  Bits[? bits])' (an instance of Bits),
+[error]   which is defined in component 'toplevel' with direction 'directionless',
+[error]   but is not readable from component 'bufferLoader' (parent: 'toplevel').
+[error]   (Accessed by statement: 'null')
+[error] To be readable from component 'bufferLoader' (parent: 'toplevel'), this signal must satisfy one of the following:
+[error]   1. Be any signal (directionless, in, out, or inout) defined directly within component 'bufferLoader' (parent: 'toplevel').
+[error]   2. Be an 'in', 'out', or 'inout' port of a direct child component of component 'bufferLoader' (parent: 'toplevel').
+[error] Location of read:
+[error] ???
+[error] ********************************************************************************
+[error] ********************************************************************************
+[error] HIERARCHY VIOLATION (read access):
+[error]   Attempted to read signal '(toplevel/writeEnableY1 :  Bool)' (an instance of Bool),
+[error]   which is defined in component 'toplevel' with direction 'directionless',
+[error]   but is not readable from component 'bufferLoader' (parent: 'toplevel').
+[error]   (Accessed by statement: 'null')
+[error] To be readable from component 'bufferLoader' (parent: 'toplevel'), this signal must satisfy one of the following:
+[error]   1. Be any signal (directionless, in, out, or inout) defined directly within component 'bufferLoader' (parent: 'toplevel').
+[error]   2. Be an 'in', 'out', or 'inout' port of a direct child component of component 'bufferLoader' (parent: 'toplevel').
+[error] Location of read:
+[error] ???
+[error] ********************************************************************************
+[error] ********************************************************************************
+[error] HIERARCHY VIOLATION (read access):
+[error]   Attempted to read signal '(toplevel/writeAddress :  UInt[6 bits])' (an instance of UInt),
+[error]   which is defined in component 'toplevel' with direction 'directionless',
+[error]   but is not readable from component 'bufferLoader' (parent: 'toplevel').
+[error]   (Accessed by statement: 'null')
+[error] To be readable from component 'bufferLoader' (parent: 'toplevel'), this signal must satisfy one of the following:
+[error]   1. Be any signal (directionless, in, out, or inout) defined directly within component 'bufferLoader' (parent: 'toplevel').
+[error]   2. Be an 'in', 'out', or 'inout' port of a direct child component of component 'bufferLoader' (parent: 'toplevel').
+[error] Location of read:
+[error] ???
+[error] ********************************************************************************
+[error] ********************************************************************************
+[error] HIERARCHY VIOLATION (read access):
+[error]   Attempted to read signal '(toplevel/??? :  Bits[? bits])' (an instance of Bits),
+[error]   which is defined in component 'toplevel' with direction 'directionless',
+[error]   but is not readable from component 'bufferLoader' (parent: 'toplevel').
+[error]   (Accessed by statement: 'null')
+[error] To be readable from component 'bufferLoader' (parent: 'toplevel'), this signal must satisfy one of the following:
+[error]   1. Be any signal (directionless, in, out, or inout) defined directly within component 'bufferLoader' (parent: 'toplevel').
+[error]   2. Be an 'in', 'out', or 'inout' port of a direct child component of component 'bufferLoader' (parent: 'toplevel').
+[error] Location of read:
+[error] ???
+[error] ********************************************************************************
+[error] ********************************************************************************
+[error] HIERARCHY VIOLATION (read access):
+[error]   Attempted to read signal '(toplevel/writeEnableY1 :  Bool)' (an instance of Bool),
+[error]   which is defined in component 'toplevel' with direction 'directionless',
+[error]   but is not readable from component 'bufferLoader' (parent: 'toplevel').
+[error]   (Accessed by statement: 'null')
+[error] To be readable from component 'bufferLoader' (parent: 'toplevel'), this signal must satisfy one of the following:
+[error]   1. Be any signal (directionless, in, out, or inout) defined directly within component 'bufferLoader' (parent: 'toplevel').
+[error]   2. Be an 'in', 'out', or 'inout' port of a direct child component of component 'bufferLoader' (parent: 'toplevel').
+[error] Location of read:
+[error] ???
+[error] ********************************************************************************
+[error] ********************************************************************************
+[error] Design's errors are listed above.
+[error] SpinalHDL compiler exit stack : 
+[error] 	at spinal.core.SpinalExit$.apply(Misc.scala:459)
+[error] 	at spinal.core.SpinalError$.apply(Misc.scala:514)
+[error] 	at spinal.core.internals.PhaseContext.checkPendingErrors(Phase.scala:178)
+[error] 	at spinal.core.internals.PhaseContext.doPhase(Phase.scala:194)
+[error] 	at spinal.core.internals.SpinalVerilogBoot$.$anonfun$singleShot$12(Phase.scala:3528)
+[error] 	at spinal.core.internals.SpinalVerilogBoot$.$anonfun$singleShot$12$adapted(Phase.scala:3526)
+[error] 	at scala.collection.IterableOnceOps.foreach(IterableOnce.scala:619)
+[error] 	at scala.collection.IterableOnceOps.foreach$(IterableOnce.scala:617)
+[error] 	at scala.collection.AbstractIterable.foreach(Iterable.scala:935)
+[error] 	at spinal.core.internals.SpinalVerilogBoot$.$anonfun$singleShot$7(Phase.scala:3526)
+[error] 	at spinal.core.ScopeProperty$.sandbox(ScopeProperty.scala:71)
+[error] 	at spinal.core.internals.SpinalVerilogBoot$.singleShot(Phase.scala:3457)
+[error] 	at spinal.core.internals.SpinalVerilogBoot$.apply(Phase.scala:3452)
+[error] 	at spinal.core.Spinal$.apply(Spinal.scala:468)
+[error] 	at spinal.core.SpinalConfig.generateVerilog(Spinal.scala:226)
+[error] 	at spinal.core.sim.SpinalSimConfig.compileCloned(SimBootstraps.scala:990)
+[error] 	at spinal.core.sim.SpinalSimConfig.compile(SimBootstraps.scala:954)
+[error] 	at gemacc.src.sim.seq.TopLevelTestbench$.delayedEndpoint$gemacc$src$sim$seq$TopLevelTestbench$1(TopLevel.scala:149)
+[error] 	at gemacc.src.sim.seq.TopLevelTestbench$delayedInit$body.apply(TopLevel.scala:147)
+[error] 	at scala.Function0.apply$mcV$sp(Function0.scala:42)
+[error] 	at scala.Function0.apply$mcV$sp$(Function0.scala:42)
+[error] 	at scala.runtime.AbstractFunction0.apply$mcV$sp(AbstractFunction0.scala:17)
+[error] 	at scala.App.$anonfun$main$1(App.scala:98)
+[error] 	at scala.App.$anonfun$main$1$adapted(App.scala:98)
+[error] 	at scala.collection.IterableOnceOps.foreach(IterableOnce.scala:619)
+[error] 	at scala.collection.IterableOnceOps.foreach$(IterableOnce.scala:617)
+[error] 	at scala.collection.AbstractIterable.foreach(Iterable.scala:935)
+[error] 	at scala.App.main(App.scala:98)
+[error] 	at scala.App.main$(App.scala:96)
+[error] 	at gemacc.src.sim.seq.TopLevelTestbench$.main(TopLevel.scala:147)
+[error] 	at gemacc.src.sim.seq.TopLevelTestbench.main(TopLevel.scala)
+[error] Nonzero exit code returned from runner: 1
+[error] (Compile / runMain) Nonzero exit code returned from runner: 1
+[error] Total time: 10 s, completed Mar 24, 2026 6:54:02 PM
