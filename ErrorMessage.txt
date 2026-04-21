@@ -1,0 +1,1 @@
+[info] welcome to sbt 1.10.2 (Arch Linux Java 1.8.0_482)

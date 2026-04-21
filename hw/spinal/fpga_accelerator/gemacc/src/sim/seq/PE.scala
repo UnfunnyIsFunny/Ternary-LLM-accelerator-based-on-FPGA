@@ -1,0 +1,71 @@
+package gemacc.src.sim.seq
+import gemacc.src.sim.seq.Params
+import spinal.core._
+import spinal.lib._
+import spinal.lib.fsm._
+import spinal.core.sim._
+
+
+class PE(inputWidth: Int = 8, accumWidth: Int = 32) extends Component {
+  
+  val Params = new Params()
+  val K_TILE = Params.K_TILE
+  val M_TILE = Params.M_TILE
+  val N_TILE = Params.N_TILE
+
+  val io = new Bundle {
+    val x_tile = in Vec(Vec(UInt(8 bits), M_TILE), K_TILE)
+    val w_tile = in Vec(Vec(UInt(8 bits), K_TILE), N_TILE)
+    val enable = in Bool()
+    val clear  = in Bool()
+    val stream = in Bool()
+    val readDone = out Bool()
+    val computeDone = out Bool()
+    // Data Output 
+    //val outSum = out UInt(accumWidth bits)
+    val outputTile = out Vec(Vec(UInt(32 bits), N_TILE), M_TILE)
+    
+  }
+
+  val computedTile =  Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
+  io.outputTile := computedTile
+
+  val x_tile = Reg(Vec(Vec(UInt(8 bits), M_TILE), K_TILE)) 
+  val w_tile = Reg(Vec(Vec(UInt(8 bits), K_TILE), N_TILE)) 
+
+  io.readDone := False
+  io.computeDone := False
+
+
+  when(io.stream){
+    w_tile := io.w_tile
+    x_tile := io.x_tile
+    io.readDone := True
+  }
+
+  //val accumulator = Reg(UInt(accumWidth bits)) init(0)
+  //val multResult = x * w
+
+  when(io.clear) {
+    //accumulator := 0
+  } elsewhen(io.enable) {
+  for(m <- 0 until M_TILE) {
+    for(n <- 0 until N_TILE) {
+        val k_multiplications = for(k <- 0 until K_TILE) yield {
+        x_tile(m)(k) * w_tile(k)(n)
+      }
+      
+      computedTile(m)(n) := (k_multiplications.reduceBalancedTree(_ + _)).resized
+    }
+  }
+  io.computeDone := True
+}
+  /* when(beatCounter.willOverflowIfInc) { // If we just hit 64 beats (4 KB)
+          writeAddress := 0
+          goto(LOAD_W)
+        } */
+
+  // 4. Output wiring
+  //io.outSum := accumulator
+
+}
