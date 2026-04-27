@@ -15,12 +15,12 @@ class PingPongBuffer extends Component {
   val N_TILE = Params.N_TILE
 
   
-  val xTileWidth = M_TILE * K_TILE * 8
-  val wTileWidth = K_TILE * N_TILE * 8
-  val yTileWidth = M_TILE * N_TILE * 32
-
-  val streamWidth = 512 
-  val numTiles = 64 
+  val xTileWidth = M_TILE * K_TILE * Params.XdataBits
+  val wTileWidth = K_TILE * N_TILE * Params.WdataBits
+  val yTileWidth = M_TILE * N_TILE * 32 //(Params.XdataBits + Params.WdataBits + log2Up(Params.K)+Params.guardBits)
+// 32 bit accumulator width to protect from overflows
+  val streamWidth = Params.streamWidth 
+  val numTiles = Params.numTiles 
 
   val io = new Bundle {
     val dataIn = slave Stream(Bits(streamWidth bits))

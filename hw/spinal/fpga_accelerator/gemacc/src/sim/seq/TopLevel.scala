@@ -15,7 +15,10 @@ import java.io.PrintWriter
 import java.io.File
 
 
-class TopLevel extends Component {
+// TO:DO 
+// inputType from TileIO, change it for X, W and Y
+// set up buffer and PE's for mapping
+class TopLevel(conf: SystemConfig) extends Component {
 
   val Params = new Params()
 
@@ -25,18 +28,16 @@ class TopLevel extends Component {
 
   val NUM_PE = Params.NUM_PE
 
-  val dataWidth = 512
-  val bytesPerBeat = dataWidth / 8          // 64 Bytes
-  val entries4KB = 4096 / bytesPerBeat 
+  val dataWidth = conf.wTileIOChunk         
+  val bytesPerBeat = dataWidth / 8  
+  //val bufSize = Params.bufSize / bytesPerBeat
   
-  // Logic for write-back
-  val packReg     = Reg(Bits(512 bits)) init(0)
-  //val packCounter = Counter(dataWidth/32) // Pe output is 32 bits and we want to fit it into the dataWidth
+  val packReg     = Reg(Bits(dataWidth bits)) init(0)
   val writeAddress = Reg(UInt(log2Up(64) bits)) init(0)
   
   val io = new Bundle {
-    val streamIn = slave Stream(Bits(512 bits))
-    val startRun = in Bool()
+    val tile = new TilePEIO(conf)
+
     val dataReady = out Bool()
     val readTarget = out Bool()
     val writeTarget = out Bool()
@@ -48,57 +49,52 @@ class TopLevel extends Component {
     val writeDone = out Bool()
     val reachedWait = out Bool()
     val reachedLoad = out Bool()
-    //val stream = out Vec()
   }
+
+  io.tile.outputData.valid := False
+  io.tile.outputData.payload := packReg
+  io.tile.outputRow := 0
+  io.tile.outputCol := 0
+  io.tile.outputNum := 0
+  io.tile.compStart := False
+  io.tile.compEnd := False
 
   io.writeDone := False
   io.reachedWait := False
   io.reachedLoad := False
   io.startAccumulate := False
 
-
   val bufferLoader = new PingPongBuffer()
   val tileTree = new TileTree(N_TILE=N_TILE, M_TILE=M_TILE, NUM_PE=NUM_PE)
   
-  //val PE = new PE(inputWidth = 8, accumWidth = 32)
-  var MATRIX_SIZE = 16 // number of elements in square matrix
-  val cnt_N = Counter(MATRIX_SIZE / N_TILE)
-  val cnt_K = Counter(MATRIX_SIZE / K_TILE) // THIS WILL BE ADDED TO CONFIG FILE!
-  val cnt_M = Counter(MATRIX_SIZE / M_TILE)
+  var N = Params.N
+  var K = Params.K
+  var M = Params.M
+  val cnt_N = Counter(N / N_TILE)
+  val cnt_K = Counter(K / K_TILE) 
+  val cnt_M = Counter(M / M_TILE)
 
-  //cnt_buf counts which tile we're at along the buffer.
-  val cnt_buf = Reg(UInt(log2Up(entries4KB) bits)) init(0) // should be in config file, equivalent to numTiles parameter in DATAFSM
-  val local_cnt_buf = Reg(UInt(log2Up(entries4KB)+1 bits)) init(0)
+  val cnt_buf = Reg(UInt(log2Up(Params.numTiles) bits)) init(0)
+  //val local_cnt_buf = Reg(UInt(log2Up(bufSize)+1 bits)) init(0)
   cnt_buf.simPublic()
 
-  //val isFull = io.computeDone && packCounter.willOverflowIfInc 
-
   val bufferDrained = Bool()
-  bufferDrained := local_cnt_buf === entries4KB
+  bufferDrained := cnt_buf === Params.numTiles-1
 
-  bufferLoader.io.start := io.startRun
-  bufferLoader.io.dataIn << io.streamIn 
+  bufferLoader.io.start := io.tile.loadStart
+  bufferLoader.io.dataIn << io.tile.inputData 
 
-
-  
-  //io.x := Reg(Vec(Vec(UInt(32 bits), M_TILE), K_TILE))
-  //io.w := Reg(Vec(Vec(UInt(32 bits), K_TILE), N_TILE))
   io.enable := False
-
-  // initialize Array of processing Elements, in this case one PE per Tile
   
-  // Signal to track when entire matmul is finished
   val matmulFinished = Bool()
   matmulFinished := cnt_K.willOverflowIfInc && cnt_N.willOverflowIfInc && cnt_M.willOverflowIfInc
 
-
   val accumulateDone = tileTree.io.accumulateDone
 
-
-  val dataStreamedToPE = RegInit(False) //DEBUG
+  val dataStreamedToPE = RegInit(False) 
   dataStreamedToPE.simPublic()
 
-  val dataWasReady = RegInit(False) // debug
+  val dataWasReady = RegInit(False) 
   dataWasReady.simPublic()
 
   io.dataReady := bufferLoader.io.dataReady
@@ -108,12 +104,8 @@ class TopLevel extends Component {
   val writeData = packReg
   packReg.simPublic()
 
-  val w_word = Bits(Params.K_TILE * Params.N_TILE * 8 bits)
-  val x_word = Bits(Params.M_TILE * Params.K_TILE * 8 bits)
-
-  //val writeEnableY1 = RegNext(isDraining && !io.writeTarget) init(False)
-  //val writeEnableY2 = RegNext(isDraining && io.writeTarget) init(False)
-
+  val w_word = Bits((Params.K_TILE * Params.N_TILE * conf.WdataBits) bits)
+  val x_word = Bits((Params.M_TILE * Params.K_TILE * conf.XdataBits) bits)
   bufferLoader.io.writeAddressY := writeAddress
   bufferLoader.io.writeDataY    := packReg
   
@@ -121,19 +113,17 @@ class TopLevel extends Component {
 
   tileTree.io.startAccumulate := io.startAccumulate
 
-  //x_word and w_word load a full tile EACH
   when(!io.readTarget) {
-                w_word := bufferLoader.io.readDataW1
-                x_word := bufferLoader.io.readDataX1
-            } otherwise {
-                w_word := bufferLoader.io.readDataW2
-                x_word := bufferLoader.io.readDataX2
-            }
+      w_word := bufferLoader.io.readDataW1
+      x_word := bufferLoader.io.readDataX1
+  } otherwise {
+      w_word := bufferLoader.io.readDataW2
+      x_word := bufferLoader.io.readDataX2
+  }
 
   val x_flat = x_word.subdivideIn(8 bits).map(_.asUInt)
   val w_flat = w_word.subdivideIn(8 bits).map(_.asUInt)
 
-  // assume row major packing (row 0 is elements 0-7, row 1 is 8-15, etc.)
   val x_tile = Vec(
     for(m <- 0 until M_TILE) yield {
       Vec(
@@ -153,14 +143,12 @@ class TopLevel extends Component {
   io.x := x_tile
   val peArray = new Array[PE](Params.NUM_PE)
   
-
   for (i <- 0 until Params.NUM_PE){
     val PE_i = new PE(inputWidth = 8, accumWidth = 32)
     PE_i.io.x_tile := x_tile
     PE_i.io.w_tile := w_tile
     PE_i.io.enable := io.enable
-    PE_i.io.clear := io.startRun
-    //PE_i.io.stream := stream(i)
+    PE_i.io.clear := io.tile.loadStart 
     peArray(i) = PE_i
   }
 
@@ -170,25 +158,20 @@ class TopLevel extends Component {
   stream.foreach(_ := False)
   
   val currentPE = Counter(0 until Params.NUM_PE)
-  //val 
 
   when(io.dataReady) {
     dataWasReady := True
   }
 
-  // Collect all computeDone signals into vector
   val allcomputeDones = Vec(peArray.map(_.io.computeDone))
   val allReadDones = Vec(peArray.map(_.io.readDone))
-
   
-  // This means all PE's finished
   val globalcomputeDone = allcomputeDones.asBits.andR
   val readDone = allReadDones.asBits.orR
 
   bufferLoader.io.readDone := globalcomputeDone
 
   io.finalSum := tileTree.io.finalSumTile
-
 
   val fsm = new StateMachine {
     val IDLE   = new State with EntryPoint
@@ -199,15 +182,12 @@ class TopLevel extends Component {
     val FLUSH_Y = new State
     val NEXT = new State
     val DONE = new State
-
     
     IDLE.whenIsActive {
-
         when(matmulFinished){
             goto(DONE)
         }
-        .elsewhen(io.startRun){
-
+        .elsewhen(io.tile.loadStart){ 
             goto(LOADING)
         }
     }
@@ -215,7 +195,7 @@ class TopLevel extends Component {
         io.reachedLoad := True
         stream(currentPE) := True
     
-        when(bufferDrained){
+        when(bufferDrained && !currentPE.willOverflowIfInc){
             cnt_buf := 0    
             goto(DRAIN_Y) 
         }
@@ -225,7 +205,7 @@ class TopLevel extends Component {
         }
         .elsewhen(io.dataReady && cnt_buf === 0 || io.dataReady && readDone || cnt_buf > 0 && readDone){
           cnt_buf := cnt_buf + 1
-          local_cnt_buf := local_cnt_buf + 1
+          //local_cnt_buf := local_cnt_buf + 1
           cnt_K.increment()
 
           currentPE.increment()
@@ -237,8 +217,8 @@ class TopLevel extends Component {
     WAIT_PE.whenIsActive{
         io.reachedWait := True
         io.enable := True
-        
-        // Wait for PEs to multiply
+        io.tile.compStart := True 
+
         when(globalcomputeDone){
             goto(WAIT_ACCUM)
         }
@@ -247,22 +227,21 @@ class TopLevel extends Component {
     WAIT_ACCUM.whenIsActive{
         currentPE := 0
         io.startAccumulate := True
+        io.tile.compStart := True  
 
         when(accumulateDone){ 
           when(cnt_K.willOverflowIfInc) {
-
              cnt_K.clear()
              goto(DRAIN_Y)
           } otherwise {
-
              goto(LOADING)
           }
         }
     }
 
     DRAIN_Y.whenIsActive{
-        
         packReg := io.finalSum.asBits 
+        io.tile.outputData.valid := True 
 
         cnt_N.increment()
         when(cnt_N.willOverflowIfInc) {
@@ -280,120 +259,24 @@ class TopLevel extends Component {
         }
     }
     FLUSH_Y.whenIsActive {
-       
         goto(DONE)
     }
 
     DONE.whenIsActive{
       io.writeDone := True
-      // Wait for testbench/CPU to drop start signal before resetting to IDLE
-      when(!io.startRun) {
+      io.tile.compEnd := True 
+
+      when(!io.tile.loadStart) { 
         goto(IDLE)
       }
     }
   }
-  // OLD VERSION: 
-   /*  LOADING.whenIsActive{
-        io.reachedLoad := True
-        //for ( i<-0 until Params.NUM_PE){  
-        
-        stream(currentPE) := True
-        when(bufferDrained){
-            goto(DRAIN_Y)
-        }
-        .elsewhen(currentPE.willOverflowIfInc){
-          // Increment cnt_K with every loaded tile
-          goto(WAIT_PE)
-        }
-        .elsewhen(io.dataReady && cnt_buf === 0 || io.dataReady && readDone || cnt_buf > 0 && readDone){
-          cnt_buf := cnt_buf + 1
-          local_cnt_buf := local_cnt_buf + 1
-          currentPE.increment()
-           // this should be incremented by K_TILE and not just by 1!
-          
-          // When cnt_K is fully filled, increment cnt_N
-          when(!matmulFinished){
-            when(cnt_K.willOverflowIfInc){
-              cnt_K.clear()
-              when(cnt_N.willOverflowIfInc){
-                cnt_N.clear()
-                when(cnt_M.willOverflowIfInc){
-                  cnt_M.clear()
-                }
-                .otherwise{
-                  cnt_M.increment()
-                }
-              }
-              .otherwise{
-                cnt_N.increment()
-              }
-              
-              // When cnt_N is fully filled, increment cnt_M
-              
-            }
-            .otherwise{
-              cnt_K.increment()
-            }
-          }
-          goto(LOADING)
-        }
-        /*
-        .elsewhen(globalcomputeDone && cnt_buf === entries4KB-1){
-          local_cnt_buf := local_cnt_buf + 1
-          goto(WAIT_PE)
-        }
-        .elsewhen(globalcomputeDone || cnt_buf > 0){
-            dataStreamedToPE := True
-
-            //cnt_buf := cnt_buf + 1
-            //local_cnt_buf := local_cnt_buf + 1
-
-            goto(WAIT_PE)
-         }*/
-    }
-
-    WAIT_PE.whenIsActive{
-        io.reachedWait := True
-        // Consider pre-fetch here
-        io.enable := True
-        when(globalcomputeDone){
-            // tigger accumulator, wait for accumulator then go back to loading weights
-            goto(WAIT_ACCUM)
-        }
-    }
-
-    WAIT_ACCUM.whenIsActive{
-        currentPE:=0
-        io.startAccumulate := True
-
-        when(accumulateDone){
-          goto(LOADING)
-        }
-
-    }
-
-    DRAIN_Y.whenIsActive{
-        cnt_buf := 0    
-        // write output Tile to Y
-    
-        // write output Tile to Y
-        packReg := io.finalSum.asBits 
-        
-
-        //packCounter.increment()
-        goto(IDLE)
-        // question: go back to idle, write back value to hbm/global buffer AND then wait for start signal again?
-        
-    }
-    DONE.whenIsActive{
-      io.writeDone := True
-    }
-  } */
+  
   val isDraining = fsm.isActive(fsm.DRAIN_Y)
   tileTree.io.clear := isDraining
   
-  val writeEnableY1 = RegNext(isDraining && !io.readTarget) init(False) // reg next to ensure we dont write back junk data
-  val writeEnableY2 = RegNext(isDraining && io.readTarget) init(False) // we should add a signal for when writeback is done
+  val writeEnableY1 = RegNext(isDraining && !io.readTarget) init(False) 
+  val writeEnableY2 = RegNext(isDraining && io.readTarget) init(False) 
 
   bufferLoader.io.writeEnableY1 := writeEnableY1
   bufferLoader.io.writeEnableY2 := writeEnableY2
@@ -401,13 +284,22 @@ class TopLevel extends Component {
   bufferLoader.bufferY2.simPublic()
 
   when(writeEnableY1 || writeEnableY2) {
-          writeAddress := writeAddress + 1
-      }
+      writeAddress := writeAddress + 1
+  }
 }
+import spinal.core.sim._
+import scala.util.Random
+import java.io.PrintWriter
+import java.io.File
+import scala.util.control.Breaks._
 
 object TopLevelTestbench extends App {
   
-  SimConfig.withWave.compile(new TopLevel).doSim { dut =>
+  val testConfig = new SystemConfig {
+    override val wTileIOChunk = 512 
+  }
+
+  SimConfig.withWave.compile(new TopLevel(testConfig)).doSim { dut =>
     
     val num_tests = 1
     var success = 0
@@ -416,23 +308,20 @@ object TopLevelTestbench extends App {
     
     for(testIdx <- 0 until num_tests){
       
-      dut.io.startRun #= false
-      dut.io.streamIn.valid #= false
-      dut.io.streamIn.payload #= 0
+      dut.io.tile.loadStart #= false
+      dut.io.tile.inputData.valid #= false
+      dut.io.tile.inputData.payload #= 0
       dut.clockDomain.waitSampling(5)
 
-      // 1. Define full 16x16 Matrices (which perfectly break into 4x4 grid of 4x4 tiles)
       val MATRIX_SIZE = 16
       val matrixX = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(5))
       val matrixW = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(5))
 
-      // 2. Software Reference Calculation (True Matrix Multiplication)
       val expectedMatrixY = Array.ofDim[Long](MATRIX_SIZE, MATRIX_SIZE)
       for(m <- 0 until MATRIX_SIZE; n <- 0 until MATRIX_SIZE; k <- 0 until MATRIX_SIZE) {
         expectedMatrixY(m)(n) += (matrixX(m)(k) * matrixW(k)(n))
       }
 
-      // Helper to write matrices to file for human readability
       def writeMatrixToFile(filename: String, matrix: Array[Array[Int]]): Unit = {
         val writer = new PrintWriter(new File(filename))
         try {
@@ -448,22 +337,19 @@ object TopLevelTestbench extends App {
       writeMatrixToFile(s"simWorkspace/x_matrix_$testIdx.txt", matrixX)
       writeMatrixToFile(s"simWorkspace/w_matrix_$testIdx.txt", matrixW)
       
-      // 3. Flatten and Tile the data for the 512-bit Hardware Stream
-      // The FSM loops K fastest, then N, then M. We must stream tiles in this exact order.
-      // 4 tiles * 4 tiles * 4 tiles = 64 tile operations total.
+
       val streamX = new Array[Int](64 * 64) // 64 beats * 64 values per beat
       val streamW = new Array[Int](64 * 64)
       var beat = 0
 
       for(m_t <- 0 until 4; n_t <- 0 until 4; k_t <- 0 until 4) {
         var elemIdx = 0
-        // Extract the exact 4x4 tile from the full matrix (Row-major packing)
+        // Extract the exact 4x4 tile from the full matrix row major
         for(i <- 0 until 4; j <- 0 until 4) {
           streamX(beat * 64 + elemIdx) = matrixX(m_t * 4 + i)(k_t * 4 + j)
           streamW(beat * 64 + elemIdx) = matrixW(k_t * 4 + i)(n_t * 4 + j)
           elemIdx += 1
         }
-        // The remaining 48 indices for this beat are left as 0 (implicit padding)
         beat += 1
       }
 
@@ -477,35 +363,33 @@ object TopLevelTestbench extends App {
       }
 
       println("--- Signaling Start ---")
-      dut.io.startRun #= true
+      dut.io.tile.loadStart #= true
       dut.clockDomain.waitSampling()
-      dut.io.startRun #= false
+      dut.io.tile.loadStart #= false
 
       println("--- Streaming X and W into Buffers ---")
       
-      // Stream exactly 64 beats of X
       for(b <- 0 until 64) {
-        dut.io.streamIn.valid #= true
-        dut.io.streamIn.payload #= packTo512Bits(streamX, b * 64)
+        dut.io.tile.inputData.valid #= true
+        dut.io.tile.inputData.payload #= packTo512Bits(streamX, b * 64)
         dut.clockDomain.waitSampling()
-        while(!dut.io.streamIn.ready.toBoolean) { dut.clockDomain.waitSampling() } // Wait if hardware isn't ready
+        while(!dut.io.tile.inputData.ready.toBoolean) { dut.clockDomain.waitSampling() } // Wait if hardware isn't ready
       }
 
-      // Stream exactly 64 beats of W
       for(b <- 0 until 64) {
-        dut.io.streamIn.valid #= true
-        dut.io.streamIn.payload #= packTo512Bits(streamW, b * 64)
+        dut.io.tile.inputData.valid #= true
+        dut.io.tile.inputData.payload #= packTo512Bits(streamW, b * 64)
         dut.clockDomain.waitSampling()
-        while(!dut.io.streamIn.ready.toBoolean) { dut.clockDomain.waitSampling() }
+        while(!dut.io.tile.inputData.ready.toBoolean) { dut.clockDomain.waitSampling() }
       }
       
       // Stop streaming
-      dut.io.streamIn.valid #= false
+      dut.io.tile.inputData.valid #= false
 
       println("--- Waiting for Matrix Multiply to Finish ---")
 
       breakable { 
-        while(!dut.io.writeDone.toBoolean) {
+        while(!dut.io.tile.compEnd.toBoolean) {
           dut.clockDomain.waitSampling()
         }
       }
@@ -518,13 +402,10 @@ object TopLevelTestbench extends App {
       println("--- Validating Memory Y ---")
       
       var allMatched = true
-      // The hardware calculated 16 output tiles (4x4 grid of tiles).
       for (m_t <- 0 until 4; n_t <- 0 until 4) {
         val tileIdx = m_t * 4 + n_t
-        // Fetch the 512-bit word from the hardware RAM
-        val hwTileWord = dut.bufferLoader.bufferY1.getBigInt(tileIdx)
+        val hwTileWord = dut.bufferLoader.bufferY1.getBigInt(tileIdx) 
         
-        // Unpack the sixteen 32-bit sums from the 512-bit word
         var bitOffset = 0
         for(i <- 0 until 4; j <- 0 until 4) {
           val hwVal = (hwTileWord >> bitOffset) & BigInt("FFFFFFFF", 16)
