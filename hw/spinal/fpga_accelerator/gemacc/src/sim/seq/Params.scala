@@ -15,8 +15,6 @@ class Params {
     val XdataBits = 8
     val WdataBits = 8
     val guardBits = 4 // how many guard bits we add to the accumulator to prevent overflow in future designs
-    
-
-
+    val opcodeWidth = 4
     // also need number of tiles we fit per buffer
 }
