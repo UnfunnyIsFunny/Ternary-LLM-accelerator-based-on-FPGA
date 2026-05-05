@@ -46,84 +46,82 @@ assert MODE == 0 and PE_ROWS==PE_COLS or not MODE == 0, "When using output stati
 instrs_txt = []
 # split matrices into tiles based on coordinates
 # for x we split it left to right, top to bottom
-coords_x = {}
-for i in range(0, M// M_TILE):
-    for j in range(0, K// K_TILE):
-        if i not in coords_x:
-            coords_x[i]=[]
-        coords_x[i].append((i, j)) 
+match MODE:
+    case 0: # output stationary
+        coords_x = {}
+        for i in range(0, M// M_TILE):
+            for j in range(0, K// K_TILE):
+                if i not in coords_x:
+                    coords_x[i]=[]
+                coords_x[i].append((i, j)) 
 
-# for W we split it top to bottom, left to right in pairs of size PE_COL
-coords_w = {}
-for j in range(0, N // N_TILE):
-    for i in range(0, K // K_TILE):
-        if j not in coords_w:
-            coords_w[j]=[]
-        coords_w[j].append((i, j)) 
+        # for W we split it top to bottom, left to right in pairs of size PE_COL
+        coords_w = {}
+        for j in range(0, N // N_TILE):
+            for i in range(0, K // K_TILE):
+                if j not in coords_w:
+                    coords_w[j]=[]
+                coords_w[j].append((i, j)) 
 
-coords_y = []
-for i in range(0, M // M_TILE):
-    for j in range(0, N // N_TILE):
-        coords_y.append((i, j)) 
+        coords_y = []
+        for i in range(0, M // M_TILE):
+            for j in range(0, N // N_TILE):
+                coords_y.append((i, j)) 
 
-# fetch exactly as many X as there are PE columns and as many W as there are PE rows
-# as many times as can fit in the buffer
-# for activation stationary design:
-#num_fetches = (PP_SIZE-(X_WIDTH*M_TILE*K_TILE*PE_COLS)) // (W_WIDTH*K_TILE*N_TILE*PE_ROWS) 
+        for y_ptr in range(0, len(coords_y), UNROLL_FACTOR):
+            for k in range(0, K // K_TILE, UNROLL_FACTOR):
+                for u in range(UNROLL_FACTOR):
+                    if y_ptr + u >= len(coords_y):
+                        break 
+                        
+                    current_row = coords_y[y_ptr + u][0]
+                    current_col = coords_y[y_ptr + u][1]
+                    rows = coords_x[current_row]
+                    cols = coords_w[current_col]
 
-for y_ptr in range(0, len(coords_y), UNROLL_FACTOR):
-    for k in range(K // K_TILE):
-        for u in range(UNROLL_FACTOR):
-            if y_ptr + u >= len(coords_y):
-                break 
+                    # LOAD X 
+                    for pe in range(UNROLL_FACTOR):
+                        tile_addr_hbm = HBM_BASE_ADDR_X + rows[k+pe][0]*K*M_TILE + rows[k+pe][1]*K_TILE
+                        tile_addr_pp = PP_BASE_ADDR_X + u
+                        load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {M} {K} {M_TILE} {K_TILE}"
+                        instrs_txt.append(load_txt)
+                        send_txt = f"SEND_TO_PE {u} {pe} X {tile_addr_pp}"
+                        instrs_txt.append(send_txt)
+                    
+                    # LOAD W 
+                    for pe in range(UNROLL_FACTOR):
+                        tile_addr_hbm = HBM_BASE_ADDR_W + cols[k+pe][0]*N*K_TILE + cols[k+pe][1]*N_TILE
+                        tile_addr_pp = PP_BASE_ADDR_W + i 
+                        load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {K} {N} {K_TILE} {N_TILE}" 
+                        instrs_txt.append(load_txt)
+                        send_txt = f"SEND_TO_PE {u} {pe} W {tile_addr_pp}"
+                        instrs_txt.append(send_txt)
                 
-            current_row = coords_y[y_ptr + u][0]
-            current_col = coords_y[y_ptr + u][1]
-            rows = coords_x[current_row]
-            cols = coords_w[current_col]
+                # COMPUTE 
+                for row in range(PE_ROWS):
+                    for col in range(PE_COLS):
+                        sync_txt = f"SYNC_PE MUL {row} {col}"
+                        instrs_txt.append(sync_txt)
+                        
+                wait_txt = f"WAIT_FINISHED {PE_ROWS-1} {PE_COLS-1}"
+                instrs_txt.append(wait_txt)
 
-            # LOAD X 
-            tile_addr_hbm = HBM_BASE_ADDR_X + rows[k][0]*K*M_TILE + rows[k][1]*K_TILE
-            tile_addr_pp = PP_BASE_ADDR_X + u
-            load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {M} {K} {M_TILE} {K_TILE}"
-            instrs_txt.append(load_txt)
-            send_txt = f"SEND_TO_PE_COL {i} X {tile_addr_pp}"
-            instrs_txt.append(send_txt)
-        
-            # LOAD W 
-            tile_addr_hbm = HBM_BASE_ADDR_W + cols[k][0]*N*K_TILE + cols[k][1]*N_TILE
-            tile_addr_pp = PP_BASE_ADDR_W + i 
+                # ACCUMULATE 
+                for row in range(PE_ROWS):
+                    acc_txt = f"SEND_TO_ACC {row}"
+                    instrs_txt.append(acc_txt)
+                wait_txt = f"WAIT_ACC {PE_ROWS-1}"
+                instrs_txt.append(wait_txt)
+            # STORE 
 
-            load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {K} {N} {K_TILE} {N_TILE}" 
-            instrs_txt.append(load_txt)
-            send_txt = f"SEND_TO_PE_ROW {i} W {tile_addr_pp}"
-            instrs_txt.append(send_txt)
-        
-        # COMPUTE 
-        for row in range(PE_ROWS):
-            for col in range(PE_COLS):
-                sync_txt = f"SYNC_PE MUL {row} {col}"
-                instrs_txt.append(sync_txt)
+            for row in range(PE_ROWS):
+                tile_addr_hbm = HBM_BASE_ADDR_Y + coords_y[y_ptr + u][0]*N*M_TILE + coords_y[y_ptr + u][1]*N_TILE
+                get_txt = f"GET_FROM_PE {row} {PE_COLS-1} {PP_BASE_ADDR_Y+row}"
                 
-        wait_txt = f"WAIT_FINISHED {PE_ROWS-1} {PE_COLS-1}"
-        instrs_txt.append(wait_txt)
+                store_txt = f"STORE_PP {tile_addr_hbm} {PP_BASE_ADDR_Y+row} {M} {K} {M_TILE} {K_TILE}" 
+                instrs_txt.append(get_txt)
+                instrs_txt.append(store_txt)
 
-        # ACCUMULATE 
-        for row in range(PE_ROWS):
-            acc_txt = f"SEND_TO_ACC {row}"
-            instrs_txt.append(acc_txt)
-        wait_txt = f"WAIT_ACC {PE_ROWS-1}"
-        instrs_txt.append(wait_txt)
-    # STORE 
-    
-    for row in range(PE_ROWS):
-        tile_addr_hbm = HBM_BASE_ADDR_Y + coords_y[y_ptr + u][0]*N*M_TILE + coords_y[y_ptr + u][1]*N_TILE
-        get_txt = f"GET_FROM_PE {row} {PE_COLS-1} {PP_BASE_ADDR_Y+row}"
-        
-        store_txt = f"STORE_PP {tile_addr_hbm} {PP_BASE_ADDR_Y+row} {M} {K} {M_TILE} {K_TILE}" 
-        instrs_txt.append(get_txt)
-        instrs_txt.append(store_txt)
-    
 
 with open("instructions.asm", "w+") as f:
     for instr in instrs_txt:
