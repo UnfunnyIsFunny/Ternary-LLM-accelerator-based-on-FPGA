@@ -121,7 +121,10 @@ match MODE:
                 store_txt = f"STORE_PP {tile_addr_hbm} {PP_BASE_ADDR_Y+row} {M} {K} {M_TILE} {K_TILE}" 
                 instrs_txt.append(get_txt)
                 instrs_txt.append(store_txt)
-
+    case 1: # weight stationary
+        pass
+    case 2: # activation stationary
+        pass 
 
 with open("instructions.asm", "w+") as f:
     for instr in instrs_txt:
