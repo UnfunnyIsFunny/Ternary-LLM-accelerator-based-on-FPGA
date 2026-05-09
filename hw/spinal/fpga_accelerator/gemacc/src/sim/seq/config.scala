@@ -1,7 +1,7 @@
 package gemacc.src.sim.seq
 trait SystemConfig{
 	val OPCODE_WIDTH = 8
-	val HBM_ADDR_WIDTH = 48
+	val HBM_ADDR_WIDTH = 40
 	val ROW_IDX_WIDTH = 16
 	val ROW_TILE_WIDTH = 8
 	val COL_IDX_WIDTH = 16
@@ -10,7 +10,7 @@ trait SystemConfig{
 	val K_TILE = 4
 	val N_TILE = 4
 	val M_TILE = 4
-	val NUM_PE = 4
+	val NUM_PE = 2
 	val N = 16
 	val K = 16
 	val M = 16
@@ -21,7 +21,8 @@ trait SystemConfig{
 	val WdataBits = 8
 	val guardBits = 4
 	val opcodeWidth = 4
-	val INST_WIDTH = 136
+	val PP_SIZE = 100000
+	val INST_WIDTH = 128
 }
 
 case class Decode(raw: Bits)(implicit cfg: SystemConfig) {

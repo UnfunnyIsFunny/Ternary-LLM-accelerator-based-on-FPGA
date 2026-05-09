@@ -45,7 +45,7 @@ class PE(inputWidth: Int = 8, accumWidth: Int = 32) extends Component {
 
   //val accumulator = Reg(UInt(accumWidth bits)) init(0)
   //val multResult = x * w
-
+  
   when(io.clear) {
     //accumulator := 0
   } elsewhen(io.enable) {
@@ -65,7 +65,6 @@ class PE(inputWidth: Int = 8, accumWidth: Int = 32) extends Component {
           goto(LOAD_W)
         } */
 
-  // 4. Output wiring
   //io.outSum := accumulator
 
 }
