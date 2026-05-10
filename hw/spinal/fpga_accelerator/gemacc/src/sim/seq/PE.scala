@@ -6,7 +6,7 @@ import spinal.lib.fsm._
 import spinal.core.sim._
 
 
-class PE(inputWidth: Int = 8, accumWidth: Int = 32) extends Component {
+class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends Component {
   
   val Params = new Params()
   val K_TILE = Params.K_TILE

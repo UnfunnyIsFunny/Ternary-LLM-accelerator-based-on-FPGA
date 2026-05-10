@@ -26,7 +26,9 @@ CONFIG = {
 	'WdataBits': 8,
 	'guardBits': 4,
 	'opcodeWidth': 4,
-    'PP_SIZE' : 100000
+    'PP_SIZE' : 100000,
+    'INST_COUNT' : 1000, # how many instructions we hold in the buffer
+    'BUS_WIDTH' : 512
 }
 CONFIG['INST_WIDTH'] = CONFIG['OPCODE_WIDTH'] + CONFIG['HBM_ADDR_WIDTH'] + CONFIG['PE_ADDR_WIDTH'] + CONFIG['ROW_IDX_WIDTH'] + CONFIG['COL_IDX_WIDTH'] + CONFIG['ROW_TILE_WIDTH'] + CONFIG['COL_TILE_WIDTH']
 
@@ -46,13 +48,14 @@ N_TILE = CONFIG["N_TILE"]
 M_TILE = CONFIG["M_TILE"]
 X_WIDTH = CONFIG["XdataBits"] #8bit fp
 W_WIDTH = CONFIG["WdataBits"] #ternary
-NUM_PE = (CONFIG["NUM_PE"],CONFIG["NUM_PE"]) # PE array
+NUM_PE = CONFIG["NUM_PE"] # PE array
 N = CONFIG["N"]
 K = CONFIG["K"]
 M = CONFIG["M"]
 assert M % M_TILE == 0 and N % N_TILE == 0 and K % K_TILE == 0, "M, N, K must be divisible by their tile sizes"
 UNROLL_FACTOR = 2
-PE_ROWS, PE_COLS = NUM_PE
+PE_COLS = NUM_PE
+PE_ROWS = PE_COLS
 
 
 PP_SIZE = CONFIG["PP_SIZE"] # ping pong buffer size in bits, ideally have it fit tiles for all PE
@@ -71,12 +74,18 @@ opcodes = {
     "WAIT_FINISHED" : int('1000', 2),
     "SEND_TO_ACC" : int('1001', 2),
     "WAIT_ACC" : int('1010', 2),
-    "END" : int('1011', 2)
+    "END" : int('1011', 2),
+    "MUL" : 1,
+    "X" : 1,
+    "W" : 2,
 } # add end instruction that leads back to idle state
 # register for instruction length 
 pe_opcodes = {"MUL" : 1}
 
 mode_codes = {"X" : 1, "W" : 2}
+
+for name, opcode in opcodes.items():
+    CONFIG[name] = opcode
 
 # to-do: add zero padding for matrices which do not fit the shape expected by FPGA.
 

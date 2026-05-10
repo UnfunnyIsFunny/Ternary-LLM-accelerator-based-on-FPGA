@@ -22,7 +22,23 @@ trait SystemConfig{
 	val guardBits = 4
 	val opcodeWidth = 4
 	val PP_SIZE = 100000
+	val INST_COUNT = 1000
+	val BUS_WIDTH = 512
 	val INST_WIDTH = 128
+	val LOAD_PP = 1
+	val STORE_PP = 2
+	val SEND_TO_PE = 3
+	val SEND_TO_PE_COL = 4
+	val SEND_TO_PE_ROW = 5
+	val GET_FROM_PE = 6
+	val SYNC_PE = 7
+	val WAIT_FINISHED = 8
+	val SEND_TO_ACC = 9
+	val WAIT_ACC = 10
+	val END = 11
+	val MUL = 1
+	val X = 1
+	val W = 2
 }
 
 case class Decode(raw: Bits)(implicit cfg: SystemConfig) {

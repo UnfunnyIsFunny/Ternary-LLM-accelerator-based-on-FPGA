@@ -4,7 +4,6 @@ import gemacc.src.sim.seq.PingPongBuffer
 import gemacc.src.sim.seq.PE
 import gemacc.src.sim.seq.Params
 import gemacc.src.sim.seq.TileTree
-
 import spinal.core._
 import spinal.lib._
 import spinal.lib.fsm._
@@ -15,25 +14,27 @@ import java.io.PrintWriter
 import java.io.File
 
 
+
 // TO:DO 
 // inputType from TileIO, change it for X, W and Y
 // set up buffer and PE's for mapping
 class TopLevel(conf: SystemConfig) extends Component {
 
-  val Params = new Params()
 
-  val K_TILE = Params.K_TILE
-  val N_TILE = Params.N_TILE
-  val M_TILE = Params.M_TILE
-
-  val NUM_PE = Params.NUM_PE
+  val K_TILE = conf.K_TILE
+  val N_TILE = conf.N_TILE
+  val M_TILE = conf.M_TILE
+  val BUS_WIDTH = conf.BUS_WIDTH
+  val INST_WIDTH = conf.INST_WIDTH
+  val NUM_PE = conf.NUM_PE
 
   val dataWidth = conf.wTileIOChunk         
   val bytesPerBeat = dataWidth / 8  
-  //val bufSize = Params.bufSize / bytesPerBeat
   
   val packReg     = Reg(Bits(dataWidth bits)) init(0)
   val writeAddress = Reg(UInt(log2Up(64) bits)) init(0)
+  
+
   
   val io = new Bundle {
     val tile = new TilePEIO(conf)
@@ -49,6 +50,9 @@ class TopLevel(conf: SystemConfig) extends Component {
     val writeDone = out Bool()
     val reachedWait = out Bool()
     val reachedLoad = out Bool()
+    val instData = in Bits((BUS_WIDTH / INST_WIDTH) bits) // inst_width is 128 bits, so we may load 4 instructions from the global buffer in 1 beat
+    val instWriteAddr = in UInt(log2Up(INST_COUNT) bits)
+    val instWriteEnable = in Bool()
   }
 
   io.tile.outputData.valid := False
@@ -64,25 +68,32 @@ class TopLevel(conf: SystemConfig) extends Component {
   io.reachedLoad := False
   io.startAccumulate := False
 
-  val bufferLoader = new PingPongBuffer()
+  val ppBuf = new PingPongBuffer()
   val tileTree = new TileTree(N_TILE=N_TILE, M_TILE=M_TILE, NUM_PE=NUM_PE)
-  
-  var N = Params.N
-  var K = Params.K
-  var M = Params.M
-  val cnt_N = Counter(N / N_TILE)
-  val cnt_K = Counter(K / K_TILE) 
-  val cnt_M = Counter(M / M_TILE)
 
-  val cnt_buf = Reg(UInt(log2Up(Params.numTiles) bits)) init(0)
+  val instBuf = Mem(Bits(INST_WIDTH bits), wordCount = INST_COUNT)
+  instBuf.write(address = io.instWriteAddr, data = io.writeDataY, enable = io.instWriteEnable)
+  val pc = Counter(INST_COUNT) // program counter 
+  val currInst = Reg(Bits(INST_WIDTH bits))
+  
+  val decodedInst = Decode(currInst) //Decode is from Config
+  
+  var N = conf.N
+  var K = conf.K
+  var M = conf.M
+  //val cnt_N = Counter(N / N_TILE)
+  //val cnt_K = Counter(K / K_TILE) 
+  //val cnt_M = Counter(M / M_TILE)
+
+  val cnt_buf = Reg(UInt(log2Up(conf.numTiles) bits)) init(0)
   //val local_cnt_buf = Reg(UInt(log2Up(bufSize)+1 bits)) init(0)
   cnt_buf.simPublic()
 
   val bufferDrained = Bool()
-  bufferDrained := cnt_buf === Params.numTiles-1
+  bufferDrained := cnt_buf === conf.numTiles-1
 
-  bufferLoader.io.start := io.tile.loadStart
-  bufferLoader.io.dataIn << io.tile.inputData 
+  ppBuf.io.start := io.tile.loadStart
+  ppBuf.io.dataIn << io.tile.inputData 
 
   io.enable := False
   
@@ -97,28 +108,28 @@ class TopLevel(conf: SystemConfig) extends Component {
   val dataWasReady = RegInit(False) 
   dataWasReady.simPublic()
 
-  io.dataReady := bufferLoader.io.dataReady
-  io.readTarget := bufferLoader.io.readTarget
-  io.writeTarget := bufferLoader.io.writeTarget
+  io.dataReady := ppBuf.io.dataReady
+  io.readTarget := ppBuf.io.readTarget
+  io.writeTarget := ppBuf.io.writeTarget
 
   val writeData = packReg
   packReg.simPublic()
 
-  val w_word = Bits((Params.K_TILE * Params.N_TILE * conf.WdataBits) bits)
-  val x_word = Bits((Params.M_TILE * Params.K_TILE * conf.XdataBits) bits)
-  bufferLoader.io.writeAddressY := writeAddress
-  bufferLoader.io.writeDataY    := packReg
+  val w_word = Bits((K_TILE * N_TILE * conf.WdataBits) bits)
+  val x_word = Bits((PM_TILE * K_TILE * conf.XdataBits) bits)
+  ppBuf.io.writeAddressY := writeAddress
+  ppBuf.io.writeDataY    := packReg
   
-  bufferLoader.io.readAddress := cnt_buf
+  ppBuf.io.readAddress := cnt_buf
 
   tileTree.io.startAccumulate := io.startAccumulate
 
   when(!io.readTarget) {
-      w_word := bufferLoader.io.readDataW1
-      x_word := bufferLoader.io.readDataX1
+      w_word := ppBuf.io.readDataW1
+      x_word := ppBuf.io.readDataX1
   } otherwise {
-      w_word := bufferLoader.io.readDataW2
-      x_word := bufferLoader.io.readDataX2
+      w_word := ppBuf.io.readDataW2
+      x_word := ppBuf.io.readDataX2
   }
 
   val x_flat = x_word.subdivideIn(8 bits).map(_.asUInt)
@@ -141,23 +152,29 @@ class TopLevel(conf: SystemConfig) extends Component {
 
   io.w := w_tile
   io.x := x_tile
-  val peArray = new Array[PE](Params.NUM_PE)
-  
-  for (i <- 0 until Params.NUM_PE){
-    val PE_i = new PE(inputWidth = 8, accumWidth = 32)
-    PE_i.io.x_tile := x_tile
-    PE_i.io.w_tile := w_tile
-    PE_i.io.enable := io.enable
-    PE_i.io.clear := io.tile.loadStart 
-    peArray(i) = PE_i
+  val peArray = Array.ofDim[PE](NUM_PE, NUM_PE)  
+  val syncPE = Array.ofDim[Bool](NUM_PE, NUM_PE)  
+
+  // square PE matrix init, may be rectangular 
+  for (i <- 0 until NUM_PE){
+    peArray(i) = new Array[PE](NUM_PE)
+    syncPE(i) = new Array[Bool](NUM_PE)
+    for (j <- 0 until NUM_PE){
+      val PE_i = new PE(inputWidthX = 8, inputWidthW = 8 accumWidth = 32)
+      syncPE(i)(j) := Bool()
+      syncPE(i)(j) := False
+      PE_j.io.x_tile := x_tile
+      PE_j.io.w_tile := w_tile
+      PE_j.io.enable := syncPE(i)(j)
+      PE_j.io.clear := io.tile.loadStart 
+      peArray(i)(j) = PE_j
+    }
   }
 
   tileTree.io.tileOutputs := Vec(peArray.map(_.io.outputTile))
 
   val stream = Vec(peArray.map(_.io.stream))
   stream.foreach(_ := False)
-  
-  val currentPE = Counter(0 until Params.NUM_PE)
 
   when(io.dataReady) {
     dataWasReady := True
@@ -169,19 +186,23 @@ class TopLevel(conf: SystemConfig) extends Component {
   val globalcomputeDone = allcomputeDones.asBits.andR
   val readDone = allReadDones.asBits.orR
 
-  bufferLoader.io.readDone := globalcomputeDone
+  ppBuf.io.readDone := globalcomputeDone
 
   io.finalSum := tileTree.io.finalSumTile
 
   val fsm = new StateMachine {
     val IDLE   = new State with EntryPoint
     val LOADING = new State
+    val FETCH = new State
+    val DECODE = ne State
     val WAIT_PE = new State
     val WAIT_ACCUM = new State
     val DRAIN_Y = new State
     val FLUSH_Y = new State
     val NEXT = new State
     val DONE = new State
+
+    //to-do: add instruction fetching phase in the beginning!
     
     IDLE.whenIsActive {
         when(matmulFinished){
@@ -190,6 +211,57 @@ class TopLevel(conf: SystemConfig) extends Component {
         .elsewhen(io.tile.loadStart){ 
             goto(LOADING)
         }
+    }
+    FETCH.whenIsActive{
+      currInst := instBuf.readAsync(pc)
+      goto(DECODE)
+
+    }
+    DECODE.whenIsActive{
+      pc.increment()
+      switch(decodedInst.opcode) {
+        is(0) {
+            // Handle NOP
+        }
+        is(conf.LOAD_PP) {
+          
+        }
+        is(conf.STORE_PP) {
+        }
+    
+	      is(conf.SEND_TO_PE){
+
+        }
+	      is(conf.SEND_TO_PE_COL){
+
+        }
+	      is(conf.SEND_TO_PE_ROW){
+
+        }
+	      is(conf.GET_FROM_PE){
+
+        }
+        is(conf.SYNC_PE){
+          
+        }
+        is(conf.WAIT_FINISHED){
+          
+        }
+        
+	      is(conf.SEND_TO_ACC){
+
+        }
+        is(conf.WAIT_ACC){
+          
+        }
+      	is(conf.END){
+
+        }
+        default {
+        
+        }
+    }
+
     }
     LOADING.whenIsActive{
         io.reachedLoad := True
@@ -278,20 +350,15 @@ class TopLevel(conf: SystemConfig) extends Component {
   val writeEnableY1 = RegNext(isDraining && !io.readTarget) init(False) 
   val writeEnableY2 = RegNext(isDraining && io.readTarget) init(False) 
 
-  bufferLoader.io.writeEnableY1 := writeEnableY1
-  bufferLoader.io.writeEnableY2 := writeEnableY2
-  bufferLoader.bufferY1.simPublic()
-  bufferLoader.bufferY2.simPublic()
+  ppBuf.io.writeEnableY1 := writeEnableY1
+  ppBuf.io.writeEnableY2 := writeEnableY2
+  ppBuf.bufferY1.simPublic()
+  ppBuf.bufferY2.simPublic()
 
   when(writeEnableY1 || writeEnableY2) {
       writeAddress := writeAddress + 1
   }
 }
-import spinal.core.sim._
-import scala.util.Random
-import java.io.PrintWriter
-import java.io.File
-import scala.util.control.Breaks._
 
 object TopLevelTestbench extends App {
   
@@ -404,7 +471,7 @@ object TopLevelTestbench extends App {
       var allMatched = true
       for (m_t <- 0 until 4; n_t <- 0 until 4) {
         val tileIdx = m_t * 4 + n_t
-        val hwTileWord = dut.bufferLoader.bufferY1.getBigInt(tileIdx) 
+        val hwTileWord = dut.ppBuf.bufferY1.getBigInt(tileIdx) 
         
         var bitOffset = 0
         for(i <- 0 until 4; j <- 0 until 4) {
