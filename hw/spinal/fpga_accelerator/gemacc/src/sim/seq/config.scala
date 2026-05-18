@@ -1,4 +1,5 @@
 package gemacc.src.sim.seq
+ import spinal.core._
 trait SystemConfig{
 	val OPCODE_WIDTH = 8
 	val HBM_ADDR_WIDTH = 40
@@ -10,7 +11,7 @@ trait SystemConfig{
 	val K_TILE = 4
 	val N_TILE = 4
 	val M_TILE = 4
-	val NUM_PE = 2
+	val NUM_PE = 4
 	val N = 16
 	val K = 16
 	val M = 16
@@ -20,11 +21,11 @@ trait SystemConfig{
 	val XdataBits = 8
 	val WdataBits = 8
 	val guardBits = 4
+	val YdataBits = 32
 	val opcodeWidth = 4
-	val PP_SIZE = 100000
-	val INST_COUNT = 1000
+	val NUM_TILES = 64
+	val INST_COUNT = 673
 	val BUS_WIDTH = 512
-	val INST_WIDTH = 128
 	val LOAD_PP = 1
 	val STORE_PP = 2
 	val SEND_TO_PE = 3
@@ -39,6 +40,15 @@ trait SystemConfig{
 	val MUL = 1
 	val X = 1
 	val W = 2
+	val instr_size = 20000
+	val INST_WIDTH = 128
+	val X_TILE_SIZE = 128
+	val W_TILE_SIZE = 128
+	val Y_TILE_SIZE = 512
+	val BEATS_PER_TILE_X = 1
+	val BEATS_PER_TILE_W = 1
+	val BEATS_PER_TILE_Y = 1
+	val NUM_TILES_Y = 4
 }
 
 case class Decode(raw: Bits)(implicit cfg: SystemConfig) {
@@ -50,7 +60,6 @@ case class Decode(raw: Bits)(implicit cfg: SystemConfig) {
         raw(offset + width - 1 downto offset)
     }    
 
-    def opcode = raw(cfg.INST_WIDTH - 1 downto cfg.INST_WIDTH - cfg.OPCODE_WIDTH)
     val opcode = slice(cfg.OPCODE_WIDTH)
     val arg1 = slice(cfg.HBM_ADDR_WIDTH)
     val arg2 = slice(cfg.PE_ADDR_WIDTH)

@@ -1,0 +1,2 @@
+#!/bin/sh
+python "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/fpga_accelerator/gemacc/src/sim/seq/compiler.py" 0 && python "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/fpga_accelerator/gemacc/src/sim/seq/config_gen.py" && sbt "runMain gemacc.src.sim.seq.TopLevelTestbench" 

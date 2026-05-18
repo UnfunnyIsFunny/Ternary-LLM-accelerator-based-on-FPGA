@@ -3,7 +3,6 @@ package gemacc.src.sim.seq
 import gemacc.src.sim.seq.PingPongBuffer
 import gemacc.src.sim.seq.PE
 import gemacc.src.sim.seq.Params
-import gemacc.src.sim.seq.TileTree
 
 import spinal.core._
 import spinal.lib._
@@ -37,43 +36,24 @@ object TileOperationType extends SpinalEnum(defaultEncoding=binarySequential) {
     // Add your special operators here
 }
 
-trait SystemConfig{
-    // value level configuration
-    val dataBits = 8 // how many bits each value uses
-    val XdataBits = 8//
-    val WdataBits = 8
-    // Tile level configuration
-    // The tile shape can be squares, e.g., 32x32 for X, W, and Y. But I use this example for future extension  
-    val tileRowsX = 32  
-    val tileColsX = 128 // 128 x 8 = 1024 bits --> 8 input chunks per row, 32 x 8 = 256 cycles to load the X tile
-    val tileRowsW = 128 // The weight can be transposed while loading to enable easier vector dot product in GEMM if needed.
-    val tileColsW = 64
-    val tileRowsY = 32 
-    val tileColsY = 64
-    val wTileIOChunk = 128 // how may bits for transfering the data from/to PEs
-    val wTileDataShape = 8  // 8-bit, max size = 256
-    val wTileDataCount = 16 // 16-bit, max length = 65536
-
-    // Add any configurations of your accelerator......
-}
 
 case class TilePEIO(conf: SystemConfig) extends Bundle{
     //TileOperationType // If the PE has multiple functions, otherwise no need type === DEFAULT.
     val operation = in(TileOperationType()) default(TileOperationType.DEFAULT)
     // Input data bus
     val inputType = in(TileInputType()) // Which tile is transfering? X, W, or other matrix
-    val inputData = slave Stream Bits(conf.wTileIOChunk bits) // One input data chunk, e.g., 128 bits
-    val inputRow  = in UInt(conf.wTileDataShape bits) // Which row to store (at the data chunk level). Maybe redundant
-    val inputCol  = in UInt(conf.wTileDataShape bits) // Which col to store
-    val inputNum  = in UInt(conf.wTileDataCount bits) // Global counter of the input data (at the data chunk level). Maybe redundant
+    val inputData = slave Stream Bits(conf.W_TILE_SIZE bits) // One input data chunk, e.g., 128 bits
+    val inputRow  = in UInt(conf.K_TILE bits) // Which row to store (at the data chunk level). Maybe redundant
+    val inputCol  = in UInt(conf.N_TILE bits) // Which col to store
+    //val inputNum  = in UInt(conf.wTileDataCount bits) // Global counter of the input data (at the data chunk level). Maybe redundant
     val loadStart = in Bool() // Data transfer has started, and part of the data is ready. For stream processing
     val loadEnd   = in Bool() // Data transfer has ended, and all data is ready. For batch processing
 
     // Output data bus
-    val outputData = master Stream Bits(conf.wTileIOChunk bits) // One output data chunk, e.g., 128 bits (can be different from the input)
-    val outputRow  = out UInt(conf.wTileDataShape bits) // Which row to store (at the data chunk level)
-    val outputCol  = out UInt(conf.wTileDataShape bits) // Which col to store
-    val outputNum  = out UInt(conf.wTileDataCount bits) // Global counter of the input data (at the data chunk level)
+    val outputData = master Stream Bits(conf.Y_TILE_SIZE bits) // One output data chunk, e.g., 128 bits (can be different from the input)
+    val outputRow  = out UInt(conf.M_TILE bits) // Which row to store (at the data chunk level)
+    val outputCol  = out UInt(conf.N_TILE bits) // Which col to store
+    //val outputNum  = out UInt(conf.wTileDataCount bits) // Global counter of the input data (at the data chunk level)
     val compStart  = out Bool() // Computation has started, and part of the result is ready. For stream processing
     val compEnd    = out Bool() // Computation has ended, and all results are ready. For batch processing
 

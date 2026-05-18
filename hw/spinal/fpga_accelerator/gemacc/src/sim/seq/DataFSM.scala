@@ -6,24 +6,23 @@ import spinal.lib.fsm._
 import gemacc.src.sim.seq.Params
 
 
-class PingPongBuffer extends Component {
+class PingPongBuffer(conf: SystemConfig) extends Component {
   
-  val Params = new Params()
   // 1. Import your tile dimensions
-  val M_TILE = Params.M_TILE
-  val K_TILE = Params.K_TILE
-  val N_TILE = Params.N_TILE
+  val M_TILE = conf.M_TILE
+  val K_TILE = conf.K_TILE
+  val N_TILE = conf.N_TILE
 
   
-  val xTileWidth = M_TILE * K_TILE * Params.XdataBits
-  val wTileWidth = K_TILE * N_TILE * Params.WdataBits
+  val xTileWidth = conf.X_TILE_SIZE
+  val wTileWidth = conf.W_TILE_SIZE
   val yTileWidth = M_TILE * N_TILE * 32 //(Params.XdataBits + Params.WdataBits + log2Up(Params.K)+Params.guardBits)
 // 32 bit accumulator width to protect from overflows
-  val streamWidth = Params.streamWidth 
-  val numTiles = Params.numTiles 
+  val streamWidth = conf.streamWidth 
+  val numTiles = conf.NUM_TILES 
 
   val io = new Bundle {
-    val dataIn = slave Stream(Bits(streamWidth bits))
+    val dataIn = slave Stream(Bits(conf.X_TILE_SIZE bits)) // again, this only works if tiles are the same size.
     val start  = in Bool()
     val readDone = in Bool()
     val done   = out Bool()
@@ -39,7 +38,7 @@ class PingPongBuffer extends Component {
     val readDataW2 = out Bits(wTileWidth bits)
     
     val readAddress = in UInt(log2Up(numTiles) bits)
-    val writeAddressY = in UInt(log2Up(numTiles) bits)
+    val writeAddressY = in UInt(log2Up(conf.NUM_TILES_Y) bits)
     
     val writeDataY    = in Bits(yTileWidth bits)
     val writeEnableY1 = in Bool()
@@ -48,11 +47,11 @@ class PingPongBuffer extends Component {
 
   val bufferX1 = Mem(Bits(xTileWidth bits), wordCount = numTiles)
   val bufferW1 = Mem(Bits(wTileWidth bits), wordCount = numTiles)
-  val bufferY1 = Mem(Bits(yTileWidth bits), wordCount = numTiles)
+  val bufferY1 = Mem(Bits(yTileWidth bits), wordCount = conf.NUM_TILES_Y)
 
   val bufferX2 = Mem(Bits(xTileWidth bits), wordCount = numTiles)
   val bufferW2 = Mem(Bits(wTileWidth bits), wordCount = numTiles)
-  val bufferY2 = Mem(Bits(yTileWidth bits), wordCount = numTiles)
+  val bufferY2 = Mem(Bits(yTileWidth bits), wordCount = conf.NUM_TILES_Y)
 
   bufferY1.write(address = io.writeAddressY, data = io.writeDataY, enable = io.writeEnableY1)
   bufferY2.write(address = io.writeAddressY, data = io.writeDataY, enable = io.writeEnableY2)

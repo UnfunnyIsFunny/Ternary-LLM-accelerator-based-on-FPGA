@@ -18,9 +18,13 @@ class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends
     val w_tile = in Vec(Vec(UInt(8 bits), K_TILE), N_TILE)
     val enable = in Bool()
     val clear  = in Bool()
-    val stream = in Bool()
+    val streamX = in Bool()
+    val streamW = in Bool()
     val readDone = out Bool()
     val computeDone = out Bool()
+    val accumTile = in Vec(Vec(UInt(32 bits), N_TILE), M_TILE)
+    val accumulate = in Bool()
+    val accumulateDone = out Bool()
     // Data Output 
     //val outSum = out UInt(accumWidth bits)
     val outputTile = out Vec(Vec(UInt(32 bits), N_TILE), M_TILE)
@@ -28,25 +32,49 @@ class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends
   }
 
   val computedTile =  Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
+  val accumTile = Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
+  accumTile := io.accumTile
   io.outputTile := computedTile
 
   val x_tile = Reg(Vec(Vec(UInt(8 bits), M_TILE), K_TILE)) 
   val w_tile = Reg(Vec(Vec(UInt(8 bits), K_TILE), N_TILE)) 
-
+  val computeDone = RegInit(False)
+  val accumulateDone = RegInit(False)
+  io.computeDone := computeDone
+  io.accumulateDone := accumulateDone
   io.readDone := False
-  io.computeDone := False
 
 
-  when(io.stream){
-    w_tile := io.w_tile
+  when(io.streamX){
     x_tile := io.x_tile
     io.readDone := True
+    computeDone := False
+    accumulateDone := False
+
+  }
+
+   when(io.streamW){
+    w_tile := io.w_tile
+    io.readDone := False
+    computeDone := False
+    accumulateDone := False
+  }
+
+  when(io.accumulate){
+    for(m <- 0 until M_TILE) {
+      for(n <- 0 until N_TILE) {
+        computedTile(m)(n) := computedTile(m)(n) + accumTile(n)(m)
+      }
+    }
+    accumulateDone := True
   }
 
   //val accumulator = Reg(UInt(accumWidth bits)) init(0)
   //val multResult = x * w
   
   when(io.clear) {
+    computeDone := False
+    accumulateDone := False
     //accumulator := 0
   } elsewhen(io.enable) {
   for(m <- 0 until M_TILE) {
@@ -58,7 +86,8 @@ class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends
       computedTile(m)(n) := (k_multiplications.reduceBalancedTree(_ + _)).resized
     }
   }
-  io.computeDone := True
+  computeDone := True
+
 }
   /* when(beatCounter.willOverflowIfInc) { // If we just hit 64 beats (4 KB)
           writeAddress := 0
