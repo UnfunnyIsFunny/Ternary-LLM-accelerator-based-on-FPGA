@@ -10,13 +10,13 @@ CONFIG = {
 	'COL_IDX_WIDTH': 16,
 	'COL_TILE_WIDTH': 8,
 	'PE_ADDR_WIDTH': 32,
-	'K_TILE': 4,
-	'N_TILE': 4,
-	'M_TILE': 4,
-	'NUM_PE': 4,
-	'N': 16,
-	'K': 16,
-	'M': 16,
+	'K_TILE': 1,
+	'N_TILE': 1,
+	'M_TILE': 1,
+	'NUM_PE': 1,
+	'N': 4,
+	'K': 4,
+	'M': 4,
 	'streamWidth': 512,
 	'numTiles': 64,
 	'bufSize': 4096,
@@ -67,7 +67,7 @@ N = CONFIG["N"]
 K = CONFIG["K"]
 M = CONFIG["M"]
 assert M % M_TILE == 0 and N % N_TILE == 0 and K % K_TILE == 0, "M, N, K must be divisible by their tile sizes"
-UNROLL_FACTOR = 2
+UNROLL_FACTOR = 1
 PE_COLS = NUM_PE
 PE_ROWS = PE_COLS
 

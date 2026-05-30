@@ -66,7 +66,7 @@ if __name__ == "__main__":
                         # LOAD X 
                         for pe in range(UNROLL_FACTOR):
                             tile_addr_hbm = HBM_BASE_ADDR_X # + rows[k+pe][0]*K*M_TILE + rows[k+pe][1]*K_TILE this will be done on fpga
-                            tile_addr_pp = PP_BASE_ADDR_X + u
+                            tile_addr_pp = PP_BASE_ADDR_X + (u * UNROLL_FACTOR) + pe                                                                                                                                                                                                                                                                            
                             load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {rows[k+pe][0]*K*M_TILE} {rows[k+pe][1]*K_TILE} X"
                             instrs_txt.append(load_txt)
                             send_txt = f"SEND_TO_PE {u} {pe} X {tile_addr_pp}"
@@ -75,7 +75,7 @@ if __name__ == "__main__":
                         # LOAD W 
                         for pe in range(UNROLL_FACTOR):
                             tile_addr_hbm = HBM_BASE_ADDR_W # + cols[k+pe][0]*N*K_TILE + cols[k+pe][1]*N_TILE this will be done on fpga
-                            tile_addr_pp = PP_BASE_ADDR_W + i 
+                            tile_addr_pp = PP_BASE_ADDR_W + (u * UNROLL_FACTOR) + pe
                             load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {cols[k+pe][0]*N*K_TILE} {cols[k+pe][1]*N_TILE} W" 
                             instrs_txt.append(load_txt)
                             send_txt = f"SEND_TO_PE {u} {pe} W {tile_addr_pp}"
@@ -128,7 +128,7 @@ if __name__ == "__main__":
                 # f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {M} {K} {M_TILE} {K_TILE}"
                 instr = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                tile_addr_hbm = int(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                tile_addr_hbm = (int(operands[1]) >> 8).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 m = int(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 k = int(operands[4]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
@@ -140,7 +140,7 @@ if __name__ == "__main__":
             case "STORE_PP" : 
                 instr = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                tile_addr_hbm = int(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                tile_addr_hbm = (int(operands[1]) >> 8).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 m = int(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 k = int(operands[4]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
@@ -223,8 +223,16 @@ if __name__ == "__main__":
                 machine_code.append(instr)
 
     final_payload = b"".join(machine_code)
+    
+    #Pad the file to match the AXI bus width (64 bytes), so the final instruction is always read and not turned into junk
+    bytes_per_beat = CONFIG["BUS_WIDTH"] // 8
+    remainder = len(final_payload) % bytes_per_beat
+
+    if remainder != 0:
+        padding_needed = bytes_per_beat - remainder
+        final_payload += b'\x00' * padding_needed
+
     length = len(final_payload)
-    CONFIG["instr_size"] = length
     with open("instruction_count.bin", "w+") as f:
         f.write(str(len(machine_code)))
     for code in machine_code:

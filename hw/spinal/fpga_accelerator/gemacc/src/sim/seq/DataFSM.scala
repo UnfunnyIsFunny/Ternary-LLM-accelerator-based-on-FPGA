@@ -24,22 +24,25 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   val io = new Bundle {
     val dataIn = slave Stream(Bits(conf.X_TILE_SIZE bits)) // again, this only works if tiles are the same size.
     val start  = in Bool()
-    val readDone = in Bool()
+    //val readDone = in Bool()
     val done   = out Bool()
-    val waitReached = out Bool() 
-    val waitExited = out Bool() 
-    val dataReady = out Bool()
+    //val dataReady = out Bool()
     val readTarget = out Bool() 
+    val dataReady = out Bool()
     val writeTarget = out Bool()
-    
+    val readDone      = in Bool()
     val readDataX1 = out Bits(xTileWidth bits)
     val readDataW1 = out Bits(wTileWidth bits)
     val readDataX2 = out Bits(xTileWidth bits)
     val readDataW2 = out Bits(wTileWidth bits)
-    
+    val readDataY1 = out Bits(yTileWidth bits)
+    val readDataY2 = out Bits(yTileWidth bits)
+    val writeAddress = in UInt(log2Up(numTiles) bits) 
     val readAddress = in UInt(log2Up(numTiles) bits)
+    val dataType      = in UInt(conf.ROW_TILE_WIDTH bits)
+    val readAddressY = in UInt(log2Up(conf.NUM_TILES_Y) bits)
     val writeAddressY = in UInt(log2Up(conf.NUM_TILES_Y) bits)
-    
+    //val dataType = in UInt(conf.ROW_TILE_WIDTH bits)
     val writeDataY    = in Bits(yTileWidth bits)
     val writeEnableY1 = in Bool()
     val writeEnableY2 = in Bool()
@@ -59,10 +62,14 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   // Default Signal Values
   io.dataIn.ready := False
   io.done := False
-  io.waitReached := False
-  io.waitExited := False
 
-  val writeAddress = Reg(UInt(log2Up(numTiles) bits)) init(0)
+  val readAddress = io.readAddress % numTiles
+
+  val writeAddress = io.writeAddress % numTiles
+
+  val readAddressY = io.writeAddress % conf.NUM_TILES_Y
+
+  //  val writeAddressY = io.writeAddress % conf.NUM_TILES_Y
 
   val writeEnableX1 = False
   val writeEnableW1 = False
@@ -70,17 +77,14 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   val writeEnableX2 = False
   val writeEnableW2 = False
 
-  val dataReady1 = RegInit(False)
-  val dataReady2 = RegInit(False)
-  io.dataReady :=  dataReady1 || dataReady2
-
   val readTargetReg  = RegInit(False)
   val writeTargetReg = RegInit(False)
-
+  
+  // signal to top level that data is ready!
   io.readTarget  := readTargetReg
   io.writeTarget := writeTargetReg
   
-  val bufferAvailable = (!io.writeTarget && !dataReady1) || (io.writeTarget && !dataReady2)
+  //val bufferAvailable = (!io.writeTarget && !dataReady1) || (io.writeTarget && !dataReady2)
 
   val slicedXData = io.dataIn.payload.resize(xTileWidth)
   val slicedWData = io.dataIn.payload.resize(wTileWidth)
@@ -91,90 +95,80 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   bufferX2.write(address = writeAddress, data = slicedXData, enable = writeEnableX2)
   bufferW2.write(address = writeAddress, data = slicedWData, enable = writeEnableW2)
 
-  when(io.readDone) {
-    when(!io.readTarget) { 
-      dataReady1 := False
-    } .otherwise {
-      dataReady2 := False
-    }
-  }
+  // when(io.readDone) {
+  //   when(!io.readTarget) { 
+  //     dataReady1 := False
+  //   } .otherwise {
+  //     dataReady2 := False
+  //   }
+  // }
+
+   when(io.readDone && readAddress === numTiles -1){
+    readTargetReg := !readTargetReg
+   }
 
   // FSM
   val fsm = new StateMachine {
     val IDLE   = new State with EntryPoint
     val WORKING = new State
-    val WAIT_BUF = new State
-    val LOAD_X = new State
-    val LOAD_W = new State
+    //val WAIT_BUF = new State
+    val LOAD = new State
     val DONE   = new State
 
     val beatCounter = Counter(numTiles)
 
     IDLE.whenIsActive {
-      beatCounter.clear()
-      writeAddress := 0
       when(io.start) { goto(WORKING) }
     }
 
     WORKING.whenIsActive {
-      when(bufferAvailable) { goto(LOAD_X) } 
-      .otherwise { goto(WAIT_BUF) }
+      //when(bufferAvailable) {
+      goto(LOAD)
+      //} 
     }
 
-    WAIT_BUF.whenIsActive{
-      io.waitReached := True
-      when(io.readDone){ goto(LOAD_X) }
-    }
-
-    LOAD_X.whenIsActive {
+    LOAD.whenIsActive {
       io.dataIn.ready := True 
-      io.waitExited := True
       when(io.dataIn.fire) {  
-        when(!io.writeTarget) { writeEnableX1 := True } 
-        .otherwise { writeEnableX2 := True }
-        
-        writeAddress := writeAddress + 1
-        beatCounter.increment()
-        
-        when(beatCounter.willOverflowIfInc) { 
-          writeAddress := 0
-          goto(LOAD_W)
+        switch(io.dataType) {
+          is(conf.W){
+            when(!io.writeTarget) { writeEnableW1 := True } 
+            .otherwise { writeEnableW2 := True }
+            //beatCounter.increment()
+          }
+          is(conf.X){
+            when(!io.writeTarget) { writeEnableX1 := True } 
+            .otherwise { writeEnableX2 := True }            
+            //beatCounter.increment()
+          }
+          default {
+          }
         }
+        goto(DONE)
       }
     }
 
-    LOAD_W.whenIsActive {
-      io.dataIn.ready := True
-      when(io.dataIn.fire) {
-        when(!io.writeTarget) { writeEnableW1 := True } 
-        .otherwise { writeEnableW2 := True }
-        
-        writeAddress := writeAddress + 1
-        beatCounter.increment()
-        
-        when(beatCounter.willOverflowIfInc) {
-          writeAddress := 0
-          goto(DONE)
-        }
-      }
-    }
-
-    DONE.onEntry {
-      when(!io.writeTarget) { dataReady1 := True } 
-      .otherwise { dataReady2 := True }
-      writeTargetReg := !writeTargetReg
+    DONE.onEntry {   
+   
     }
 
     DONE.whenIsActive {
-      io.done := True
-      when(!io.start) { goto(IDLE) }
+     
+        when(writeAddress === numTiles-1){
+          writeTargetReg := !writeTargetReg
+        }
+        io.done := True
+        goto(LOAD)
+      
     }
   }
   
-  io.readDataX1 := bufferX1.readAsync(io.readAddress)
-  io.readDataW1 := bufferW1.readAsync(io.readAddress)
-  io.readDataX2 := bufferX2.readAsync(io.readAddress)
-  io.readDataW2 := bufferW2.readAsync(io.readAddress)
+  io.readDataX1 := bufferX1.readSync(readAddress)
+  io.readDataW1 := bufferW1.readSync(readAddress)
+  io.readDataX2 := bufferX2.readSync(readAddress)
+  io.readDataW2 := bufferW2.readSync(readAddress)
+  io.readDataY1 := bufferY1.readSync(readAddressY)
+  io.readDataY2 := bufferY2.readSync(readAddressY)
 }
 
 /* object BufferLoaderTestbench extends App {

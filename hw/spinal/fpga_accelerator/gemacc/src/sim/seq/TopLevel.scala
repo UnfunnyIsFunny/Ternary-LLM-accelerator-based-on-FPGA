@@ -19,12 +19,11 @@ import java.io.FileOutputStream
 import java.io.DataOutputStream
 import spinal.lib.bus.amba4.axi._
 
-
 // TO:DO 
 // inputType from TileIO, change it for X, W and Y
 // set up buffer and PE's for mapping
 class TopLevel(conf: SystemConfig) extends Component {
-
+  def safeLog2Up(value: Int): Int = Math.max(1, log2Up(value))
 
   val K_TILE = conf.K_TILE
   val N_TILE = conf.N_TILE
@@ -36,7 +35,7 @@ class TopLevel(conf: SystemConfig) extends Component {
   val dataWidth = conf.streamWidth         
   val bytesPerBeat = dataWidth / 8  
   
-  val resultReg     = Reg(Bits(conf.Y_TILE_SIZE bits)) init(0)
+  val resultReg     = Bits(conf.Y_TILE_SIZE bits)
   val writeAddress = Reg(UInt(log2Up(conf.NUM_TILES) bits)) init(0)
   val writeAddressY = Reg(UInt(log2Up(conf.NUM_TILES_Y) bits)) init(0)
   
@@ -63,8 +62,6 @@ class TopLevel(conf: SystemConfig) extends Component {
   
   val io = new Bundle {
     val tile = new TilePEIO(conf)
-
-    val dataReady = out Bool()
     val readTarget = out Bool()
     val writeTarget = out Bool()
     //val finalSum = out Vec(Vec(UInt(32 bits), N_TILE), M_TILE)
@@ -78,21 +75,30 @@ class TopLevel(conf: SystemConfig) extends Component {
     val instData = in Bits((BUS_WIDTH / INST_WIDTH) bits) // inst_width is 128 bits, so we may load 4 instructions from the global buffer in 1 beat
     val hbmInstrAddress = in UInt(48 bits)
     val hbmReadAddress = out UInt(48 bits) 
-    val instWriteAddr = in UInt(log2Up(INST_COUNT) bits)
+    val hbmWriteAddress = out UInt(48 bits) // address for writing back y values
+    val instWriteAddr = in UInt(safeLog2Up(INST_COUNT) bits)
     val instWriteEnable = out Bool()
+    val instWriteData = out Bits(INST_WIDTH bits)
+    val fetchCmd_payload = out UInt(48 bits)
     val axi = master(Axi4(hbmAxiConfig))
+    val error = out Bool()
 
   }
   io.instWriteEnable := False
+  io.error := False
   val fetch = InstrFetch(dataWidth = dataWidth)
 
   fetch.io.axiBus >> io.axi
-  val fetchCmd_payload = Reg(UInt(48 bits))
-  fetch.io.fetchCmd.payload := fetchCmd_payload
+  fetch.io.fetchCmd.payload := io.fetchCmd_payload
   fetch.io.fetchCmd.valid := False
 
-  io.hbmReadAddress := 0
+  fetch.io.storeCmd.valid := False
+  fetch.io.storeCmd.payload.address := io.hbmWriteAddress
+
+
   val hbmInstrAddress = Reg(UInt(48 bits))
+  val hbmWriteAddress = Reg(UInt(48 bits))
+
   //io.tile.outputData.ready := True
   io.tile.outputData.valid := False
   io.tile.outputData.payload := resultReg
@@ -112,57 +118,68 @@ class TopLevel(conf: SystemConfig) extends Component {
 
 
   val INSTRUCTIONS_PER_FETCH = conf.BUS_WIDTH / conf.INST_WIDTH
-  val TOTAL_BEATS_INSTR = (conf.INST_COUNT*conf.INST_WIDTH) / conf.BUS_WIDTH
+  val TOTAL_INSTR_BEATS = (conf.INST_COUNT*conf.INST_WIDTH + conf.BUS_WIDTH -1 ) / conf.BUS_WIDTH // round up
   // need to know whether little/big endian for this
-  val unpackedValuesW = axiReadData.as(Vec(Bits(conf.W_TILE_SIZE bits), conf.BUS_WIDTH / conf.W_TILE_SIZE))
-  val unpackedValuesX = axiReadData.as(Vec(Bits(conf.X_TILE_SIZE bits), conf.BUS_WIDTH / conf.X_TILE_SIZE))
+ 
   val rawUnpackedValuesInst = axiReadData.as(Vec(Bits(conf.INST_WIDTH bits), INSTRUCTIONS_PER_FETCH))
-  val unpackedValuesInst = Vec(Bits(conf.INST_WIDTH bits), conf.BUS_WIDTH / conf.INST_WIDTH)
-  for (i <- 0 until (INSTRUCTIONS_PER_FETCH)) { // ensure big endian like in python
-    unpackedValuesInst(i) := EndiannessSwap(rawUnpackedValuesInst(i))
-  }
-  val nextInst = Reg(Bits(conf.INST_WIDTH bits))
+  //val unpackedValuesInst = Vec(Bits(conf.INST_WIDTH bits), conf.BUS_WIDTH / conf.INST_WIDTH)
+  // for (i <- 0 until (INSTRUCTIONS_PER_FETCH)) { // ensure big endian like in python
+  //   unpackedValuesInst(i) := EndiannessSwap(rawUnpackedValuesInst(i))
+  // }
+  //val nextInst = Reg(Bits(conf.INST_WIDTH bits))
   val ppBuf = new PingPongBuffer(conf)
+
+  ppBuf.io.readDone := False
   //val tileTree = new TileTree(N_TILE=N_TILE, M_TILE=M_TILE, NUM_PE=NUM_PE)
 
   val instBuf = Mem(Bits(INST_WIDTH bits), wordCount = conf.INST_COUNT)
   val instWriteAddr = Reg(UInt(32 bits)) init(0)
 
-  instBuf.write(address = instWriteAddr.resize(log2Up(conf.INST_COUNT) bits), data = nextInst, enable = io.instWriteEnable)
+  instBuf.write(address = instWriteAddr.resize(safeLog2Up(conf.INST_COUNT) bits), data = io.instWriteData , enable = io.instWriteEnable)
   val pc = Counter(conf.INST_COUNT) // program counter 
-  val cnt_inst = Reg(UInt(32 bits)) init(0)
-  val writeIdx = Reg(UInt(log2Up(INSTRUCTIONS_PER_FETCH) bits)) init(0) // for writing instruction to buffer
+  val cnt_instr_beats = Reg(UInt(32 bits)) init(0)
+  val writeIdx = Reg(UInt(safeLog2Up(INSTRUCTIONS_PER_FETCH) bits)) init(0) // for writing instruction to buffer
   val currInst = Reg(Bits(INST_WIDTH bits))
   
 
 
-  val decodedInst = Decode(currInst)(conf) //Decode is from Config
+  val decodedInst = Decode(currInst)(conf) //Decode is from Config 
+  ppBuf.io.writeAddress := decodedInst.arg2.asUInt.resize(ppBuf.io.writeAddress.getWidth)
+  ppBuf.io.dataType := decodedInst.arg5.asUInt.resize(ppBuf.io.dataType.getWidth)
+
+  io.hbmReadAddress := ((decodedInst.arg1 ## U(0, 8 bits)).asUInt.resize(48)) +
+                     decodedInst.arg3.asUInt.resize(48) + 
+                     decodedInst.arg4.asUInt.resize(48)
+  io.hbmWriteAddress := (
+    ((decodedInst.arg1 ## U(0, 8 bits)).asUInt.resize(48)) +
+    (decodedInst.arg3.asUInt.resize(48) * U(conf.YdataBits / 8, 48 bits)).resize(48) +
+    (decodedInst.arg4.asUInt.resize(48) * U(conf.YdataBits / 8, 48 bits)).resize(48)
+  ).resize(48)
   val matrixType = decodedInst.arg5 // used only for certain operations
 
-  
   var N = conf.N
   var K = conf.K
   var M = conf.M
   val cnt_N_TILE = Counter(N_TILE)
   val cnt_K_TILE = Counter(K_TILE) 
   val cnt_M_TILE = Counter(M_TILE)
-  
-  val cnt_BEATS_X = Counter(conf.BEATS_PER_TILE_X)
-  val cnt_BEATS_W = Counter(conf.BEATS_PER_TILE_W)
-  val cnt_BEATS_Y = Counter(conf.BEATS_PER_TILE_Y)
+    
+  val cnt_BEATS_X = Counter(Math.max(2, conf.BEATS_PER_TILE_X))
+  val cnt_BEATS_W = Counter(Math.max(2, conf.BEATS_PER_TILE_W))
+  val cnt_BEATS_Y = Counter(Math.max(2, conf.BEATS_PER_TILE_Y)) //prevent 0 bit counter
 
 
 
-  val cnt_buf = Reg(UInt(log2Up(conf.numTiles) bits)) init(0)
-  //val local_cnt_buf = Reg(UInt(log2Up(bufSize)+1 bits)) init(0)
+  val cnt_buf = Reg(UInt(safeLog2Up(conf.numTiles) bits)) init(0)
+  //val local_cnt_buf = Reg(UInt(safeLog2Up(bufSize)+1 bits)) init(0)
   cnt_buf.simPublic()
 
   val bufferDrained = Bool()
   bufferDrained := cnt_buf === conf.numTiles-1
 
   ppBuf.io.start := io.tile.loadStart
-  val dataIn_payload = Reg(Bits(conf.X_TILE_SIZE bits))
-  ppBuf.io.dataIn.payload := dataIn_payload
+  //val dataIn_payload = Reg(Bits(conf.X_TILE_SIZE bits))
+  //ppBuf.io.dataIn.payload := dataIn_payload
   //ppBuf.io.dataIn << io.tile.inputData 
 
   //io.enable := False
@@ -178,7 +195,6 @@ class TopLevel(conf: SystemConfig) extends Component {
   val dataWasReady = RegInit(False) 
   dataWasReady.simPublic()
 
-  io.dataReady := ppBuf.io.dataReady
   io.readTarget := ppBuf.io.readTarget
   io.writeTarget := ppBuf.io.writeTarget
 
@@ -187,25 +203,30 @@ class TopLevel(conf: SystemConfig) extends Component {
 
   val w_word = Bits((K_TILE * N_TILE * conf.WdataBits) bits)
   val x_word = Bits((M_TILE * K_TILE * conf.XdataBits) bits)
+  val y_word = Bits((M_TILE * N_TILE * conf.YdataBits) bits)
   ppBuf.io.writeAddressY := writeAddressY
   ppBuf.io.writeDataY    := resultReg
 
   //ppBuf.io.dataIn.payload := axiReadData
   //ppBuf.writeAddress := decodedInst.arg2.asUInt // used only for load_pp and store_pp (commented out - not a valid port)
   ppBuf.io.dataIn.valid := False
-  ppBuf.io.readAddress := 0
+  ppBuf.io.readAddress := decodedInst.arg2.asUInt.resize(ppBuf.io.readAddress.getWidth) 
+  ppBuf.io.readAddressY := decodedInst.arg2.asUInt.resize(ppBuf.io.readAddressY.getWidth)
 
-  ppBuf.io.readDone := False // this will be replaced
 
+  //ppBuf.io.readDone := False // this will be replaced
   //tileTree.io.startAccumulate := io.startAccumulate
 
   when(!io.readTarget) {
       w_word := ppBuf.io.readDataW1
       x_word := ppBuf.io.readDataX1
+      y_word := ppBuf.io.readDataY1
   } otherwise {
       w_word := ppBuf.io.readDataW2
       x_word := ppBuf.io.readDataX2
+      y_word := ppBuf.io.readDataY2
   }
+  fetch.io.storeCmd.payload.data := (y_word).resize(conf.BUS_WIDTH)
 
   val x_flat = x_word.subdivideIn(8 bits).map(_.asUInt)
   val w_flat = w_word.subdivideIn(8 bits).map(_.asUInt)
@@ -238,12 +259,21 @@ class TopLevel(conf: SystemConfig) extends Component {
     //syncPE(i) = new Array[Bool](NUM_PE)
     startAccumulate(i) := False
     for (j <- 0 until NUM_PE){
-      val PE_j = new PE(inputWidthX = 8, inputWidthW = 8, accumWidth = 32)
-      //syncPE(i)(j) := Bool()
-      //syncPE(i)(j) := False
+      val isLast = (j == NUM_PE - 1)
+      val PE_j = new PE(
+        isAccumulator = isLast, 
+        inputWidthX = conf.XdataBits, 
+        inputWidthW = conf.YdataBits, 
+        accumWidth = 32, 
+        conf = conf
+      )
       PE_j.io.x_tile := x_tile
+      PE_j.io.x_tile.simPublic()
       PE_j.io.w_tile := w_tile
+      PE_j.io.w_tile.simPublic()
+
       PE_j.io.enable := False
+      PE_j.io.enable.simPublic()
       PE_j.io.streamW := False
       PE_j.io.streamX := False
         //PE_j.io.enable := syncPE(i)(j)
@@ -256,6 +286,8 @@ class TopLevel(conf: SystemConfig) extends Component {
         PE_j.io.accumTile := peArray(i)(j-1).io.outputTile
         
       }
+      PE_j.io.accumTile.simPublic()
+      PE_j.io.outputTile.simPublic()
       peArray(i)(j) = PE_j
     }
   }
@@ -279,13 +311,18 @@ class TopLevel(conf: SystemConfig) extends Component {
   //val stream = Vec(peArray.map(_.io.stream))
   //stream.foreach(_ := False)
 
-  when(io.dataReady) {
-    dataWasReady := True
-  }
+  val unpackedValuesW = fetch.io.fetchRsp.payload.as(Vec(Bits(conf.W_TILE_SIZE bits), conf.BUS_WIDTH / conf.W_TILE_SIZE))
+  val unpackedValuesX = fetch.io.fetchRsp.payload.as(Vec(Bits(conf.X_TILE_SIZE bits), conf.BUS_WIDTH / conf.X_TILE_SIZE))
+   ppBuf.io.dataIn.payload := Mux(
+    matrixType === conf.X, 
+    EndiannessSwap(unpackedValuesX(0).resized), 
+    EndiannessSwap(unpackedValuesW(0).resized)
+  )
 
   val fsm = new StateMachine {
     val IDLE   = new State with EntryPoint
     val LOAD_INSTR = new State
+    val WAIT_READ_INSTR = new State
     val WRITE_INSTR = new State
     val LOAD = new State
     val STORE = new State
@@ -301,10 +338,16 @@ class TopLevel(conf: SystemConfig) extends Component {
     val FLUSH_Y = new State
     val NEXT = new State
     val DONE = new State
+    val ERROR = new State
 
   hbmInstrAddress := io.hbmInstrAddress
-  fetchCmd_payload := io.hbmInstrAddress + (cnt_inst * (conf.INST_WIDTH / 8))
+  io.fetchCmd_payload := io.hbmInstrAddress + (cnt_instr_beats * (conf.BUS_WIDTH / 8))
+  io.instWriteData := EndiannessSwap(rawUnpackedValuesInst(writeIdx))
 
+  val cnt_store_cmds = Counter(conf.BEATS_PER_TILE_Y + 1)
+  val cnt_store_rsps = Counter(conf.BEATS_PER_TILE_Y + 1)
+
+  resultReg := peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(NUM_PE-1).outputTile.asBits
     
     IDLE.whenIsActive {
         when(io.tile.loadStart){ 
@@ -314,7 +357,7 @@ class TopLevel(conf: SystemConfig) extends Component {
     }
 
     LOAD_INSTR.whenIsActive {
-      when(cnt_inst < TOTAL_BEATS_INSTR) {
+      when(cnt_instr_beats < TOTAL_INSTR_BEATS) {
         fetch.io.fetchCmd.valid := True
         
 
@@ -323,34 +366,41 @@ class TopLevel(conf: SystemConfig) extends Component {
           
           writeIdx := 0 
           
-          goto(WRITE_INSTR)
+          goto(WAIT_READ_INSTR)
         }
       } otherwise {
         goto(FETCH) 
       }
     }
-
+    WAIT_READ_INSTR.whenIsActive{ //ensure memory read is synchronized 
+      goto(WRITE_INSTR)
+    }
     WRITE_INSTR.whenIsActive {
+      when(instWriteAddr < conf.INST_COUNT){
       io.instWriteEnable := True
       
-      nextInst := unpackedValuesInst(writeIdx)
       
-      instWriteAddr := cnt_inst + writeIdx 
-
+      instWriteAddr :=  instWriteAddr + 1//cnt_instr_beats + writeIdx 
+      }
       writeIdx := writeIdx + 1
       when(writeIdx === (INSTRUCTIONS_PER_FETCH - 1)) {
-        cnt_inst := cnt_inst + INSTRUCTIONS_PER_FETCH
+        cnt_instr_beats := cnt_instr_beats + 1
         
         goto(LOAD_INSTR)
       }
     }
 
     FETCH.whenIsActive{
-      currInst := instBuf.readAsync(pc)
+      currInst := instBuf.readSync(pc)
+      cnt_BEATS_W.clear()
+      cnt_BEATS_X.clear()
+      cnt_BEATS_Y.clear()
       goto(DECODE)
-
+    
     }
     DECODE.whenIsActive{
+      
+    
       pc.increment()
       switch(decodedInst.opcode) {
         is(0) {
@@ -359,30 +409,32 @@ class TopLevel(conf: SystemConfig) extends Component {
         is(conf.LOAD_PP) {
           // this might have to be changed if X and W are different sizes
           writeAddress := decodedInst.arg2.asUInt.resize(writeAddress.getWidth) // write to PP_Buffer
-           // extend address by 8 bit to match HBM 48-bit address, then add offset
-          io.hbmReadAddress := (((decodedInst.arg1 ## U(0, 8 bits)).asUInt.resize(48)) + decodedInst.arg3.asUInt.resize(48) + decodedInst.arg2.asUInt.resize(48)).resize(48)
-           // we assume row major ordering for the following parts. given the base address, we need to 
-           // load each element part of the tile into the pp_buffer.
-           ppBuf.io.start := True
+          // extend address by 8 bit to match HBM 48-bit address, then add offset
+          //io.hbmReadAddress := (((decodedInst.arg1 ## U(0, 8 bits)).asUInt.resize(48)) + decodedInst.arg3.asUInt.resize(48) + decodedInst.arg4.asUInt.resize(48)).resize(48)
+          // we assume row major ordering for the following parts. given the base address, we need to 
+          // load each element part of the tile into the pp_buffer.
+          //ppBuf.io.start := True
           goto(LOAD)
         }
         is(conf.STORE_PP) {
-          //writeAddressY := decodedInst.arg2.asUInt.resize(writeAddress.getWidth) // write to PP_Buffer
+          //ppBuf.io.readAddressY := decodedInst.arg2.asUInt.resize(ppBuf.io.readAddressY.getWidth) // write to PP_Buffer
+          // extend address by 8 bit to match HBM 48-bit address, then add offset
+     
           goto(STORE)
         }
     
-	      is(conf.SEND_TO_PE){
-          ppBuf.io.readAddress := decodedInst.arg4.asUInt.resize(ppBuf.io.readAddress.getWidth)
+        is(conf.SEND_TO_PE){
+          
           goto(DISTRIBUTE)
 
         }
-	      is(conf.SEND_TO_PE_COL){
+        is(conf.SEND_TO_PE_COL){
         
         }
-	      is(conf.SEND_TO_PE_ROW){
+        is(conf.SEND_TO_PE_ROW){
 
         }
-	      is(conf.GET_FROM_PE){
+        is(conf.GET_FROM_PE){
           goto(DRAIN_Y)
         }
         is(conf.SYNC_PE){
@@ -392,19 +444,21 @@ class TopLevel(conf: SystemConfig) extends Component {
           goto(WAIT_PE)
         }
         
-	      is(conf.SEND_TO_ACC){
+        is(conf.SEND_TO_ACC){
           goto(START_ACCUM)
         }
         is(conf.WAIT_ACC){
           goto(WAIT_ACCUM)
         }
-      	is(conf.END){
+        is(conf.END){
           goto(DONE)
         }
         default {
-        
+          //report(L"CRITICAL ERROR: Garbage opcode ${decodedInst.opcode} detected at PC $pc")
+          //simFailure()
         }
-    }
+      }
+    
 
     }
     LOAD.whenIsActive{
@@ -415,49 +469,78 @@ class TopLevel(conf: SystemConfig) extends Component {
           the pp buffer however assumes we always load x and then load w. We therefore need to consider 
           a "mode" option for the PP_buffer which tells it what matrix the tile belongs to! */
       
-      when(cnt_BEATS_X.value =/= conf.BEATS_PER_TILE_X - 1 && cnt_BEATS_W.value =/= conf.BEATS_PER_TILE_W - 1){
-        fetchCmd_payload := io.hbmReadAddress
-        fetch.io.fetchCmd.valid := True
+      val needsMoreBeats = (matrixType === conf.X && cnt_BEATS_X.value < conf.BEATS_PER_TILE_X) ||
+                          (matrixType === conf.W && cnt_BEATS_W.value < conf.BEATS_PER_TILE_W)
+
+      when(needsMoreBeats) {
         
+        val currentBeat = Mux(matrixType === conf.X, cnt_BEATS_X.value, cnt_BEATS_W.value)
+        
+        val byteOffset = Mux(matrixType === conf.X, cnt_BEATS_X.value, cnt_BEATS_W.value) * (conf.BUS_WIDTH / 8)
+        io.fetchCmd_payload := io.hbmReadAddress + byteOffset
+        
+        fetch.io.fetchCmd.valid := True
         ppBuf.io.dataIn.valid   := fetch.io.fetchRsp.valid
         axiReadData             := fetch.io.fetchRsp.payload 
 
 
-
         when(fetch.io.fetchRsp.valid && ppBuf.io.dataIn.ready) {
           when(matrixType === conf.X) {
-            dataIn_payload := unpackedValuesX(0) // potential to load multiple tiles at the same time, also pp buf might need "mode command" and seperate payloads for all matrix types
             cnt_BEATS_X.increment()
-
           } .elsewhen(matrixType === conf.W) {
-            dataIn_payload := unpackedValuesW(0)
             cnt_BEATS_W.increment()
           }
-          ppBuf.io.readDone := True
-
+          
         }
-      } otherwise{
+      } otherwise {
+        // we have fetched all beats required for this tile.
         goto(FETCH)
       }
-    
     }
-    STORE.whenIsActive{ // this state is for writing back from pp buf to hbm. first we need to reserver Y for HBM and prove top module with 
-                        // Y's address 
-      //ppBuf.io.writeDataY :=
-      goto(DONE)
+    STORE.onEntry {
+      // Reset counters when entering the state
+      cnt_store_cmds.clear()
+      cnt_store_rsps.clear()
+
+    }
+    STORE.whenIsActive {
+
+      fetch.io.storeCmd.valid := (cnt_store_cmds.value < conf.BEATS_PER_TILE_Y)
+      
+      val byteOffset = cnt_store_cmds.value * (conf.BUS_WIDTH / 8)
+      fetch.io.storeCmd.payload.address := io.hbmWriteAddress + byteOffset
+
+      // val y_chunks = y_word.subdivideIn(conf.BUS_WIDTH bits)
+      // fetch.io.storeCmd.payload.data := y_chunks(cnt_store_cmds.value.resized)
+
+      when(fetch.io.storeCmd.fire) { 
+        cnt_store_cmds.increment()
+      }
+
+      when(fetch.io.storeRsp.valid) {
+        cnt_store_rsps.increment()
+      }
+
+      when(cnt_store_rsps.value === conf.BEATS_PER_TILE_Y) {
+        
+        peSignals.foreach(_.foreach(_.clear := True)) 
+        
+        goto(FETCH)
+      }
     }
     DISTRIBUTE.whenIsActive{
-      when(decodedInst.arg3 === conf.X){
-        peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg2.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
-        peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg2.asUInt.resize(log2Up(NUM_PE))).streamX := True
+      when(decodedInst.arg5.asUInt === conf.X){
+        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
+        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamX := True
 
       }
-      .elsewhen(decodedInst.arg3 === conf.W){
-        peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg2.asUInt.resize(log2Up(NUM_PE))).w_tile := io.w
-        peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg2.asUInt.resize(log2Up(NUM_PE))).streamW := True
+      .elsewhen(decodedInst.arg5.asUInt === conf.W){
+        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).w_tile := io.w
+        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamW := True
 
 
       }
+      ppBuf.io.readDone := False
       goto(FETCH)
     }
 
@@ -472,6 +555,7 @@ class TopLevel(conf: SystemConfig) extends Component {
         //io.enable := True
       when(peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg2.asUInt.resize(log2Up(NUM_PE))).computeDone){
           goto(FETCH)
+          ppBuf.io.readDone := True
       }
     }
     START_ACCUM.whenIsActive{
@@ -492,8 +576,9 @@ class TopLevel(conf: SystemConfig) extends Component {
         writeAddressY := decodedInst.arg3.asUInt.resize(writeAddressY.getWidth) //pp_address for y
         // to simplify design, we automatically only consider the last PE/column given the row in argument 1
         // and therefore ignore argument 2. similar to a pipelined systolic array.
-        resultReg := peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(NUM_PE-1).outputTile.asBits  //(decodedInst.arg2.asUInt).asBits 
+        //(decodedInst.arg2.asUInt).asBits 
         io.tile.outputData.valid := True 
+        writeEnableY := True
         goto(FETCH)
     }
     FLUSH_Y.whenIsActive {
@@ -508,22 +593,29 @@ class TopLevel(conf: SystemConfig) extends Component {
         goto(IDLE)
       }
     }
+    ERROR.whenIsActive{
+      io.error := True
+    }
   }
 
   val isDraining = fsm.isActive(fsm.DRAIN_Y)
   //tileTree.io.clear := isDraining
   
-  val writeEnableY1 = RegNext(isDraining && !io.readTarget) init(False) 
-  val writeEnableY2 = RegNext(isDraining && io.readTarget) init(False) 
+  val writeEnableY = Bool()
+  writeEnableY := False
 
-  ppBuf.io.writeEnableY1 := writeEnableY1
-  ppBuf.io.writeEnableY2 := writeEnableY2
+  ppBuf.io.writeEnableY1 := writeEnableY && !io.writeTarget
+  ppBuf.io.writeEnableY2 := writeEnableY && io.writeTarget
+
   ppBuf.bufferY1.simPublic()
   ppBuf.bufferY2.simPublic()
+  
 
   /* when(writeEnableY1 || writeEnableY2) {
       writeAddress := writeAddress + 1
   } */
+
+ ppBuf.bufferY1.simPublic()
 }
 
 object TopLevelTestbench extends App {
@@ -540,13 +632,13 @@ object TopLevelTestbench extends App {
 
     val SIM_BASE_ADDR = 0x0000
     var CURRENT_ADDR = SIM_BASE_ADDR
+    dut.clockDomain.forkStimulus(period = 5000) // 5000 ps, equivalent to 5ns or 200 mhz
 
     val config = AxiMemorySimConfig(maxOutstandingReads = 128)
-    val hbmSim = AxiMemorySim(dut.io.axi, dut.clockDomain, config)
-    
+    val hbmSim = AxiMemorySim(dut.io.axi, dut.clockDomain, config) // change to have around 288ns-300 ns clock cycle delay 
+    // use 5ns clock frequency for simulation
     hbmSim.start()
 
-    dut.clockDomain.forkStimulus(period = 10)
     
     for(testIdx <- 0 until num_tests){
       
@@ -555,16 +647,30 @@ object TopLevelTestbench extends App {
       dut.io.tile.inputData.payload #= 0
       dut.clockDomain.waitSampling(5)
 
-      val MATRIX_SIZE = 16
-      val matrixX = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(5))
-      val matrixW = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(5))
+      val MATRIX_SIZE = 4
+      //val matrixX = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(5))
+      //val matrixW = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(5))
+
+      val matrixX = Array.ofDim[Byte](MATRIX_SIZE, MATRIX_SIZE)
+      val matrixW = Array.ofDim[Byte](MATRIX_SIZE, MATRIX_SIZE)
+      for(m <- 0 until MATRIX_SIZE; k <- 0 until MATRIX_SIZE) {
+        if(m == k){
+          matrixX(m)(k) = 1
+        } else{
+          matrixX(m)(k) = 0
+        }
+      }
+      for(k <- 0 until MATRIX_SIZE; n <- 0 until MATRIX_SIZE) {
+        
+        matrixW(k)(n) = (n + MATRIX_SIZE * k).toByte
+      }
 
       val expectedMatrixY = Array.ofDim[Long](MATRIX_SIZE, MATRIX_SIZE)
       for(m <- 0 until MATRIX_SIZE; n <- 0 until MATRIX_SIZE; k <- 0 until MATRIX_SIZE) {
         expectedMatrixY(m)(n) += (matrixX(m)(k) * matrixW(k)(n))
       }
 
-      def writeMatrixToFile(filename: String, matrix: Array[Array[Int]]): Unit = { // human-readable format
+      def writeMatrixToFile(filename: String, matrix: Array[Array[Byte]]): Unit = { // human-readable format
         val writer = new PrintWriter(new File(filename))
         try {
           for (row <- matrix) {
@@ -586,9 +692,6 @@ object TopLevelTestbench extends App {
         val rows = matrixX.length
         val cols = if (rows > 0) matrixX(0).length else 0
 
-        out.writeInt(rows)
-        out.writeInt(cols)
-
         for (row <- matrixX) {
           for (value <- row) {
             out.writeByte(value) 
@@ -602,9 +705,6 @@ object TopLevelTestbench extends App {
         val rows = matrixW.length
         val cols = if (rows > 0) matrixW(0).length else 0
 
-        out.writeInt(rows)
-        out.writeInt(cols)
-
         for (row <- matrixW) {
           for (value <- row) {
             out.writeByte(value) 
@@ -617,10 +717,10 @@ object TopLevelTestbench extends App {
     
       hbmSim.memory.loadBinary(address = CURRENT_ADDR, file = x_file)
       val X_BASE_ADDR = CURRENT_ADDR
-      CURRENT_ADDR += tconf.M * tconf.K // all elements are 1 byte
+      CURRENT_ADDR += 2097152// all elements are 1 byte, we add  2^21 since the last 20 bits are always masked out
       val W_BASE_ADDR = CURRENT_ADDR
       hbmSim.memory.loadBinary(address = CURRENT_ADDR, file = w_file)
-      CURRENT_ADDR += tconf.K * tconf.N
+      CURRENT_ADDR += 2097152
       val Y_BASE_ADDR = CURRENT_ADDR
             // reserve bytes for Y matrix 
       CURRENT_ADDR += tconf.M * tconf.N // assuming 1 byte elements 
@@ -641,8 +741,27 @@ object TopLevelTestbench extends App {
       
       hbmSim.memory.loadBinary(address = CURRENT_ADDR, file = "/home/Chris/Documents/Bachelor Thesis/Custom_Code/output.bin") // load instructions
       dut.io.hbmInstrAddress #= CURRENT_ADDR
-
-      CURRENT_ADDR += (tconf.INST_COUNT * tconf.INST_WIDTH) / 8
+      val instr_file = new File("/home/Chris/Documents/Bachelor Thesis/Custom_Code/output.bin")
+      val instr_payload_size = instr_file.length()
+      CURRENT_ADDR = CURRENT_ADDR + instr_payload_size.toInt //(tconf.INST_COUNT * tconf.INST_WIDTH) / 8
+      println(s"X_BASE_ADDR $X_BASE_ADDR W_BASE_ADDR $W_BASE_ADDR Y_BASE_ADDR $Y_BASE_ADDR")
+      println("===========X in hbm memory===============")
+      for(i <- 0 until tconf.M){
+        for(j <- 0 until tconf.K){
+          val result = hbmSim.memory.read(X_BASE_ADDR + j + i*tconf.K)
+          print(s" $result ")
+        }
+        println()
+      }
+      println("===========W in hbm memory===============")
+      for(i <- 0 until tconf.K){
+        for(j <- 0 until tconf.N){
+          val result = hbmSim.memory.read(W_BASE_ADDR + j + i*tconf.N)
+          print(s" $result ")
+        }
+        println()
+      }
+      println("===============================")
 
 
       // reserve bytes for Y matrix 
@@ -652,29 +771,6 @@ object TopLevelTestbench extends App {
     
       // provide DUT with all neccessary base address by passing base address to python script
 
-      val streamX = new Array[Int](64 * 64) // 64 beats * 64 values per beat
-      val streamW = new Array[Int](64 * 64)
-      var beat = 0
-
-      for(m_t <- 0 until 4; n_t <- 0 until 4; k_t <- 0 until 4) {
-        var elemIdx = 0
-        // Extract the exact 4x4 tile from the full matrix row major
-        for(i <- 0 until 4; j <- 0 until 4) {
-          streamX(beat * 64 + elemIdx) = matrixX(m_t * 4 + i)(k_t * 4 + j)
-          streamW(beat * 64 + elemIdx) = matrixW(k_t * 4 + i)(n_t * 4 + j)
-          elemIdx += 1
-        }
-        beat += 1
-      }
-
-      def packTo512Bits(values: Array[Int], startIndex: Int): BigInt = {
-        var packedWord: BigInt = 0
-        for(i <- 0 until 64) {
-          val shiftedValue = BigInt(values(startIndex + i)) << (i * 8)
-          packedWord |= shiftedValue
-        }
-        packedWord
-      }
 
       println("--- Signaling Start ---")
       dut.io.tile.loadStart #= true
@@ -682,9 +778,28 @@ object TopLevelTestbench extends App {
       dut.io.tile.loadStart #= false
       
       println("--- Waiting for Matrix Multiply to Finish ---")
+      dut.clockDomain.onSamplings {
+  /* // Check if the PE is enabled
+        if (dut.peArray(0)(0).io.enable.toBoolean) {
+          
+          // Drill all the way down to the specific row and column of the tile!
+          // This reads the raw UInt, which safely supports .toBigInt or .toLong
+          val x_in  = dut.peArray(0)(0).io.x_tile(0)(0).toBigInt
+          val w_in  = dut.peArray(0)(0).io.w_tile(0)(0).toBigInt
+          
+          // Assuming outputTile/accumTile is also a 2D Vec
+          val accum = dut.peArray(0)(0).io.outputTile(0)(0).toBigInt
+          println(s"[Cycle ${simTime()}] PE(0,0) -> X: $x_in | W: $w_in | Accum: $accum")
+        }
+      } */
 
       breakable { 
         while(!dut.io.tile.compEnd.toBoolean) {
+
+          if(dut.io.error.toBoolean){
+            println("ERROR. PC OVERFLOW")
+            break()
+          }
           dut.clockDomain.waitSampling()
         }
       }
@@ -718,9 +833,37 @@ object TopLevelTestbench extends App {
         println("SUCCESS! Hardware Matrix perfectly matches Software Matrix.")
         success += 1
       } */
+    dut.clockDomain.waitSampling(50)
+    hbmSim.memory.saveBinary(
+      address = Y_BASE_ADDR, 
+      len = tconf.M * tconf.N, 
+      file = "fpga_computed_Y.bin"
+    )
+    println("==============Expected Matrix=============")
+    for(i <- 0 until tconf.M){
+      for(j <- 0 until tconf.N){
+        val result = expectedMatrixY(i)(j)
+        print(s" $result ")
+      }
+      println()
     }
+    println("==============Result=============")
+
+    val firstResult = hbmSim.memory.readBigInt(Y_BASE_ADDR, length = 4)
+    for(i <- 0 until tconf.M){
+      for(j <- 0 until tconf.N){
+        
+        val rawResult = hbmSim.memory.readBigInt(Y_BASE_ADDR + 4*j + 4*i*tconf.N, length = 4)
+        val result = rawResult.toInt
+        print(s" $result ")
+      }
+      println()
+    }
+    }
+    
     //println(s"Succeeded $success out of $num_tests tests.")
-    println(s"Successfully reached storePP.")
+    println(s"Successfully reached END.")
+    
   }
 
 }

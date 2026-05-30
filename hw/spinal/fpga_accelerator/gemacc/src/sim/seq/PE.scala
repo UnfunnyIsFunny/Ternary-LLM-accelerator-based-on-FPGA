@@ -6,12 +6,11 @@ import spinal.lib.fsm._
 import spinal.core.sim._
 
 
-class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends Component {
+class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32, conf: SystemConfig) extends Component {
   
-  val Params = new Params()
-  val K_TILE = Params.K_TILE
-  val M_TILE = Params.M_TILE
-  val N_TILE = Params.N_TILE
+  val K_TILE = conf.K_TILE
+  val M_TILE = conf.M_TILE
+  val N_TILE = conf.N_TILE
 
   val io = new Bundle {
     val x_tile = in Vec(Vec(UInt(8 bits), M_TILE), K_TILE)
@@ -31,7 +30,8 @@ class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends
     
   }
 
-  val computedTile =  Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
+  val computedTile =  Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) // should add clear signal to clear all the PEs when new matrix mult is loaded
+  
   val accumTile = Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
   accumTile := io.accumTile
   io.outputTile := computedTile
@@ -44,13 +44,11 @@ class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends
   io.accumulateDone := accumulateDone
   io.readDone := False
 
-
   when(io.streamX){
     x_tile := io.x_tile
     io.readDone := True
     computeDone := False
     accumulateDone := False
-
   }
 
    when(io.streamW){
@@ -75,6 +73,8 @@ class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends
   when(io.clear) {
     computeDone := False
     accumulateDone := False
+    computedTile.foreach(_.foreach(_ := U(0, 32 bits)))
+
     //accumulator := 0
   } elsewhen(io.enable) {
   for(m <- 0 until M_TILE) {
@@ -82,8 +82,11 @@ class PE(inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32) extends
         val k_multiplications = for(k <- 0 until K_TILE) yield {
         x_tile(m)(k) * w_tile(k)(n)
       }
-      
+      if(isAccumulator){
+        computedTile(m)(n) := computedTile(m)(n) + (k_multiplications.reduceBalancedTree(_ + _)).resized
+      } else {
       computedTile(m)(n) := (k_multiplications.reduceBalancedTree(_ + _)).resized
+      }
     }
   }
   computeDone := True

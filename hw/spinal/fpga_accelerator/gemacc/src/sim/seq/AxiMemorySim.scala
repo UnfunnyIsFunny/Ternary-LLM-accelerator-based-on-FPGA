@@ -219,8 +219,8 @@ case class AxiJob (
 case class AxiMemorySimConfig (
                                 maxOutstandingReads  : Int = 128,
                                 maxOutstandingWrites : Int = 128,
-                                readResponseDelay    : Int = 10, // Does not affect the real latency.
-                                writeResponseDelay   : Int = 10, // Change SinDriver instead.
+                                readResponseDelay    : Int = 60, // Does not affect the real latency.
+                                writeResponseDelay   : Int = 60, // Change SinDriver instead.
                                 interruptProbability : Int = 0,
                                 interruptMaxDelay    : Int = 0,
                                 useCustom : Boolean = false,
