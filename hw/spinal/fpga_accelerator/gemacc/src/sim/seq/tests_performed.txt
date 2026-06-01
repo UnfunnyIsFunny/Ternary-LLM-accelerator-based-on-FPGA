@@ -1,0 +1,23 @@
+IDENTITY SIMULATION TEST:
+
+1x1 1 pe, 4x4 matrix
+8x8 1 pe, 16x16 matrix -> works, AXI simulator had to be rewritten to include memory.writeBigIntWithStrobe
+8x8 1 pe, 32x32 matrix -> complete
+8x8 2 pe, 16x16 matrix -> complete
+
+8x8 2 pe, 32x32 matrix -> complete 
+
+8x8 4 pe, 32x32 matrix -> complete 400345 / 0.400345
+
+8x8 4 pe, 64x64 matrix -> 2987495ns / 2.987495ms
+
+8x8 4 pe, 128x128 matrix -> 23192955 / 23.192954999999998ms
+
+8x8 8 pe, 128x128 matrix -> 23101315 ns / 23.101315ms, however results are wrong for bottom half, check waves
+
+
+IDENTITY 4 MULTS SIMULATION TEST:
+
+8x8 4 pe, 32x32 matrix -> 1493590 ns / 1.49359 ms
+                       -> 1171550 ns / 1.17155 ms with compiler optimization
+                       -> 1166950 ns / 1.16695 ms with compiler optimization and SYNC_PE_ROW

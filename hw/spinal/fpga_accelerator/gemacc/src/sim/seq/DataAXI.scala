@@ -9,6 +9,7 @@ import spinal.lib.fsm._
 case class StoreCmdPayload(dataWidth: Int) extends Bundle {
   val address = UInt(48 bits)
   val data    = Bits(dataWidth bits)
+  val strb    = Bits((dataWidth / 8) bits) //1 bit per byte
 }
 
 case class InstrFetch(dataWidth: Int = 512) extends Component {
@@ -62,7 +63,8 @@ case class InstrFetch(dataWidth: Int = 512) extends Component {
   // W (Write Data) Defaults
   io.axiBus.w.valid := False
   io.axiBus.w.data  := io.storeCmd.payload.data
-  io.axiBus.w.strb.setAll() // Enable all bytes for the write
+  io.axiBus.w.strb  := io.storeCmd.payload.strb
+  //io.axiBus.w.strb.setAll() // Enable all bytes for the write
   io.axiBus.w.last  := True // Single beat burst
 
   

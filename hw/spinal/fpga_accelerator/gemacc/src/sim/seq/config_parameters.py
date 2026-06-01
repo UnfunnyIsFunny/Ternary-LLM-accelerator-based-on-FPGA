@@ -10,13 +10,13 @@ CONFIG = {
 	'COL_IDX_WIDTH': 16,
 	'COL_TILE_WIDTH': 8,
 	'PE_ADDR_WIDTH': 32,
-	'K_TILE': 1,
-	'N_TILE': 1,
-	'M_TILE': 1,
-	'NUM_PE': 1,
-	'N': 4,
-	'K': 4,
-	'M': 4,
+	'K_TILE': 8,
+	'N_TILE': 8,
+	'M_TILE': 8,
+	'NUM_PE': 2,
+	'N': 32,
+	'K': 32,
+	'M': 32,
 	'streamWidth': 512,
 	'numTiles': 64,
 	'bufSize': 4096,
@@ -39,6 +39,8 @@ CONFIG = {
     "SEND_TO_ACC" : int('1001', 2),
     "WAIT_ACC" : int('1010', 2),
     "END" : int('1011', 2),
+    "CLEAR_PE" : int('1100', 2),
+    "SYNC_PE_ROW" : int('1101', 2),
     "MUL" : 1,
     "X" : 1,
     "W" : 2,
@@ -67,7 +69,7 @@ N = CONFIG["N"]
 K = CONFIG["K"]
 M = CONFIG["M"]
 assert M % M_TILE == 0 and N % N_TILE == 0 and K % K_TILE == 0, "M, N, K must be divisible by their tile sizes"
-UNROLL_FACTOR = 1
+UNROLL_FACTOR = 2
 PE_COLS = NUM_PE
 PE_ROWS = PE_COLS
 
@@ -89,6 +91,8 @@ opcodes = {
     "SEND_TO_ACC" : int('1001', 2),
     "WAIT_ACC" : int('1010', 2),
     "END" : int('1011', 2),
+    "CLEAR_PE" : int('1100', 2),
+    "SYNC_PE_ROW" : int('1101', 2),
     "MUL" : 1,
     "X" : 1,
     "W" : 2,

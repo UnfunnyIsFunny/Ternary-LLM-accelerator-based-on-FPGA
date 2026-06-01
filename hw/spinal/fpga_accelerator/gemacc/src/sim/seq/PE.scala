@@ -13,8 +13,8 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
   val N_TILE = conf.N_TILE
 
   val io = new Bundle {
-    val x_tile = in Vec(Vec(UInt(8 bits), M_TILE), K_TILE)
-    val w_tile = in Vec(Vec(UInt(8 bits), K_TILE), N_TILE)
+    val x_tile = in Vec(Vec(UInt(8 bits), K_TILE), M_TILE)
+    val w_tile = in Vec(Vec(UInt(8 bits), N_TILE), K_TILE)
     val enable = in Bool()
     val clear  = in Bool()
     val streamX = in Bool()
@@ -32,12 +32,11 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
 
   val computedTile =  Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) // should add clear signal to clear all the PEs when new matrix mult is loaded
   
-  val accumTile = Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
-  accumTile := io.accumTile
-  io.outputTile := computedTile
+  //val accumTile = Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
+  //accumTile := io.accumTile
 
-  val x_tile = Reg(Vec(Vec(UInt(8 bits), M_TILE), K_TILE)) 
-  val w_tile = Reg(Vec(Vec(UInt(8 bits), K_TILE), N_TILE)) 
+  val x_tile_reg = Reg(Vec(Vec(UInt(8 bits), K_TILE), M_TILE)) 
+  val w_tile_reg = Reg(Vec(Vec(UInt(8 bits), N_TILE), K_TILE))
   val computeDone = RegInit(False)
   val accumulateDone = RegInit(False)
   io.computeDone := computeDone
@@ -45,25 +44,25 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
   io.readDone := False
 
   when(io.streamX){
-    x_tile := io.x_tile
+    x_tile_reg := io.x_tile
     io.readDone := True
     computeDone := False
     accumulateDone := False
   }
 
    when(io.streamW){
-    w_tile := io.w_tile
+    w_tile_reg := io.w_tile
     io.readDone := False
     computeDone := False
     accumulateDone := False
   }
 
-  when(io.accumulate){
-    for(m <- 0 until M_TILE) {
-      for(n <- 0 until N_TILE) {
-        computedTile(m)(n) := computedTile(m)(n) + accumTile(n)(m)
-      }
+  for(m <- 0 until M_TILE) {
+    for(n <- 0 until N_TILE) {
+      io.outputTile(m)(n) := computedTile(m)(n) + io.accumTile(m)(n)
     }
+  }
+  when(io.accumulate){
     accumulateDone := True
   }
 
@@ -77,10 +76,11 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
 
     //accumulator := 0
   } elsewhen(io.enable) {
+    accumulateDone := False
   for(m <- 0 until M_TILE) {
     for(n <- 0 until N_TILE) {
         val k_multiplications = for(k <- 0 until K_TILE) yield {
-        x_tile(m)(k) * w_tile(k)(n)
+        x_tile_reg(m)(k) * w_tile_reg(k)(n)
       }
       if(isAccumulator){
         computedTile(m)(n) := computedTile(m)(n) + (k_multiplications.reduceBalancedTree(_ + _)).resized

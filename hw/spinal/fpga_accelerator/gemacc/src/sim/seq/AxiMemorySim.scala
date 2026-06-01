@@ -107,6 +107,7 @@ case class SparseMemory() {
   def write(address : BigInt, data : Byte) : Unit = {
     getElseAllocPage(getPageIndex(address)).write(getOffset(address), data)
   }
+  
 
   def readArray(address : BigInt, len : BigInt) : Array[Byte] = {
     val startPageIndex = getPageIndex(address)
@@ -171,6 +172,28 @@ case class SparseMemory() {
       result(i) = dataArray(i)
 
     writeArray(address, result)
+  }
+  /** Writes a BigInt value to the given address while respecting the AXI WSTRB mask.
+   *
+   * @param address Write address.
+   * @param data Data to be written.
+   * @param strb The AXI write strobe mask (1 bit per byte).
+   * @param width Width of the byte Array in bytes.
+   */
+  def writeBigIntWithStrobe(address : BigInt, data : BigInt, strb : BigInt, width : Int) : Unit = {
+    var dataArray = data.toByteArray.reverse
+    var length = scala.math.min(width, dataArray.length)
+    var result = Array.fill[Byte](width)(0.toByte)
+
+    for(i <- 0 until length)
+      result(i) = dataArray(i)
+
+    // Write byte-by-byte, checking the strobe mask for each byte lane
+    for (i <- 0 until width) {
+      if (strb.testBit(i)) { // Only write to memory if the strobe bit is 1
+        write(address + i, result(i))
+      }
+    }
   }
 
   def loadBinary(address : BigInt, file : String) : Unit = {
@@ -366,7 +389,7 @@ case class AxiMemorySim(axi : Axi4, clockDomain : ClockDomain, config : AxiMemor
       w.ready #= false
 
       val job = newAxiJob(aw.payload.addr.toBigInt, aw.payload.len.toInt, aw.payload.id.toInt)
-      memory.writeBigInt(job.address, w.payload.data.toBigInt, busWordWidth)
+      memory.writeBigIntWithStrobe(job.address, w.payload.data.toBigInt, w.payload.strb.toBigInt, busWordWidth)
 
       clockDomain.waitSampling(config.writeResponseDelay)
 
@@ -423,7 +446,7 @@ case class AxiMemorySim(axi : Axi4, clockDomain : ClockDomain, config : AxiMemor
 
           for(i <- 0 to job.burstLength) {
             clockDomain.waitSamplingWhere(w.valid.toBoolean)
-            memory.writeBigInt(job.address + i * busWordWidth, w.payload.data.toBigInt, busWordWidth)
+            memory.writeBigIntWithStrobe(job.address + i * busWordWidth, w.payload.data.toBigInt, w.payload.strb.toBigInt, busWordWidth)
           }
 
           w.ready #= false
@@ -482,7 +505,7 @@ case class AxiMemorySim(axi : Axi4, clockDomain : ClockDomain, config : AxiMemor
         }
         else {
           clockDomain.waitSamplingWhere(w.valid.toBoolean)
-          memory.writeBigInt(aw.payload.addr.toBigInt + i * busWordWidth, w.payload.data.toBigInt, busWordWidth)
+          memory.writeBigIntWithStrobe(aw.payload.addr.toBigInt + i * busWordWidth, w.payload.data.toBigInt, w.payload.strb.toBigInt, busWordWidth)
           i = i + 1
         }
       }

@@ -56,8 +56,8 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   val bufferW2 = Mem(Bits(wTileWidth bits), wordCount = numTiles)
   val bufferY2 = Mem(Bits(yTileWidth bits), wordCount = conf.NUM_TILES_Y)
 
-  bufferY1.write(address = io.writeAddressY, data = io.writeDataY, enable = io.writeEnableY1)
-  bufferY2.write(address = io.writeAddressY, data = io.writeDataY, enable = io.writeEnableY2)
+  bufferY1.write(address = io.writeAddressY.resized, data = io.writeDataY, enable = io.writeEnableY1)
+  bufferY2.write(address = io.writeAddressY.resized, data = io.writeDataY, enable = io.writeEnableY2)
 
   // Default Signal Values
   io.dataIn.ready := False
@@ -65,7 +65,6 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
 
   val readAddress = io.readAddress % numTiles
 
-  val writeAddress = io.writeAddress % numTiles
 
   val readAddressY = io.writeAddress % conf.NUM_TILES_Y
 
@@ -89,12 +88,10 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   val slicedXData = io.dataIn.payload.resize(xTileWidth)
   val slicedWData = io.dataIn.payload.resize(wTileWidth)
 
-  bufferX1.write(address = writeAddress, data = slicedXData, enable = writeEnableX1)
-  bufferW1.write(address = writeAddress, data = slicedWData, enable = writeEnableW1)
-
-  bufferX2.write(address = writeAddress, data = slicedXData, enable = writeEnableX2)
-  bufferW2.write(address = writeAddress, data = slicedWData, enable = writeEnableW2)
-
+  bufferX1.write(address = (io.writeAddress % numTiles).resized, data = slicedXData, enable = writeEnableX1)
+  bufferW1.write(address = (io.writeAddress % numTiles).resized, data = slicedWData, enable = writeEnableW1)
+  bufferX2.write(address = (io.writeAddress % numTiles).resized, data = slicedXData, enable = writeEnableX2)
+  bufferW2.write(address = (io.writeAddress % numTiles).resized, data = slicedWData, enable = writeEnableW2)
   // when(io.readDone) {
   //   when(!io.readTarget) { 
   //     dataReady1 := False
@@ -153,22 +150,21 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
     }
 
     DONE.whenIsActive {
-     
-        when(writeAddress === numTiles-1){
+        when((io.writeAddress % numTiles) === numTiles-1){
           writeTargetReg := !writeTargetReg
         }
         io.done := True
         goto(LOAD)
-      
     }
   }
   
-  io.readDataX1 := bufferX1.readSync(readAddress)
-  io.readDataW1 := bufferW1.readSync(readAddress)
-  io.readDataX2 := bufferX2.readSync(readAddress)
-  io.readDataW2 := bufferW2.readSync(readAddress)
-  io.readDataY1 := bufferY1.readSync(readAddressY)
-  io.readDataY2 := bufferY2.readSync(readAddressY)
+  io.readDataX1 := bufferX1.readAsync((io.readAddress % numTiles).resized)
+  io.readDataW1 := bufferW1.readAsync((io.readAddress % numTiles).resized)
+  io.readDataX2 := bufferX2.readAsync((io.readAddress % numTiles).resized)
+  io.readDataW2 := bufferW2.readAsync((io.readAddress % numTiles).resized)
+  
+  io.readDataY1 := bufferY1.readAsync((io.readAddressY % conf.NUM_TILES_Y).resized)
+  io.readDataY2 := bufferY2.readAsync((io.readAddressY % conf.NUM_TILES_Y).resized)
 }
 
 /* object BufferLoaderTestbench extends App {
