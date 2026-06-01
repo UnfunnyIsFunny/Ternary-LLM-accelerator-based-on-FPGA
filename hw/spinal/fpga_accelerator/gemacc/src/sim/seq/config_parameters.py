@@ -13,7 +13,7 @@ CONFIG = {
 	'K_TILE': 8,
 	'N_TILE': 8,
 	'M_TILE': 8,
-	'NUM_PE': 2,
+	'NUM_PE': 4,
 	'N': 32,
 	'K': 32,
 	'M': 32,
@@ -44,6 +44,9 @@ CONFIG = {
     "MUL" : 1,
     "X" : 1,
     "W" : 2,
+    "PE_SINGLE" : 1,
+    "PE_ROW" : 2,
+    "PE_COL" : 3,
     "instr_size" : 20000 #Number of instruction our buffer should fit. we define this statically for simplicity, and make it 0.32 mb 
 }
 
@@ -69,7 +72,7 @@ N = CONFIG["N"]
 K = CONFIG["K"]
 M = CONFIG["M"]
 assert M % M_TILE == 0 and N % N_TILE == 0 and K % K_TILE == 0, "M, N, K must be divisible by their tile sizes"
-UNROLL_FACTOR = 2
+UNROLL_FACTOR = 4
 PE_COLS = NUM_PE
 PE_ROWS = PE_COLS
 

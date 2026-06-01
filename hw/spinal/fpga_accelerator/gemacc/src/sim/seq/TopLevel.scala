@@ -370,6 +370,8 @@ class TopLevel(conf: SystemConfig) extends Component {
   val maskValue = (BigInt(1) << validBytesY) - 1
 
   fetch.io.storeCmd.payload.strb := B(maskValue, (conf.BUS_WIDTH / 8) bits)
+  val pe_send_mode = Reg(UInt(2 bits)) init(conf.PE_SINGLE)
+
 
   val fsm = new StateMachine {
     val IDLE   = new State with EntryPoint
@@ -405,6 +407,7 @@ class TopLevel(conf: SystemConfig) extends Component {
   // 8 rows per tile, 64 bits per row (Assuming K_TILE=8, XdataBits=8)
   val ROW_BITS = conf.K_TILE * conf.XdataBits
   val packVec  = Reg(Vec(Bits(ROW_BITS bits), conf.M_TILE))
+
 
   
     
@@ -489,14 +492,18 @@ class TopLevel(conf: SystemConfig) extends Component {
         }
     
         is(conf.SEND_TO_PE){
-          
+          pe_send_mode := conf.PE_SINGLE
           goto(DISTRIBUTE)
 
         }
         is(conf.SEND_TO_PE_COL){
-        
+          pe_send_mode := conf.PE_COL
+          goto(DISTRIBUTE)
+
         }
         is(conf.SEND_TO_PE_ROW){
+          pe_send_mode := conf.PE_ROW
+          goto(DISTRIBUTE)
 
         }
         is(conf.GET_FROM_PE){
@@ -627,14 +634,35 @@ class TopLevel(conf: SystemConfig) extends Component {
 }
     DISTRIBUTE.whenIsActive{
       when(decodedInst.arg5.asUInt === conf.X){
-        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
-        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamX := True
+        switch(pe_send_mode){
+          is(conf.PE_SINGLE){
+            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
+            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamX := True
+          }
+          is(conf.PE_COL){
+            for(j <- 0 until NUM_PE){
+                peSignals(j)(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
+                peSignals(j)(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamX := True    
+            }
+          }
+          is(conf.PE_ROW){
 
+          }
+        }
       }
       .elsewhen(decodedInst.arg5.asUInt === conf.W){
-        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).w_tile := io.w
-        peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamW := True
+        switch(pe_send_mode){
+          is(conf.PE_SINGLE){
+            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).w_tile := io.w
+            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamW := True
+          }
+          is(conf.PE_COL){
 
+          }
+          is(conf.PE_ROW){
+            
+          }
+        }
 
       }
       ppBuf.io.readDone := False
@@ -916,14 +944,14 @@ object TopLevelTestbench extends App {
       len = tconf.M * tconf.N, 
       file = "fpga_computed_Y.bin"
     )
-    println("==============Expected Matrix=============")
+    /* println("==============Expected Matrix=============")
     for(i <- 0 until tconf.M){
       for(j <- 0 until tconf.N){
         val result = expectedMatrixY(i)(j)
         print(s" $result ")
       }
       println()
-    }
+    } */
     println("==============Result=============")
 
     val firstResult = hbmSim.memory.readBigInt(Y_BASE_ADDR, length = 4)
@@ -933,10 +961,12 @@ object TopLevelTestbench extends App {
         val rawResult = hbmSim.memory.readBigInt(Y_BASE_ADDR + 4*j + 4*i*tconf.N, length = 4)
         val result = rawResult.toInt
         assert(result == expectedMatrixY(i)(j))
-        print(s" $result ")
+        //print(s" $result ")
       }
-      println()
     }
+    val printIdx = testIdx + 1
+    println(s"Test $printIdx/$num_tests passed.")
+
     }
     
     //println(s"Succeeded $success out of $num_tests tests.")

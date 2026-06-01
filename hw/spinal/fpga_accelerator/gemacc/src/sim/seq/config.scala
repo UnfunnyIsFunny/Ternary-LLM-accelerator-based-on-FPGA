@@ -11,7 +11,7 @@ trait SystemConfig{
 	val K_TILE = 8
 	val N_TILE = 8
 	val M_TILE = 8
-	val NUM_PE = 2
+	val NUM_PE = 4
 	val N = 32
 	val K = 32
 	val M = 32
@@ -24,7 +24,7 @@ trait SystemConfig{
 	val YdataBits = 32
 	val opcodeWidth = 4
 	val NUM_TILES = 64
-	val INST_COUNT = 361
+	val INST_COUNT = 237
 	val BUS_WIDTH = 512
 	val LOAD_PP = 1
 	val STORE_PP = 2
@@ -42,6 +42,9 @@ trait SystemConfig{
 	val MUL = 1
 	val X = 1
 	val W = 2
+	val PE_SINGLE = 1
+	val PE_ROW = 2
+	val PE_COL = 3
 	val instr_size = 20000
 	val INST_WIDTH = 128
 	val X_TILE_SIZE = 512
@@ -50,7 +53,7 @@ trait SystemConfig{
 	val BEATS_PER_TILE_X = 1
 	val BEATS_PER_TILE_W = 1
 	val BEATS_PER_TILE_Y = 4
-	val NUM_TILES_Y = 2
+	val NUM_TILES_Y = 4
 }
 
 case class Decode(raw: Bits)(implicit cfg: SystemConfig) {

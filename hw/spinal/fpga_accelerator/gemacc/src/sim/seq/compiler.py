@@ -71,9 +71,12 @@ if __name__ == "__main__":
                                 tile_addr_hbm = HBM_BASE_ADDR_X # + rows[k+pe][0]*K*M_TILE + rows[k+pe][1]*K_TILE this will be done on fpga
                                 load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {rows[k+pe][0]} {rows[k+pe][1]} X"
                                 instrs_txt.append(load_txt)
-                            send_txt = f"SEND_TO_PE {u} {pe} X {tile_addr_pp}"
-                            instrs_txt.append(send_txt)
-                        
+                                send_txt = f"SEND_TO_PE_COL {pe} X {tile_addr_pp} "
+                                instrs_txt.append(send_txt)
+                            # code below sends to each pe individually, not very efficient
+                            #send_txt = f"SEND_TO_PE {u} {pe} X {tile_addr_pp}"
+                            #instrs_txt.append(send_txt)
+
                         # LOAD W 
                         for pe in range(UNROLL_FACTOR):
                             tile_addr_hbm = HBM_BASE_ADDR_W # + cols[k+pe][0]*N*K_TILE + cols[k+pe][1]*N_TILE this will be done on fpga
@@ -168,19 +171,19 @@ if __name__ == "__main__":
             case "SEND_TO_PE_COL" :
                 instr = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                col_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                mode = int(mode_codes[operands[2]]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                col_idx = int(operands[1]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                mode = int(mode_codes[operands[2]]).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + col_idx + mode + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
+                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + (0).to_bytes(ROW_IDX_WIDTH//8) + col_idx + mode +  (0).to_bytes(COL_TILE_WIDTH//8)
                 machine_code.append(instr)
             
             case "SEND_TO_PE_ROW":
                 instr = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 row_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                mode = int(mode_codes[operands[2]]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                mode = int(mode_codes[operands[2]]).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + row_idx + mode + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
+                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + row_idx + (0).to_bytes(COL_IDX_WIDTH//8) + mode +  (0).to_bytes(COL_TILE_WIDTH//8)
                 machine_code.append(instr)
             
             case "GET_FROM_PE" : 

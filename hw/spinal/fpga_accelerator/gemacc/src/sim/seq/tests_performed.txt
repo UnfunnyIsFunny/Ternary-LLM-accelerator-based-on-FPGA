@@ -18,6 +18,9 @@ IDENTITY SIMULATION TEST:
 
 IDENTITY 4 MULTS SIMULATION TEST:
 
-8x8 4 pe, 32x32 matrix -> 1493590 ns / 1.49359 ms
+8x8 2 pe, 32x32 matrix -> 1493590 ns / 1.49359 ms
                        -> 1171550 ns / 1.17155 ms with compiler optimization
                        -> 1166950 ns / 1.16695 ms with compiler optimization and SYNC_PE_ROW
+                       -> 1162350 ns / 1.16235 ms with compiler optimization and SYNC_PE_ROW and SEND_TO_PE_COL
+
+8x8 4 pe, 32x32 matrix -> 990405 ns / 0.990405ms with compiler optimization and SYNC_PE_ROW and SEND_TO_PE_COL
