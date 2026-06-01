@@ -146,13 +146,13 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
     }
 
     DONE.onEntry {   
-   
+      when((io.writeAddress % numTiles) === numTiles-1){
+          writeTargetReg := !writeTargetReg
+        }
     }
 
     DONE.whenIsActive {
-        when((io.writeAddress % numTiles) === numTiles-1){
-          writeTargetReg := !writeTargetReg
-        }
+        
         io.done := True
         goto(LOAD)
     }

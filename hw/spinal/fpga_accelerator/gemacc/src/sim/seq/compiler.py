@@ -1,14 +1,44 @@
 import sys
 import time, datetime
 import math
-from config_parameters import *
+import yaml
 
 def bytes_to_bit(by, n):
     bi = "{:0{l}b}".format(int.from_bytes(by, byteorder='big'), l=len(by) * 8)[:n]
     return ' '.join([bi[i:i + 8] for i in range(0, len(bi), 8)])
 
-"""Configuration constants for gemacc simulation.
-"""
+"""Configuration constants for gemacc simulation mapped from YAML."""
+
+with open("config.yaml", "r") as f:
+    yaml_config = yaml.safe_load(f)
+
+CONFIG = yaml_config["config"]
+opcodes = yaml_config["opcodes"]
+pe_opcodes = yaml_config["pe_opcodes"]
+mode_codes = yaml_config["mode_codes"]
+
+OPCODE_WIDTH = CONFIG["OPCODE_WIDTH"]
+HBM_ADDR_WIDTH = CONFIG["HBM_ADDR_WIDTH"]
+PE_ADDR_WIDTH = CONFIG["PE_ADDR_WIDTH"]
+ROW_IDX_WIDTH = CONFIG["ROW_IDX_WIDTH"]
+COL_IDX_WIDTH = CONFIG["COL_IDX_WIDTH"]
+ROW_TILE_WIDTH = CONFIG["ROW_TILE_WIDTH"]
+COL_TILE_WIDTH = CONFIG["COL_TILE_WIDTH"]
+
+M = CONFIG["M"]
+M_TILE = CONFIG["M_TILE"]
+K = CONFIG["K"]
+K_TILE = CONFIG["K_TILE"]
+N = CONFIG["N"]
+N_TILE = CONFIG["N_TILE"]
+
+sys_params = yaml_config["system_parameters"]
+UNROLL_FACTOR = sys_params["UNROLL_FACTOR"]
+PE_ROWS = sys_params["PE_ROWS"]
+PE_COLS = sys_params["PE_COLS"]
+PP_BASE_ADDR_X = sys_params["PP_BASE_ADDR_X"]
+PP_BASE_ADDR_W = sys_params["PP_BASE_ADDR_W"]
+PP_BASE_ADDR_Y = sys_params["PP_BASE_ADDR_Y"]
 
 
 if __name__ == "__main__":
@@ -267,4 +297,3 @@ if __name__ == "__main__":
         f.write(final_payload)
     ts2 = time.time()
     print(f"Finished. Compile time: {(ts2-ts1)*1000} ms.")
-

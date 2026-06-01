@@ -665,7 +665,7 @@ class TopLevel(conf: SystemConfig) extends Component {
         }
 
       }
-      ppBuf.io.readDone := False
+      ppBuf.io.readDone := True
       goto(FETCH)
     }
 
@@ -687,7 +687,7 @@ class TopLevel(conf: SystemConfig) extends Component {
         //io.enable := True
       when(peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).computeDone){
           goto(FETCH)
-          ppBuf.io.readDone := True
+          //ppBuf.io.readDone := True
       }
     }
     START_ACCUM.whenIsActive{
@@ -755,6 +755,7 @@ class TopLevel(conf: SystemConfig) extends Component {
 object TopLevelTestbench extends App {
   //generate config
   
+  val venvPython = "/home/Chris/Documents/Bachelor Thesis/Custom_Code/venv/bin/python"
 
   implicit val tconf: gemacc.src.sim.seq.SystemConfig = new SystemConfig {
 
@@ -870,7 +871,7 @@ object TopLevelTestbench extends App {
           println("Compiling instructions..")
 
         try {
-          val pythonOutput = Seq("python", "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/fpga_accelerator/gemacc/src/sim/seq/compiler.py", "0", X_BASE_ADDR.toString, W_BASE_ADDR.toString, Y_BASE_ADDR.toString).!!
+          val pythonOutput = Seq(venvPython, "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/fpga_accelerator/gemacc/src/sim/seq/compiler.py", "0", X_BASE_ADDR.toString, W_BASE_ADDR.toString, Y_BASE_ADDR.toString).!!
           
           println("Compiler finished.")
           println(pythonOutput)

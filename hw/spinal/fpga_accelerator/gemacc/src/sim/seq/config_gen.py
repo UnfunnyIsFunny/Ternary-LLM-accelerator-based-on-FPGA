@@ -1,9 +1,15 @@
 import sys
 import time, datetime
 import math
-from config_parameters import *
+import yaml
 # to-do: add zero padding for matrices which do not fit the shape expected by FPGA.
 
+with open("config.yaml", "r") as f:
+    yaml_config = yaml.safe_load(f)
+
+
+CONFIG = yaml_config["config"]
+PATH = yaml_config["path"]
 if __name__ == "__main__":
     #compile to instructions
     CONFIG['INST_WIDTH'] = CONFIG['OPCODE_WIDTH'] + CONFIG['HBM_ADDR_WIDTH'] + CONFIG['PE_ADDR_WIDTH'] + CONFIG['ROW_IDX_WIDTH'] + CONFIG['COL_IDX_WIDTH'] + CONFIG['ROW_TILE_WIDTH'] + CONFIG['COL_TILE_WIDTH']

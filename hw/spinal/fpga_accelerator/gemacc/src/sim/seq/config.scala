@@ -16,14 +16,14 @@ trait SystemConfig{
 	val K = 32
 	val M = 32
 	val streamWidth = 512
-	val numTiles = 64
+	val numTiles = 8
 	val bufSize = 4096
 	val XdataBits = 8
 	val WdataBits = 8
 	val guardBits = 4
 	val YdataBits = 32
 	val opcodeWidth = 4
-	val NUM_TILES = 64
+	val NUM_TILES = 8
 	val INST_COUNT = 237
 	val BUS_WIDTH = 512
 	val LOAD_PP = 1
