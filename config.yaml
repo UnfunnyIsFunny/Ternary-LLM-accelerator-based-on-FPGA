@@ -1,6 +1,7 @@
 path: "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/fpga_accelerator/gemacc/src/sim/seq"
 
 config:
+  num_tests: 1
   OPCODE_WIDTH: 8    # python byte aligned
   HBM_ADDR_WIDTH: 40 # HBM address is 48 bits, however the first 20 bits are always 0, meaning we truncate to 40 bits to have 128 bit instruction size
   ROW_IDX_WIDTH: 16
@@ -8,15 +9,15 @@ config:
   COL_IDX_WIDTH: 16
   COL_TILE_WIDTH: 8
   PE_ADDR_WIDTH: 32
-  K_TILE: 8
-  N_TILE: 8
-  M_TILE: 8
+  K_TILE: 4
+  N_TILE: 4
+  M_TILE: 4
   NUM_PE: 4
   N: 32
   K: 32
   M: 32
   streamWidth: 512
-  numTiles: 8
+  numTiles: 64
   bufSize: 4096
   XdataBits: 8       # 8bit fp
   WdataBits: 8       # ternary
@@ -50,7 +51,7 @@ config:
 # Top-level variables derived from config logic
 system_parameters:
   UNROLL_FACTOR: 4
-  PE_COLS: 4         # Inherits from NUM_PE
+  PE_COLS: 4        # Inherits from NUM_PE
   PE_ROWS: 4         # Inherits from PE_COLS
   PP_BASE_ADDR_W: 0
   PP_BASE_ADDR_X: 0

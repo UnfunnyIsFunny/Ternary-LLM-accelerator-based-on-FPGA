@@ -12,6 +12,7 @@ CONFIG = yaml_config["config"]
 PATH = yaml_config["path"]
 if __name__ == "__main__":
     #compile to instructions
+    #CONFIG["YdataBits"] = CONFIG["XdataBits"] + CONFIG["WdataBits"]
     CONFIG['INST_WIDTH'] = CONFIG['OPCODE_WIDTH'] + CONFIG['HBM_ADDR_WIDTH'] + CONFIG['PE_ADDR_WIDTH'] + CONFIG['ROW_IDX_WIDTH'] + CONFIG['COL_IDX_WIDTH'] + CONFIG['ROW_TILE_WIDTH'] + CONFIG['COL_TILE_WIDTH']
     CONFIG['X_TILE_SIZE'] = CONFIG['M_TILE'] * CONFIG['K_TILE'] * CONFIG['XdataBits']
     CONFIG['W_TILE_SIZE'] = CONFIG['K_TILE'] * CONFIG['N_TILE'] * CONFIG['WdataBits']

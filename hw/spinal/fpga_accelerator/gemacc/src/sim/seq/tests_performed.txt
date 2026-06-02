@@ -25,3 +25,8 @@ IDENTITY 4 MULTS SIMULATION TEST:
 
 8x8 4 pe, 32x32 matrix -> 990405 ns / 0.990405ms with compiler optimization and SYNC_PE_ROW and SEND_TO_PE_COL
                        -> test also passed with numTiles = 8, meaning both ping and pong buffers were utilized
+
+
+RANDOM MATRIX 4 MULTS SIMULATION TEST:
+8x8 4 pe, 32x32 matrix -> 990405 ns / 0.990405ms with compiler optimization and SYNC_PE_ROW and SEND_TO_PE_COL
+                       -> test also passed with numTiles = 8, meaning both ping and pong buffers were utilized

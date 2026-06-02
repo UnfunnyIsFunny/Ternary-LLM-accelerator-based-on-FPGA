@@ -284,8 +284,8 @@ class TopLevel(conf: SystemConfig) extends Component {
       val PE_j = new PE(
         isAccumulator = true, 
         inputWidthX = conf.XdataBits, 
-        inputWidthW = conf.YdataBits, 
-        accumWidth = 32, 
+        inputWidthW = conf.WdataBits, 
+        accumWidth = conf.YdataBits, 
         conf = conf
       )
       PE_j.io.x_tile := x_tile
@@ -299,12 +299,14 @@ class TopLevel(conf: SystemConfig) extends Component {
       PE_j.io.streamX := False
         //PE_j.io.enable := syncPE(i)(j)
       PE_j.io.clear := io.tile.loadStart 
-      PE_j.io.accumulate := startAccumulate(i)
 
       if(j==0){
         PE_j.io.accumTile.clearAll()
+        PE_j.io.accumulate := startAccumulate(i)
+
       } else{
         PE_j.io.accumTile := peArray(i)(j-1).io.outputTile
+        PE_j.io.accumulate := peArray(i)(j-1).io.accumulateDone
         
       }
       PE_j.io.accumTile.simPublic()
@@ -332,7 +334,7 @@ class TopLevel(conf: SystemConfig) extends Component {
   //val stream = Vec(peArray.map(_.io.stream))
     //stream.foreach(_ := False)
   val BYTES_PER_Y_ELEMENT = conf.YdataBits / 8
-  val BEATS_PER_TILE_ROW = (conf.N_TILE * 32 + conf.BUS_WIDTH - 1) / conf.BUS_WIDTH
+  val BEATS_PER_TILE_ROW = (conf.N_TILE * conf.YdataBits + conf.BUS_WIDTH - 1) / conf.BUS_WIDTH
   val PARENT_ROW_STRIDE   = conf.N * BYTES_PER_Y_ELEMENT 
 
   // The 2D Counters
@@ -762,7 +764,7 @@ object TopLevelTestbench extends App {
   }
   SimConfig.withWave.compile(new TopLevel(tconf)).doSim { dut =>
     
-    val num_tests = 4
+    val num_tests = tconf.num_tests
     var success = 0
 
     val SIM_BASE_ADDR = 0x0000
@@ -799,6 +801,11 @@ object TopLevelTestbench extends App {
         
         matrixW(k)(n) = (n).toByte
       }
+
+      //val matrixX = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(10).toByte)
+      //val matrixW = Array.fill(MATRIX_SIZE, MATRIX_SIZE)(Random.nextInt(10).toByte)
+
+
 
       val expectedMatrixY = Array.ofDim[Long](MATRIX_SIZE, MATRIX_SIZE)
       for(m <- 0 until MATRIX_SIZE; n <- 0 until MATRIX_SIZE; k <- 0 until MATRIX_SIZE) {
@@ -962,7 +969,7 @@ object TopLevelTestbench extends App {
         val rawResult = hbmSim.memory.readBigInt(Y_BASE_ADDR + 4*j + 4*i*tconf.N, length = 4)
         val result = rawResult.toInt
         assert(result == expectedMatrixY(i)(j))
-        //print(s" $result ")
+        print(s" $result ")
       }
     }
     val printIdx = testIdx + 1

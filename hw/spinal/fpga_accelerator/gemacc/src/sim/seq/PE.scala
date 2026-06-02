@@ -21,18 +21,18 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
     val streamW = in Bool()
     val readDone = out Bool()
     val computeDone = out Bool()
-    val accumTile = in Vec(Vec(UInt(32 bits), N_TILE), M_TILE)
+    val accumTile = in Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)
     val accumulate = in Bool()
     val accumulateDone = out Bool()
     // Data Output 
     //val outSum = out UInt(accumWidth bits)
-    val outputTile = out Vec(Vec(UInt(32 bits), N_TILE), M_TILE)
+    val outputTile = out Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)
     
   }
 
-  val computedTile =  Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) // should add clear signal to clear all the PEs when new matrix mult is loaded
+  val computedTile =  Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)) // should add clear signal to clear all the PEs when new matrix mult is loaded
   
-  //val accumTile = Reg(Vec(Vec(UInt(32 bits), N_TILE), M_TILE)) 
+  //val accumTile = Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)) 
   //accumTile := io.accumTile
 
   val x_tile_reg = Reg(Vec(Vec(UInt(8 bits), K_TILE), M_TILE)) 
@@ -43,6 +43,8 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
   io.accumulateDone := accumulateDone
   io.readDone := False
 
+  val outTileReg = Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE))
+  io.outputTile := outTileReg
   when(io.streamX){
     x_tile_reg := io.x_tile
     io.readDone := True
@@ -52,17 +54,17 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
 
    when(io.streamW){
     w_tile_reg := io.w_tile
-    io.readDone := False
+    io.readDone := True
     computeDone := False
     accumulateDone := False
   }
 
-  for(m <- 0 until M_TILE) {
+  when(io.accumulate){
+    for(m <- 0 until M_TILE) {
     for(n <- 0 until N_TILE) {
-      io.outputTile(m)(n) := computedTile(m)(n) + io.accumTile(m)(n)
+      outTileReg(m)(n) := computedTile(m)(n) + io.accumTile(m)(n)
     }
   }
-  when(io.accumulate){
     accumulateDone := True
   }
 
@@ -72,7 +74,7 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
   when(io.clear) {
     computeDone := False
     accumulateDone := False
-    computedTile.foreach(_.foreach(_ := U(0, 32 bits)))
+    computedTile.foreach(_.foreach(_ := U(0, conf.YdataBits bits)))
 
     //accumulator := 0
   } elsewhen(io.enable) {

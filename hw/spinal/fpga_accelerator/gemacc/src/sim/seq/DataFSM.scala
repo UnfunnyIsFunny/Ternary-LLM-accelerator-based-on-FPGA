@@ -16,7 +16,7 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   
   val xTileWidth = conf.X_TILE_SIZE
   val wTileWidth = conf.W_TILE_SIZE
-  val yTileWidth = M_TILE * N_TILE * 32 //(Params.XdataBits + Params.WdataBits + log2Up(Params.K)+Params.guardBits)
+  val yTileWidth = M_TILE * N_TILE * conf.YdataBits //(Params.XdataBits + Params.WdataBits + log2Up(Params.K)+Params.guardBits)
 // 32 bit accumulator width to protect from overflows
   val streamWidth = conf.streamWidth 
   val numTiles = conf.NUM_TILES 
