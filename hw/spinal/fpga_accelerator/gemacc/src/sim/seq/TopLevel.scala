@@ -257,7 +257,7 @@ class TopLevel(conf: SystemConfig) extends Component {
       Vec(
         for(k <- 0 until K_TILE) yield x_flat(m * K_TILE + k)
       )
-    }
+    } 
   )
   val w_tile = Vec(
     for(k <- 0 until K_TILE) yield {
@@ -272,8 +272,27 @@ class TopLevel(conf: SystemConfig) extends Component {
   val peArray = Array.ofDim[PE](NUM_PE, NUM_PE)  
   //val syncPE = Array.ofDim[Bool](NUM_PE, NUM_PE)
   val startAccumulate = Vec(Bool(), NUM_PE)  
-  
+  val stream_X_column = Vec(Bool(), NUM_PE)  
+  stream_X_column.foreach(_ := False)
 
+  val streamW_cmds = Vec(Vec(Bool(), NUM_PE), NUM_PE)
+  streamW_cmds.foreach(_.foreach(_ := False))
+
+  val clear_cmds = Vec(Vec(Bool(), NUM_PE), NUM_PE)
+  clear_cmds.foreach(_.foreach(_ := False))
+
+
+
+
+  val array_computeDone = Vec(Vec(Bool(), NUM_PE), NUM_PE)
+  val array_accumulateDone = Vec(Vec(Bool(), NUM_PE), NUM_PE)
+  //val streamX_cmds = Vec(Vec(Bool(), NUM_PE), NUM_PE)
+  //streamX_cmds.foreach(_.foreach(_ := False))
+
+  val w_tile_tree = Vec(for(row <- 0 until NUM_PE) yield RegNext(w_tile))
+  //val x_tile_tree = Vec(for(col <- 0 until NUM_PE) yield RegNext(x_tile))
+  val enable_cmds = Vec(Vec(Bool(), NUM_PE), NUM_PE)
+  enable_cmds.foreach(_.foreach(_ := False))
   // square PE matrix init, may be rectangular 
   for (i <- 0 until NUM_PE){
     peArray(i) = new Array[PE](NUM_PE)
@@ -288,18 +307,34 @@ class TopLevel(conf: SystemConfig) extends Component {
         accumWidth = conf.YdataBits, 
         conf = conf
       )
-      PE_j.io.x_tile := x_tile
       PE_j.io.x_tile.simPublic()
-      PE_j.io.w_tile := w_tile
+     //PE_j.io.w_tile := w_tile
       PE_j.io.w_tile.simPublic()
 
-      PE_j.io.enable := False
-      PE_j.io.enable.simPublic()
-      PE_j.io.streamW := False
-      PE_j.io.streamX := False
-        //PE_j.io.enable := syncPE(i)(j)
-      PE_j.io.clear := io.tile.loadStart 
 
+      PE_j.io.enable := enable_cmds(i)(j)
+      PE_j.io.enable.simPublic()
+      PE_j.io.streamW := RegNext(streamW_cmds(i)(j), init = False)
+        //PE_j.io.enable := syncPE(i)(j)
+      PE_j.io.clear := clear_cmds(i)(j) || io.tile.loadStart
+
+      PE_j.io.w_tile := w_tile_tree(i)
+      
+      array_computeDone(i)(j) := PE_j.io.computeDone
+      array_accumulateDone(i)(j) := PE_j.io.accumulateDone
+    
+      
+      if(i==0){
+        PE_j.io.x_tile := x_tile
+        PE_j.io.streamX := stream_X_column(j)
+
+        
+
+      } else{
+        
+        PE_j.io.x_tile := peArray(i-1)(j).io.x_out
+        PE_j.io.streamX := peArray(i-1)(j).io.streamX_out
+      }
       if(j==0){
         PE_j.io.accumTile.clearAll()
         PE_j.io.accumulate := startAccumulate(i)
@@ -317,7 +352,7 @@ class TopLevel(conf: SystemConfig) extends Component {
 
   // we simplify by only checking the output of the last pe in a row.
 
-  val peSignals = Vec(
+  /* val peSignals = Vec(
     for (row <- 0 until NUM_PE) yield {
       Vec(
         for (col <- 0 until NUM_PE) yield {
@@ -325,7 +360,7 @@ class TopLevel(conf: SystemConfig) extends Component {
         }
       )
     }
-    )
+    ) */
 
 
   //tileTree.io.tileOutputs := Vec(peArray.map(_.io.outputTile))
@@ -374,6 +409,16 @@ class TopLevel(conf: SystemConfig) extends Component {
   fetch.io.storeCmd.payload.strb := B(maskValue, (conf.BUS_WIDTH / 8) bits)
   val pe_send_mode = Reg(UInt(2 bits)) init(conf.PE_SINGLE)
 
+  val array_outputs = Vec(Vec(Bits(conf.Y_TILE_SIZE bits), NUM_PE), NUM_PE)
+
+  for (row <- 0 until NUM_PE) {
+    for (col <- 0 until NUM_PE) {
+      // Statically wire each PE's output tile to the matrix wire array
+      array_outputs(row)(col) := peArray(row)(col).io.outputTile.asBits
+    }
+  }
+
+  
 
   val fsm = new StateMachine {
     val IDLE   = new State with EntryPoint
@@ -387,12 +432,15 @@ class TopLevel(conf: SystemConfig) extends Component {
     val FETCH = new State
     val DECODE = new State
     val DISTRIBUTE = new State
+    val WAIT_DISTRIBUTE = new State
     val SYNC_PE = new State
     val SYNC_PE_ROW = new State
     val WAIT_PE = new State
     val START_ACCUM = new State
     val WAIT_ACCUM = new State
-    val DRAIN_Y = new State
+    //val DRAIN_Y = new State
+    val READ_REQUEST = new State
+    val READ_CAPTURE = new State
     val FLUSH_Y = new State
     val NEXT = new State
     val DONE = new State
@@ -409,6 +457,23 @@ class TopLevel(conf: SystemConfig) extends Component {
   // 8 rows per tile, 64 bits per row (Assuming K_TILE=8, XdataBits=8)
   val ROW_BITS = conf.K_TILE * conf.XdataBits
   val packVec  = Reg(Vec(Bits(ROW_BITS bits), conf.M_TILE))
+
+  val col_index = decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))
+  val row_index = decodedInst.arg3.asUInt.resize(log2Up(NUM_PE))
+
+  // --- LEVEL 1: Row MUX (Combinational column selection per row) ---
+  val selected_col_per_row = Vec(Bits(conf.Y_TILE_SIZE bits), NUM_PE)
+  for (row <- 0 until NUM_PE) {
+    selected_col_per_row(row) := array_outputs(row)(col_index)
+  }
+
+  // --- PIPELINE REGISTER LAYER ---
+  // Freeze the 8 row selections and the row address for 1 clock cycle
+  val row_mux_regs  = RegNext(selected_col_per_row)
+  val row_index_reg = RegNext(row_index)
+
+  // --- LEVEL 2: Array MUX (Select the final row from the registers) ---
+  val final_readback_bus = row_mux_regs(row_index_reg)
 
 
   
@@ -509,7 +574,7 @@ class TopLevel(conf: SystemConfig) extends Component {
 
         }
         is(conf.GET_FROM_PE){
-          goto(DRAIN_Y)
+          goto(READ_REQUEST)
         }
         is(conf.SYNC_PE){
           goto(SYNC_PE)
@@ -542,7 +607,8 @@ class TopLevel(conf: SystemConfig) extends Component {
 
     }
     CLEAR.whenIsActive {
-      peSignals.foreach(_.foreach(_.clear := True))
+      clear_cmds.foreach(_.foreach(_ := True))
+      
       goto(FETCH)
     }
     LOAD.onEntry {
@@ -634,18 +700,21 @@ class TopLevel(conf: SystemConfig) extends Component {
       goto(FETCH)
   }
 }
-    DISTRIBUTE.whenIsActive{
+    DISTRIBUTE.whenIsActive {
+      // Just wait one cycle for the data to bbe sync
+      goto(WAIT_DISTRIBUTE)
+    }
+
+    WAIT_DISTRIBUTE.whenIsActive {
+      
       when(decodedInst.arg5.asUInt === conf.X){
         switch(pe_send_mode){
           is(conf.PE_SINGLE){
-            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
-            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamX := True
+            //peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
+            //peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamX := True
           }
           is(conf.PE_COL){
-            for(j <- 0 until NUM_PE){
-                peSignals(j)(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).x_tile := io.x
-                peSignals(j)(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamX := True    
-            }
+              stream_X_column(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))) := True
           }
           is(conf.PE_ROW){
 
@@ -655,8 +724,9 @@ class TopLevel(conf: SystemConfig) extends Component {
       .elsewhen(decodedInst.arg5.asUInt === conf.W){
         switch(pe_send_mode){
           is(conf.PE_SINGLE){
-            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).w_tile := io.w
-            peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamW := True
+            //peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).w_tile := io.w
+            //peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).streamW := True
+            streamW_cmds(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))) := True
           }
           is(conf.PE_COL){
 
@@ -665,21 +735,22 @@ class TopLevel(conf: SystemConfig) extends Component {
             
           }
         }
-
       }
       ppBuf.io.readDone := True
       goto(FETCH)
     }
 
     SYNC_PE.whenIsActive{
-      peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).enable := True
+      enable_cmds(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))) := True
       io.tile.compStart := True 
       goto(FETCH)
 
     }
 
     SYNC_PE_ROW.whenIsActive{
-      peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE))).foreach(_.enable := True)
+      for(col <- 0 until NUM_PE){
+      enable_cmds(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(col) := True
+      }
       io.tile.compStart := True 
       goto(FETCH)
 
@@ -687,9 +758,11 @@ class TopLevel(conf: SystemConfig) extends Component {
 
     WAIT_PE.whenIsActive{
         //io.enable := True
-      when(peSignals(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))).computeDone){
-          goto(FETCH)
-          //ppBuf.io.readDone := True
+      val target_row = decodedInst.arg3.asUInt.resize(log2Up(NUM_PE))
+      val target_col = decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))
+    
+      when(array_computeDone(target_row)(target_col)) {
+        goto(FETCH)
       }
     }
     START_ACCUM.whenIsActive{
@@ -698,11 +771,25 @@ class TopLevel(conf: SystemConfig) extends Component {
     }
 
     WAIT_ACCUM.whenIsActive{
-      when(peSignals(decodedInst.arg1.asUInt.resize(log2Up(NUM_PE)))(NUM_PE-1).accumulateDone){
+      val target_row = decodedInst.arg1.asUInt.resize(log2Up(NUM_PE))
+    
+      when(array_accumulateDone(target_row)(NUM_PE - 1)) {
         goto(FETCH)
-      }
+  }
+    }
+    READ_REQUEST.whenIsActive {
+      // During this cycle, col_index and row_index are sampled by RegNext().
+      // The hardware is currently routing data from the PEs to row_mux_regs.
+      goto(READ_CAPTURE)
     }
 
+    READ_CAPTURE.whenIsActive {
+      // The data has safely arrived at the output of the multiplexer tree!
+      resultReg := final_readback_bus
+      
+      goto(FETCH)
+    }
+/* 
     DRAIN_Y.whenIsActive{
         
         //   ppBuf.io.writeAddressY := writeAddress
@@ -716,7 +803,7 @@ class TopLevel(conf: SystemConfig) extends Component {
 
         writeEnableY := True
         goto(FETCH)
-    }
+    } */
     FLUSH_Y.whenIsActive {
       goto(DONE)
     }
@@ -733,8 +820,9 @@ class TopLevel(conf: SystemConfig) extends Component {
       io.error := True
     }
   }
+  
 
-  val isDraining = fsm.isActive(fsm.DRAIN_Y)
+  val isDraining = fsm.isActive(fsm.READ_REQUEST) || fsm.isActive(fsm.READ_CAPTURE)
   //tileTree.io.clear := isDraining
   
   val writeEnableY = Bool()
@@ -752,6 +840,12 @@ class TopLevel(conf: SystemConfig) extends Component {
   } */
 
  ppBuf.bufferY1.simPublic()
+ //debug
+/*   ppBuf.io.readAddress := Mux(
+    fsm.isActive(fsm.WAIT_DISTRIBUTE), 
+    U(0), // FORCE IT TO READ TILE 0
+    decodedInst.arg2.asUInt.resize(ppBuf.io.readAddress.getWidth)
+  ) */
 }
 
 object TopLevelTestbench extends App {
@@ -952,25 +1046,26 @@ object TopLevelTestbench extends App {
       len = tconf.M * tconf.N, 
       file = "fpga_computed_Y.bin"
     )
-    /* println("==============Expected Matrix=============")
+    println("==============Expected Matrix=============")
     for(i <- 0 until tconf.M){
       for(j <- 0 until tconf.N){
         val result = expectedMatrixY(i)(j)
         print(s" $result ")
       }
       println()
-    } */
+    }
     println("==============Result=============")
 
     val firstResult = hbmSim.memory.readBigInt(Y_BASE_ADDR, length = 4)
     for(i <- 0 until tconf.M){
       for(j <- 0 until tconf.N){
-        
-        val rawResult = hbmSim.memory.readBigInt(Y_BASE_ADDR + 4*j + 4*i*tconf.N, length = 4)
+        val y_bytes = tconf.YdataBits/8
+        val rawResult = hbmSim.memory.readBigInt(Y_BASE_ADDR + y_bytes*j + y_bytes*i*tconf.N, length = y_bytes)
         val result = rawResult.toInt
         assert(result == expectedMatrixY(i)(j))
         print(s" $result ")
       }
+      println("")
     }
     val printIdx = testIdx + 1
     println(s"Test $printIdx/$num_tests passed.")

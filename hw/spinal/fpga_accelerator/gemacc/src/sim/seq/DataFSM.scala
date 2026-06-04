@@ -158,13 +158,13 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
     }
   }
   
-  io.readDataX1 := bufferX1.readAsync((io.readAddress % numTiles).resized)
-  io.readDataW1 := bufferW1.readAsync((io.readAddress % numTiles).resized)
-  io.readDataX2 := bufferX2.readAsync((io.readAddress % numTiles).resized)
-  io.readDataW2 := bufferW2.readAsync((io.readAddress % numTiles).resized)
+  io.readDataX1 := bufferX1.readSync((io.readAddress % numTiles).resized)
+  io.readDataW1 := bufferW1.readSync((io.readAddress % numTiles).resized)
+  io.readDataX2 := bufferX2.readSync((io.readAddress % numTiles).resized)
+  io.readDataW2 := bufferW2.readSync((io.readAddress % numTiles).resized)
   
-  io.readDataY1 := bufferY1.readAsync((io.readAddressY % conf.NUM_TILES_Y).resized)
-  io.readDataY2 := bufferY2.readAsync((io.readAddressY % conf.NUM_TILES_Y).resized)
+  io.readDataY1 := bufferY1.readSync((io.readAddressY % conf.NUM_TILES_Y).resized)
+  io.readDataY2 := bufferY2.readSync((io.readAddressY % conf.NUM_TILES_Y).resized)
 }
 
 /* object BufferLoaderTestbench extends App {

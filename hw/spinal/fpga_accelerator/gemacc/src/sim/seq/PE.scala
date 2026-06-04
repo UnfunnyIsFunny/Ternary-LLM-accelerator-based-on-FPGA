@@ -13,8 +13,10 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
   val N_TILE = conf.N_TILE
 
   val io = new Bundle {
-    val x_tile = in Vec(Vec(UInt(8 bits), K_TILE), M_TILE)
-    val w_tile = in Vec(Vec(UInt(8 bits), N_TILE), K_TILE)
+    val x_tile = in Vec(Vec(UInt(conf.XdataBits bits), K_TILE), M_TILE)
+    val x_out = out Vec(Vec(UInt(conf.XdataBits bits), K_TILE), M_TILE)
+    val streamX_out = out Bool()
+    val w_tile = in Vec(Vec(UInt(conf.WdataBits bits), N_TILE), K_TILE)
     val enable = in Bool()
     val clear  = in Bool()
     val streamX = in Bool()
@@ -35,18 +37,23 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
   //val accumTile = Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)) 
   //accumTile := io.accumTile
 
-  val x_tile_reg = Reg(Vec(Vec(UInt(8 bits), K_TILE), M_TILE)) 
-  val w_tile_reg = Reg(Vec(Vec(UInt(8 bits), N_TILE), K_TILE))
+  val x_tile_reg = Reg(Vec(Vec(UInt(conf.XdataBits bits), K_TILE), M_TILE)) 
+  val w_tile_reg = Reg(Vec(Vec(UInt(conf.WdataBits bits), N_TILE), K_TILE))
   val computeDone = RegInit(False)
   val accumulateDone = RegInit(False)
   io.computeDone := computeDone
   io.accumulateDone := accumulateDone
   io.readDone := False
+  io.x_out := x_tile_reg
 
   val outTileReg = Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE))
   io.outputTile := outTileReg
+  
+  io.streamX_out := RegNext(io.streamX, init = False)
+
+  
   when(io.streamX){
-    x_tile_reg := io.x_tile
+    x_tile_reg := io.x_tile  // or io.x_col if you updated to 1D
     io.readDone := True
     computeDone := False
     accumulateDone := False

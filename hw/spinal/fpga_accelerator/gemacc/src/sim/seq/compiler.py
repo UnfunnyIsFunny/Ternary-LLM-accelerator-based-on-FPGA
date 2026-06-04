@@ -36,9 +36,14 @@ sys_params = yaml_config["system_parameters"]
 UNROLL_FACTOR = sys_params["UNROLL_FACTOR"]
 PE_ROWS = sys_params["PE_ROWS"]
 PE_COLS = sys_params["PE_COLS"]
-PP_BASE_ADDR_X = sys_params["PP_BASE_ADDR_X"]
-PP_BASE_ADDR_W = sys_params["PP_BASE_ADDR_W"]
+PING_BASE_ADDR_X = sys_params["PP_BASE_ADDR_X"]
+
+
+PING_BASE_ADDR_W = sys_params["PP_BASE_ADDR_W"]
 PP_BASE_ADDR_Y = sys_params["PP_BASE_ADDR_Y"]
+
+PONG_BASE_ADDR_X = PING_BASE_ADDR_X + UNROLL_FACTOR*UNROLL_FACTOR
+PONG_BASE_ADDR_W = PING_BASE_ADDR_W + UNROLL_FACTOR*UNROLL_FACTOR
 
 
 if __name__ == "__main__":
@@ -82,58 +87,104 @@ if __name__ == "__main__":
                 for j in range(0, N // N_TILE):
                     coords_y.append((i, j)) 
             print(coords_y)
-
             for y_ptr in range(0, len(coords_y), UNROLL_FACTOR):
-                for k in range(0, K // K_TILE, UNROLL_FACTOR):
-                    for u in range(UNROLL_FACTOR):
-                        if y_ptr + u >= len(coords_y):
-                            break 
-                            
-                        current_row = coords_y[y_ptr + u][0]
-                        current_col = coords_y[y_ptr + u][1]
-                        rows = coords_x[current_row]
-                        cols = coords_w[current_col]
-
-                        # LOAD X 
-                        for pe in range(UNROLL_FACTOR):
-                            tile_addr_pp = PP_BASE_ADDR_X + pe #+ (u * UNROLL_FACTOR)                                                                                                                                                                                                                                                                        
-                            if u == 0: # PEs along the same row reuse the same weights for X
-                                tile_addr_hbm = HBM_BASE_ADDR_X # + rows[k+pe][0]*K*M_TILE + rows[k+pe][1]*K_TILE this will be done on fpga
-                                load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {rows[k+pe][0]} {rows[k+pe][1]} X"
-                                instrs_txt.append(load_txt)
-                                send_txt = f"SEND_TO_PE_COL {pe} X {tile_addr_pp} "
-                                instrs_txt.append(send_txt)
-                            # code below sends to each pe individually, not very efficient
-                            #send_txt = f"SEND_TO_PE {u} {pe} X {tile_addr_pp}"
-                            #instrs_txt.append(send_txt)
-
-                        # LOAD W 
-                        for pe in range(UNROLL_FACTOR):
-                            tile_addr_hbm = HBM_BASE_ADDR_W # + cols[k+pe][0]*N*K_TILE + cols[k+pe][1]*N_TILE this will be done on fpga
-                            tile_addr_pp = PP_BASE_ADDR_W + (u * UNROLL_FACTOR) + pe
-                            load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {cols[k+pe][0]} {cols[k+pe][1]} W" 
-                            instrs_txt.append(load_txt)
-                            send_txt = f"SEND_TO_PE {u} {pe} W {tile_addr_pp}"
-                            instrs_txt.append(send_txt)
+                
+                # 1. Pre-calculate valid 'u' blocks to avoid duplicating boundary 
+                # checks in both the Prologue and the Prefetch phases.
+                valid_u_blocks = []
+                for u in range(UNROLL_FACTOR):
+                    if y_ptr + u >= len(coords_y):
+                        break 
                     
-                    # COMPUTE 
+                    current_row = coords_y[y_ptr + u][0]
+                    current_col = coords_y[y_ptr + u][1]
+                    valid_u_blocks.append({
+                        'u': u,
+                        'rows': coords_x[current_row],
+                        'cols': coords_w[current_col]
+                    })
+
+                k_steps = list(range(0, K // K_TILE, UNROLL_FACTOR))
+
+                
+                ping_write = False # START BY FILLING PING BUFFER
+                ping_read = True
+                # load first K 
+                if k_steps:
+                    first_k = k_steps[0]
+                    for block in valid_u_blocks:
+                        u, rows, cols = block['u'], block['rows'], block['cols']
+                        
+                        # Load X first k
+                        for pe in range(UNROLL_FACTOR):
+                            tile_addr_pp = PING_BASE_ADDR_X + pe
+                            if u == 0: 
+                                tile_addr_hbm = HBM_BASE_ADDR_X 
+                                load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {rows[first_k+pe][0]} {rows[first_k+pe][1]} X"
+                                instrs_txt.append(load_txt)
+                        
+                        # Load W first k
+                        for pe in range(UNROLL_FACTOR):
+                            tile_addr_hbm = HBM_BASE_ADDR_W 
+                            tile_addr_pp = PING_BASE_ADDR_W + (u * UNROLL_FACTOR) + pe
+                            load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {cols[first_k+pe][0]} {cols[first_k+pe][1]} W"
+                            instrs_txt.append(load_txt)
+
+                # DISTRIBUTE -> Compute -> Prefetch Next -> Wait
+                for i, current_k in enumerate(k_steps):
+                    PP_BUF_BASE_ADDR_X_WRITE = PING_BASE_ADDR_X if ping_write else PONG_BASE_ADDR_X
+                    PP_BUF_BASE_ADDR_W_WRITE = PING_BASE_ADDR_W if ping_write else PONG_BASE_ADDR_W
+                    
+                    PP_BUF_BASE_ADDR_X_READ = PING_BASE_ADDR_X if ping_read else PONG_BASE_ADDR_X
+                    PP_BUF_BASE_ADDR_W_READ = PING_BASE_ADDR_W if ping_read else PONG_BASE_ADDR_W
+                    # DISTRIBUTE
+                    for block in valid_u_blocks:
+                        u = block['u']
+                        for pe in range(UNROLL_FACTOR):
+                            tile_addr_pp_x = PP_BUF_BASE_ADDR_X_READ + pe
+                            if u == 0:
+                                send_txt = f"SEND_TO_PE_COL {pe} X {tile_addr_pp_x}"
+                                instrs_txt.append(send_txt)
+                                
+                            tile_addr_pp_w = PP_BUF_BASE_ADDR_W_READ + (u * UNROLL_FACTOR) + pe
+                            send_txt = f"SEND_TO_PE {u} {pe} W {tile_addr_pp_w}"
+                            instrs_txt.append(send_txt)
+                    ping_read = not ping_read
+                    # START COMPUTE
                     for row in range(PE_ROWS):
                         sync_txt = f"SYNC_PE_ROW MUL {row}"
                         instrs_txt.append(sync_txt)
-                        #for col in range(PE_COLS):
-                        #    sync_txt = f"SYNC_PE MUL {row} {col}"
-                        #    instrs_txt.append(sync_txt)
+
+                    # REFETCH NEXT BLOCK k+1
+                    if i + 1 < len(k_steps):
+                        next_k = k_steps[i + 1]
+                        for block in valid_u_blocks:
+                            u, rows, cols = block['u'], block['rows'], block['cols']
+                            # Prefetch Next X 
+                            for pe in range(UNROLL_FACTOR):
+                                tile_addr_pp = PP_BUF_BASE_ADDR_X_WRITE + pe
+                                if u == 0: 
+                                    tile_addr_hbm = HBM_BASE_ADDR_X 
+                                    load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {rows[next_k+pe][0]} {rows[next_k+pe][1]} X"
+                                    instrs_txt.append(load_txt)
                             
+                            # Prefetch Next W 
+                            for pe in range(UNROLL_FACTOR):
+                                tile_addr_hbm = HBM_BASE_ADDR_W 
+                                tile_addr_pp = PP_BUF_BASE_ADDR_W_WRITE + (u * UNROLL_FACTOR) + pe
+                                load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {cols[next_k+pe][0]} {cols[next_k+pe][1]} W"
+                                instrs_txt.append(load_txt)
+                    ping_write = not ping_write
+                    # WAIT FOR COMPUTE
                     wait_txt = f"WAIT_FINISHED {PE_ROWS-1} {PE_COLS-1}"
                     instrs_txt.append(wait_txt)
 
-                    # ACCUMULATE 
+                    # ACCUMULATE
                     for row in range(PE_ROWS):
                         acc_txt = f"SEND_TO_ACC {row}"
                         instrs_txt.append(acc_txt)
                     wait_txt = f"WAIT_ACC {PE_ROWS-1}"
                     instrs_txt.append(wait_txt)
-                # STORE 
 
                 for row in range(PE_ROWS):
                     tile_addr_hbm = HBM_BASE_ADDR_Y # + coords_y[y_ptr + u][0]*N*M_TILE + coords_y[y_ptr + u][1]*N_TILE
