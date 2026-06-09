@@ -26,21 +26,17 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
     val accumTile = in Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)
     val accumulate = in Bool()
     val accumulateDone = out Bool()
-    // Data Output 
-    //val outSum = out UInt(accumWidth bits)
     val outputTile = out Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)
-    
   }
 
-  val computedTile =  Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)) // should add clear signal to clear all the PEs when new matrix mult is loaded
+  val computedTile = Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)) 
   
-  //val accumTile = Reg(Vec(Vec(UInt(conf.YdataBits bits), N_TILE), M_TILE)) 
-  //accumTile := io.accumTile
-
   val x_tile_reg = Reg(Vec(Vec(UInt(conf.XdataBits bits), K_TILE), M_TILE)) 
   val w_tile_reg = Reg(Vec(Vec(UInt(conf.WdataBits bits), N_TILE), K_TILE))
+  
   val computeDone = RegInit(False)
   val accumulateDone = RegInit(False)
+  
   io.computeDone := computeDone
   io.accumulateDone := accumulateDone
   io.readDone := False
@@ -51,61 +47,73 @@ class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=
   
   io.streamX_out := RegNext(io.streamX, init = False)
 
-  
+  // Data Loading 
   when(io.streamX){
-    x_tile_reg := io.x_tile  // or io.x_col if you updated to 1D
+    x_tile_reg := io.x_tile
     io.readDone := True
     computeDone := False
     accumulateDone := False
   }
 
-   when(io.streamW){
+  when(io.streamW){
     w_tile_reg := io.w_tile
     io.readDone := True
     computeDone := False
     accumulateDone := False
   }
 
+  //External Accumulation 
   when(io.accumulate){
     for(m <- 0 until M_TILE) {
-    for(n <- 0 until N_TILE) {
-      outTileReg(m)(n) := computedTile(m)(n) + io.accumTile(m)(n)
+      for(n <- 0 until N_TILE) {
+        outTileReg(m)(n) := computedTile(m)(n) + io.accumTile(m)(n)
+      }
     }
-  }
     accumulateDone := True
   }
 
-  //val accumulator = Reg(UInt(accumWidth bits)) init(0)
-  //val multResult = x * w
-  
+  val k_cnt = Counter(K_TILE)
+  val isComputing = RegInit(False)
+
   when(io.clear) {
     computeDone := False
     accumulateDone := False
+    isComputing := False
+    k_cnt.clear()
     computedTile.foreach(_.foreach(_ := U(0, conf.YdataBits bits)))
-
-    //accumulator := 0
+    
   } elsewhen(io.enable) {
     accumulateDone := False
-  for(m <- 0 until M_TILE) {
-    for(n <- 0 until N_TILE) {
-        val k_multiplications = for(k <- 0 until K_TILE) yield {
-        x_tile_reg(m)(k) * w_tile_reg(k)(n)
-      }
-      if(isAccumulator){
-        computedTile(m)(n) := computedTile(m)(n) + (k_multiplications.reduceBalancedTree(_ + _)).resized
-      } else {
-      computedTile(m)(n) := (k_multiplications.reduceBalancedTree(_ + _)).resized
+    computeDone := False
+    isComputing := True    
+    k_cnt.clear()
+  }
+
+  // execute over K_TILE clock cycles
+  when(isComputing) {
+    for(m <- 0 until M_TILE) {
+      for(n <- 0 until N_TILE) {
+        val product = x_tile_reg(m)(k_cnt.value) * w_tile_reg(k_cnt.value)(n)
+
+        product.addAttribute("use_dsp", "yes")
+
+        if(isAccumulator) {
+          computedTile(m)(n) := computedTile(m)(n) + product.resized
+        } else {
+          when(k_cnt.value === U(0)) {
+            computedTile(m)(n) := product.resized
+          } otherwise {
+            computedTile(m)(n) := computedTile(m)(n) + product.resized
+          }
+        }
       }
     }
+
+    k_cnt.increment()
+    
+    when(k_cnt.willOverflowIfInc) {
+      isComputing := False
+      computeDone := True
+    }
   }
-  computeDone := True
-
-}
-  /* when(beatCounter.willOverflowIfInc) { // If we just hit 64 beats (4 KB)
-          writeAddress := 0
-          goto(LOAD_W)
-        } */
-
-  //io.outSum := accumulator
-
 }

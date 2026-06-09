@@ -61,45 +61,45 @@ class TopLevel(conf: SystemConfig) extends Component {
   
   val io = new Bundle {
     val tile = new TilePEIO(conf)
-    val readTarget = out Bool()
-    val writeTarget = out Bool()
-    //val finalSum = out Vec(Vec(UInt(32 bits), N_TILE), M_TILE)
-    val x = out Vec(Vec(UInt(8 bits), K_TILE), M_TILE)
-    val w = out Vec(Vec(UInt(8 bits), N_TILE), K_TILE)
-    //val enable = out Bool()
-    //val startAccumulate = out Bool()
-    val writeDone = out Bool()
-    val reachedWait = out Bool()
-    val reachedLoad = out Bool()
-    val instData = in Bits((BUS_WIDTH / INST_WIDTH) bits) // inst_width is 128 bits, so we may load 4 instructions from the global buffer in 1 beat
+    val instData = in Bits((BUS_WIDTH / INST_WIDTH) bits)
     val hbmInstrAddress = in UInt(48 bits)
-    val hbmReadAddress = out UInt(48 bits)
     val hbmBaseAddressX = in UInt(48 bits)
     val hbmBaseAddressW = in UInt(48 bits)
     val hbmBaseAddressY = in UInt(48 bits)
-    val hbmWriteAddress = out UInt(48 bits) // address for writing back y values
     val instWriteAddr = in UInt(safeLog2Up(INST_COUNT) bits)
-    val instWriteEnable = out Bool()
-    val instWriteData = out Bits(INST_WIDTH bits)
-    val fetchCmd_payload = out UInt(48 bits)
-    val axi = master(Axi4(hbmAxiConfig))
+    val writeDone = out Bool()
     val error = out Bool()
-
+    val axi = master(Axi4(hbmAxiConfig))
   }
-  io.instWriteEnable := False
+
+  val readTarget = Bool()
+  val writeTarget = Bool()
+  val x = Vec(Vec(UInt(8 bits), K_TILE), M_TILE)
+  val w = Vec(Vec(UInt(8 bits), N_TILE), K_TILE)
+  val reachedWait = Bool()
+  val reachedLoad = Bool()
+  val hbmReadAddress = UInt(48 bits)
+  val instWriteEnable = Bool()
+  val instWriteData = Bits(INST_WIDTH bits)
+  val fetchCmd_payload = UInt(48 bits)
+  instWriteEnable := False
   io.error := False
   val fetch = InstrFetch(dataWidth = dataWidth)
 
   fetch.io.axiBus >> io.axi
-  fetch.io.fetchCmd.payload := io.fetchCmd_payload
+  fetch.io.fetchCmd.payload := fetchCmd_payload
   fetch.io.fetchCmd.valid := False
 
   fetch.io.storeCmd.valid := False
-  fetch.io.storeCmd.payload.address := io.hbmWriteAddress
-
 
   val hbmInstrAddress = Reg(UInt(48 bits))
-  val hbmWriteAddress = Reg(UInt(48 bits))
+  
+  //val hbmWriteAddress = Reg(UInt(48 bits))
+  val hbmWriteAddress = UInt(48 bits)
+  fetch.io.storeCmd.payload.address := hbmWriteAddress
+
+
+ 
 
   //io.tile.outputData.ready := True
   io.tile.outputData.valid := False
@@ -112,8 +112,6 @@ class TopLevel(conf: SystemConfig) extends Component {
   io.tile.inputData.ready := True
 
   io.writeDone := False
-  io.reachedWait := False
-  io.reachedLoad := False
   //io.startAccumulate := False
 
   val axiReadData = Reg(Bits(conf.BUS_WIDTH bits)) // Incoming from HBM
@@ -137,7 +135,7 @@ class TopLevel(conf: SystemConfig) extends Component {
   val instBuf = Mem(Bits(INST_WIDTH bits), wordCount = conf.INST_COUNT)
   val instWriteAddr = Reg(UInt(32 bits)) init(0)
 
-  instBuf.write(address = instWriteAddr.resize(safeLog2Up(conf.INST_COUNT) bits), data = io.instWriteData , enable = io.instWriteEnable)
+  instBuf.write(address = instWriteAddr.resize(safeLog2Up(conf.INST_COUNT) bits), data = instWriteData , enable = instWriteEnable)
   val pc = Counter(conf.INST_COUNT) // program counter 
   val cnt_instr_beats = Reg(UInt(32 bits)) init(0)
   val writeIdx = Reg(UInt(safeLog2Up(INSTRUCTIONS_PER_FETCH) bits)) init(0) // for writing instruction to buffer
@@ -160,7 +158,7 @@ class TopLevel(conf: SystemConfig) extends Component {
   hbmBaseAddressW_reg := io.hbmBaseAddressW
   hbmBaseAddressY_reg := io.hbmBaseAddressY
 
-  io.hbmReadAddress := Mux(isX, hbmBaseAddressX_reg + (decodedInst.arg3.asUInt.resize(48)*conf.K * conf.M_TILE).resize(48) + (decodedInst.arg4.asUInt*conf.K_TILE).resize(48), 
+  hbmReadAddress := Mux(isX, hbmBaseAddressX_reg + (decodedInst.arg3.asUInt.resize(48)*conf.K * conf.M_TILE).resize(48) + (decodedInst.arg4.asUInt*conf.K_TILE).resize(48), 
                           hbmBaseAddressW_reg + (decodedInst.arg3.asUInt*conf.N * conf.K_TILE).resize(48) + (decodedInst.arg4.asUInt*conf.N_TILE).resize(48))
   // io.hbmReadAddress := ((decodedInst.arg1 ## U(0, 8 bits)).asUInt.resize(48)) +
   //                    decodedInst.arg3.asUInt.resize(48) 
@@ -172,7 +170,7 @@ class TopLevel(conf: SystemConfig) extends Component {
   // ).resize(48)
   // store_txt = f"STORE_PP {tile_addr_hbm} {PP_BASE_ADDR_Y+row} {coords_y[y_ptr + row][0]*N*M_TILE} {coords_y[y_ptr + row][1]*N_TILE} Y" 
 
-  io.hbmWriteAddress := hbmBaseAddressY_reg + ((decodedInst.arg3.asUInt * conf.N * conf.M_TILE) * U(conf.YdataBits / 8, 48 bits)).resize(48) +
+  hbmWriteAddress := hbmBaseAddressY_reg + ((decodedInst.arg3.asUInt * conf.N * conf.M_TILE) * U(conf.YdataBits / 8, 48 bits)).resize(48) +
                         (decodedInst.arg4.asUInt * conf.N_TILE * U(conf.YdataBits / 8, 48 bits)).resize(48)
 
   var N = conf.N
@@ -216,8 +214,8 @@ class TopLevel(conf: SystemConfig) extends Component {
   val dataWasReady = RegInit(False) 
   dataWasReady.simPublic()
 
-  io.readTarget := ppBuf.io.readTarget
-  io.writeTarget := ppBuf.io.writeTarget
+  readTarget := ppBuf.io.readTarget
+  writeTarget := ppBuf.io.writeTarget
 
   val writeData = resultReg
   resultReg.simPublic()
@@ -238,7 +236,7 @@ class TopLevel(conf: SystemConfig) extends Component {
   //ppBuf.io.readDone := False // this will be replaced
   //tileTree.io.startAccumulate := io.startAccumulate
 
-  when(!io.readTarget) {
+  when(!readTarget) {
       w_word := ppBuf.io.readDataW1
       x_word := ppBuf.io.readDataX1
       y_word := ppBuf.io.readDataY1
@@ -267,8 +265,8 @@ class TopLevel(conf: SystemConfig) extends Component {
     }
   )
 
-  io.w := w_tile
-  io.x := x_tile
+  w := w_tile
+  x := x_tile
   val peArray = Array.ofDim[PE](NUM_PE, NUM_PE)  
   //val syncPE = Array.ofDim[Bool](NUM_PE, NUM_PE)
   val startAccumulate = Vec(Bool(), NUM_PE)  
@@ -447,8 +445,8 @@ class TopLevel(conf: SystemConfig) extends Component {
     val ERROR = new State
 
   hbmInstrAddress := io.hbmInstrAddress
-  io.fetchCmd_payload := io.hbmInstrAddress + (cnt_instr_beats * (conf.BUS_WIDTH / 8))
-  io.instWriteData := EndiannessSwap(rawUnpackedValuesInst(writeIdx))
+  fetchCmd_payload := io.hbmInstrAddress + (cnt_instr_beats * (conf.BUS_WIDTH / 8))
+  instWriteData := EndiannessSwap(rawUnpackedValuesInst(writeIdx))
 
   val cnt_store_cmds = Counter(conf.M_TILE+ 1)
   val cnt_store_rsps = Counter(conf.M_TILE + 1)
@@ -511,7 +509,7 @@ class TopLevel(conf: SystemConfig) extends Component {
     }
     WRITE_INSTR.whenIsActive {
       when(instWriteAddr < conf.INST_COUNT){
-      io.instWriteEnable := True
+      instWriteEnable := True
       
       
       instWriteAddr :=  instWriteAddr + 1//cnt_instr_beats + writeIdx 
@@ -625,7 +623,7 @@ class TopLevel(conf: SystemConfig) extends Component {
       fetch.io.fetchCmd.valid := (cnt_load_cmds < totalRows)
       
       val rowOffset = (cnt_load_cmds.resize(48) * rowStride).resize(48)
-      fetch.io.fetchCmd.payload := io.hbmReadAddress + rowOffset
+      fetch.io.fetchCmd.payload := hbmReadAddress + rowOffset
 
       when(fetch.io.fetchCmd.fire) {
         cnt_load_cmds := cnt_load_cmds + 1
@@ -668,7 +666,7 @@ class TopLevel(conf: SystemConfig) extends Component {
     val rowOffset = (cnt_y_row.value.resize(48) * U(PARENT_ROW_STRIDE, 48 bits)).resize(48)
     val colOffset = (cnt_y_col.value.resize(48) * U(conf.BUS_WIDTH / 8, 48 bits)).resize(48)
     
-    fetch.io.storeCmd.payload.address := io.hbmWriteAddress + rowOffset + colOffset
+    fetch.io.storeCmd.payload.address := hbmWriteAddress + rowOffset + colOffset
 
     // slice the word by ROW_WIDTH (256 bits), NOT BUS_WIDTH
     val bitsPerRow = conf.N_TILE * conf.YdataBits
@@ -828,8 +826,8 @@ class TopLevel(conf: SystemConfig) extends Component {
   val writeEnableY = Bool()
   writeEnableY := False
 
-  ppBuf.io.writeEnableY1 := writeEnableY && !io.writeTarget
-  ppBuf.io.writeEnableY2 := writeEnableY && io.writeTarget
+  ppBuf.io.writeEnableY1 := writeEnableY && !writeTarget
+  ppBuf.io.writeEnableY2 := writeEnableY && writeTarget
 
   ppBuf.bufferY1.simPublic()
   ppBuf.bufferY2.simPublic()
@@ -1076,4 +1074,20 @@ object TopLevelTestbench extends App {
     println(s"FPGA Hardware Time: ${simTime() / 1000} ns")
   }
 
+}
+
+object GenerateTopLevel extends App {
+  // 1. Define your configuration
+  implicit val tconf = new SystemConfig {}
+
+  // 2. Configure SpinalHDL to output to your specific 'verilog' folder
+  val config = SpinalConfig(
+    targetDirectory = "verilog", // <--- This points it to your empty folder!
+    defaultConfigForClockDomains = ClockDomainConfig(resetActiveLevel = HIGH) // Match to your FPGA board's reset button
+  )
+
+  // 3. Generate the Verilog!
+  //config.generateVerilog(new TopLevel(tconf))
+  
+  config.generateSystemVerilog(new TopLevel(tconf))
 }
