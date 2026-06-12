@@ -1,77 +1,177 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : TopLevel
-// Git hash  : 0c8294f181fb8b11d4bd720b9ec19cb262963aa0
+// Git hash  : 3740b3b3c936eb9668ea78cbebbdb2cf5aec23f6
 
 `timescale 1ns/1ps
 
 module TopLevel (
-  input  wire [2:0]    io_tile_operation,
-  input  wire          io_tile_inputType_X,
-  input  wire          io_tile_inputType_W,
-  input  wire          io_tile_inputType_A,
-  input  wire          io_tile_inputType_B,
-  input  wire          io_tile_inputData_valid,
-  output wire          io_tile_inputData_ready,
-  input  wire [511:0]  io_tile_inputData_payload,
-  input  wire [7:0]    io_tile_inputRow,
-  input  wire [7:0]    io_tile_inputCol,
-  input  wire          io_tile_loadStart,
-  input  wire          io_tile_loadEnd,
-  output wire          io_tile_outputData_valid,
-  input  wire          io_tile_outputData_ready,
-  output wire [1023:0] io_tile_outputData_payload,
-  output wire [7:0]    io_tile_outputRow,
-  output wire [7:0]    io_tile_outputCol,
-  output reg           io_tile_compStart,
-  output reg           io_tile_compEnd,
-  input  wire [3:0]    io_instData,
-  input  wire [47:0]   io_hbmInstrAddress,
-  input  wire [47:0]   io_hbmBaseAddressX,
-  input  wire [47:0]   io_hbmBaseAddressW,
-  input  wire [47:0]   io_hbmBaseAddressY,
-  input  wire [13:0]   io_instWriteAddr,
-  output reg           io_writeDone,
-  output reg           io_error,
-  output wire          io_axi_aw_valid,
-  input  wire          io_axi_aw_ready,
-  output wire [47:0]   io_axi_aw_payload_addr,
-  output wire [3:0]    io_axi_aw_payload_id,
-  output wire [7:0]    io_axi_aw_payload_len,
-  output wire [2:0]    io_axi_aw_payload_size,
-  output wire [1:0]    io_axi_aw_payload_burst,
-  output wire          io_axi_w_valid,
-  input  wire          io_axi_w_ready,
-  output wire [511:0]  io_axi_w_payload_data,
-  output wire [63:0]   io_axi_w_payload_strb,
-  output wire          io_axi_w_payload_last,
-  input  wire          io_axi_b_valid,
-  output wire          io_axi_b_ready,
-  input  wire [3:0]    io_axi_b_payload_id,
-  input  wire [1:0]    io_axi_b_payload_resp,
-  output wire          io_axi_ar_valid,
-  input  wire          io_axi_ar_ready,
-  output wire [47:0]   io_axi_ar_payload_addr,
-  output wire [3:0]    io_axi_ar_payload_id,
-  output wire [7:0]    io_axi_ar_payload_len,
-  output wire [2:0]    io_axi_ar_payload_size,
-  output wire [1:0]    io_axi_ar_payload_burst,
-  input  wire          io_axi_r_valid,
-  output wire          io_axi_r_ready,
-  input  wire [511:0]  io_axi_r_payload_data,
-  input  wire [3:0]    io_axi_r_payload_id,
-  input  wire [1:0]    io_axi_r_payload_resp,
-  input  wire          io_axi_r_payload_last,
+  input  wire          s_axi_control_awvalid,
+  output wire          s_axi_control_awready,
+  input  wire [11:0]   s_axi_control_awaddr,
+  input  wire [2:0]    s_axi_control_awprot,
+  input  wire          s_axi_control_wvalid,
+  output wire          s_axi_control_wready,
+  input  wire [31:0]   s_axi_control_wdata,
+  input  wire [3:0]    s_axi_control_wstrb,
+  output wire          s_axi_control_bvalid,
+  input  wire          s_axi_control_bready,
+  output wire [1:0]    s_axi_control_bresp,
+  input  wire          s_axi_control_arvalid,
+  output wire          s_axi_control_arready,
+  input  wire [11:0]   s_axi_control_araddr,
+  input  wire [2:0]    s_axi_control_arprot,
+  output wire          s_axi_control_rvalid,
+  input  wire          s_axi_control_rready,
+  output wire [31:0]   s_axi_control_rdata,
+  output wire [1:0]    s_axi_control_rresp,
+  output wire          axi_x0_awvalid,
+  input  wire          axi_x0_awready,
+  output wire [47:0]   axi_x0_awaddr,
+  output wire [3:0]    axi_x0_awid,
+  output wire [7:0]    axi_x0_awlen,
+  output wire [2:0]    axi_x0_awsize,
+  output wire [1:0]    axi_x0_awburst,
+  output wire          axi_x0_wvalid,
+  input  wire          axi_x0_wready,
+  output wire [511:0]  axi_x0_wdata,
+  output wire [63:0]   axi_x0_wstrb,
+  output wire          axi_x0_wlast,
+  input  wire          axi_x0_bvalid,
+  output wire          axi_x0_bready,
+  input  wire [3:0]    axi_x0_bid,
+  input  wire [1:0]    axi_x0_bresp,
+  output wire          axi_x0_arvalid,
+  input  wire          axi_x0_arready,
+  output wire [47:0]   axi_x0_araddr,
+  output wire [3:0]    axi_x0_arid,
+  output wire [7:0]    axi_x0_arlen,
+  output wire [2:0]    axi_x0_arsize,
+  output wire [1:0]    axi_x0_arburst,
+  input  wire          axi_x0_rvalid,
+  output wire          axi_x0_rready,
+  input  wire [511:0]  axi_x0_rdata,
+  input  wire [3:0]    axi_x0_rid,
+  input  wire [1:0]    axi_x0_rresp,
+  input  wire          axi_x0_rlast,
+  output wire          axi_x1_awvalid,
+  input  wire          axi_x1_awready,
+  output wire [47:0]   axi_x1_awaddr,
+  output wire [3:0]    axi_x1_awid,
+  output wire [7:0]    axi_x1_awlen,
+  output wire [2:0]    axi_x1_awsize,
+  output wire [1:0]    axi_x1_awburst,
+  output wire          axi_x1_wvalid,
+  input  wire          axi_x1_wready,
+  output wire [511:0]  axi_x1_wdata,
+  output wire [63:0]   axi_x1_wstrb,
+  output wire          axi_x1_wlast,
+  input  wire          axi_x1_bvalid,
+  output wire          axi_x1_bready,
+  input  wire [3:0]    axi_x1_bid,
+  input  wire [1:0]    axi_x1_bresp,
+  output wire          axi_x1_arvalid,
+  input  wire          axi_x1_arready,
+  output wire [47:0]   axi_x1_araddr,
+  output wire [3:0]    axi_x1_arid,
+  output wire [7:0]    axi_x1_arlen,
+  output wire [2:0]    axi_x1_arsize,
+  output wire [1:0]    axi_x1_arburst,
+  input  wire          axi_x1_rvalid,
+  output wire          axi_x1_rready,
+  input  wire [511:0]  axi_x1_rdata,
+  input  wire [3:0]    axi_x1_rid,
+  input  wire [1:0]    axi_x1_rresp,
+  input  wire          axi_x1_rlast,
+  output wire          axi_w0_awvalid,
+  input  wire          axi_w0_awready,
+  output wire [47:0]   axi_w0_awaddr,
+  output wire [3:0]    axi_w0_awid,
+  output wire [7:0]    axi_w0_awlen,
+  output wire [2:0]    axi_w0_awsize,
+  output wire [1:0]    axi_w0_awburst,
+  output wire          axi_w0_wvalid,
+  input  wire          axi_w0_wready,
+  output wire [511:0]  axi_w0_wdata,
+  output wire [63:0]   axi_w0_wstrb,
+  output wire          axi_w0_wlast,
+  input  wire          axi_w0_bvalid,
+  output wire          axi_w0_bready,
+  input  wire [3:0]    axi_w0_bid,
+  input  wire [1:0]    axi_w0_bresp,
+  output wire          axi_w0_arvalid,
+  input  wire          axi_w0_arready,
+  output wire [47:0]   axi_w0_araddr,
+  output wire [3:0]    axi_w0_arid,
+  output wire [7:0]    axi_w0_arlen,
+  output wire [2:0]    axi_w0_arsize,
+  output wire [1:0]    axi_w0_arburst,
+  input  wire          axi_w0_rvalid,
+  output wire          axi_w0_rready,
+  input  wire [511:0]  axi_w0_rdata,
+  input  wire [3:0]    axi_w0_rid,
+  input  wire [1:0]    axi_w0_rresp,
+  input  wire          axi_w0_rlast,
+  output wire          axi_w1_awvalid,
+  input  wire          axi_w1_awready,
+  output wire [47:0]   axi_w1_awaddr,
+  output wire [3:0]    axi_w1_awid,
+  output wire [7:0]    axi_w1_awlen,
+  output wire [2:0]    axi_w1_awsize,
+  output wire [1:0]    axi_w1_awburst,
+  output wire          axi_w1_wvalid,
+  input  wire          axi_w1_wready,
+  output wire [511:0]  axi_w1_wdata,
+  output wire [63:0]   axi_w1_wstrb,
+  output wire          axi_w1_wlast,
+  input  wire          axi_w1_bvalid,
+  output wire          axi_w1_bready,
+  input  wire [3:0]    axi_w1_bid,
+  input  wire [1:0]    axi_w1_bresp,
+  output wire          axi_w1_arvalid,
+  input  wire          axi_w1_arready,
+  output wire [47:0]   axi_w1_araddr,
+  output wire [3:0]    axi_w1_arid,
+  output wire [7:0]    axi_w1_arlen,
+  output wire [2:0]    axi_w1_arsize,
+  output wire [1:0]    axi_w1_arburst,
+  input  wire          axi_w1_rvalid,
+  output wire          axi_w1_rready,
+  input  wire [511:0]  axi_w1_rdata,
+  input  wire [3:0]    axi_w1_rid,
+  input  wire [1:0]    axi_w1_rresp,
+  input  wire          axi_w1_rlast,
+  output wire          axi_y_awvalid,
+  input  wire          axi_y_awready,
+  output wire [47:0]   axi_y_awaddr,
+  output wire [3:0]    axi_y_awid,
+  output wire [7:0]    axi_y_awlen,
+  output wire [2:0]    axi_y_awsize,
+  output wire [1:0]    axi_y_awburst,
+  output wire          axi_y_wvalid,
+  input  wire          axi_y_wready,
+  output wire [511:0]  axi_y_wdata,
+  output wire [63:0]   axi_y_wstrb,
+  output wire          axi_y_wlast,
+  input  wire          axi_y_bvalid,
+  output wire          axi_y_bready,
+  input  wire [3:0]    axi_y_bid,
+  input  wire [1:0]    axi_y_bresp,
+  output wire          axi_y_arvalid,
+  input  wire          axi_y_arready,
+  output wire [47:0]   axi_y_araddr,
+  output wire [3:0]    axi_y_arid,
+  output wire [7:0]    axi_y_arlen,
+  output wire [2:0]    axi_y_arsize,
+  output wire [1:0]    axi_y_arburst,
+  input  wire          axi_y_rvalid,
+  output wire          axi_y_rready,
+  input  wire [511:0]  axi_y_rdata,
+  input  wire [3:0]    axi_y_rid,
+  input  wire [1:0]    axi_y_rresp,
+  input  wire          axi_y_rlast,
   input  wire          clk,
   input  wire          reset
 );
-  localparam TileOperationType_DEFAULT_1 = 3'd0;
-  localparam TileOperationType_ADD = 3'd1;
-  localparam TileOperationType_MUL = 3'd2;
-  localparam TileOperationType_XLU = 3'd3;
-  localparam TileOperationType_EMB = 3'd4;
-  localparam TileOperationType_NORM = 3'd5;
-  localparam TileOperationType_CONV = 3'd6;
-  localparam TileOperationType_SMAX = 3'd7;
   localparam fsm_BOOT = 5'd0;
   localparam fsm_IDLE = 5'd1;
   localparam fsm_LOAD_INSTR = 5'd2;
@@ -82,32 +182,37 @@ module TopLevel (
   localparam fsm_STORE = 5'd7;
   localparam fsm_START = 5'd8;
   localparam fsm_FETCH = 5'd9;
-  localparam fsm_DECODE = 5'd10;
-  localparam fsm_DISTRIBUTE = 5'd11;
-  localparam fsm_WAIT_DISTRIBUTE = 5'd12;
-  localparam fsm_SYNC_PE = 5'd13;
-  localparam fsm_SYNC_PE_ROW = 5'd14;
-  localparam fsm_WAIT_PE = 5'd15;
-  localparam fsm_START_ACCUM = 5'd16;
-  localparam fsm_WAIT_ACCUM = 5'd17;
-  localparam fsm_READ_REQUEST = 5'd18;
-  localparam fsm_READ_CAPTURE = 5'd19;
-  localparam fsm_FLUSH_Y = 5'd20;
+  localparam fsm_WAIT_FETCH = 5'd10;
+  localparam fsm_DECODE = 5'd11;
+  localparam fsm_DISTRIBUTE = 5'd12;
+  localparam fsm_WAIT_DISTRIBUTE = 5'd13;
+  localparam fsm_SYNC_PE = 5'd14;
+  localparam fsm_SYNC_PE_ROW = 5'd15;
+  localparam fsm_WAIT_PE = 5'd16;
+  localparam fsm_START_ACCUM = 5'd17;
+  localparam fsm_WAIT_ACCUM = 5'd18;
+  localparam fsm_READ_REQUEST = 5'd19;
+  localparam fsm_READ_CAPTURE = 5'd20;
   localparam fsm_NEXT_1 = 5'd21;
   localparam fsm_DONE = 5'd22;
-  localparam fsm_ERROR = 5'd23;
 
-  reg                 fetch_io_fetchCmd_valid;
-  reg        [47:0]   fetch_io_fetchCmd_payload;
-  reg                 fetch_io_storeCmd_valid;
-  reg        [47:0]   fetch_io_storeCmd_payload_address;
-  reg        [511:0]  fetch_io_storeCmd_payload_data;
-  reg        [63:0]   fetch_io_storeCmd_payload_strb;
+  reg                 fetch_x0_io_fetchCmd_valid;
+  reg        [47:0]   fetch_x0_io_fetchCmd_payload;
+  reg                 fetch_x1_io_fetchCmd_valid;
+  reg        [47:0]   fetch_x1_io_fetchCmd_payload;
+  reg                 fetch_w0_io_fetchCmd_valid;
+  reg        [47:0]   fetch_w0_io_fetchCmd_payload;
+  reg                 fetch_w1_io_fetchCmd_valid;
+  reg        [47:0]   fetch_w1_io_fetchCmd_payload;
+  reg                 fetch_y_io_storeCmd_valid;
+  reg        [47:0]   fetch_y_io_storeCmd_payload_address;
+  reg        [511:0]  fetch_y_io_storeCmd_payload_data;
+  reg        [63:0]   fetch_y_io_storeCmd_payload_strb;
   reg                 ppBuf_io_dataIn_valid;
   reg        [511:0]  ppBuf_io_dataIn_payload;
   reg                 ppBuf_io_readDone;
-  wire       [5:0]    ppBuf_io_writeAddress;
-  wire       [5:0]    ppBuf_io_readAddress;
+  wire       [1:0]    ppBuf_io_writeAddress;
+  wire       [1:0]    ppBuf_io_readAddress;
   wire       [7:0]    ppBuf_io_dataType;
   wire       [2:0]    ppBuf_io_readAddressY;
   wire                ppBuf_io_writeEnableY1;
@@ -689,40 +794,176 @@ module TopLevel (
   wire                pE_126_io_clear;
   wire                pE_127_io_clear;
   reg        [127:0]  instBuf_spinal_port1;
-  wire                fetch_io_axiBus_ar_valid;
-  wire       [47:0]   fetch_io_axiBus_ar_payload_addr;
-  wire       [3:0]    fetch_io_axiBus_ar_payload_id;
-  wire       [3:0]    fetch_io_axiBus_ar_payload_region;
-  wire       [7:0]    fetch_io_axiBus_ar_payload_len;
-  wire       [2:0]    fetch_io_axiBus_ar_payload_size;
-  wire       [1:0]    fetch_io_axiBus_ar_payload_burst;
-  wire       [0:0]    fetch_io_axiBus_ar_payload_lock;
-  wire       [3:0]    fetch_io_axiBus_ar_payload_cache;
-  wire       [3:0]    fetch_io_axiBus_ar_payload_qos;
-  wire       [2:0]    fetch_io_axiBus_ar_payload_prot;
-  wire                fetch_io_axiBus_aw_valid;
-  wire       [47:0]   fetch_io_axiBus_aw_payload_addr;
-  wire       [3:0]    fetch_io_axiBus_aw_payload_id;
-  wire       [3:0]    fetch_io_axiBus_aw_payload_region;
-  wire       [7:0]    fetch_io_axiBus_aw_payload_len;
-  wire       [2:0]    fetch_io_axiBus_aw_payload_size;
-  wire       [1:0]    fetch_io_axiBus_aw_payload_burst;
-  wire       [0:0]    fetch_io_axiBus_aw_payload_lock;
-  wire       [3:0]    fetch_io_axiBus_aw_payload_cache;
-  wire       [3:0]    fetch_io_axiBus_aw_payload_qos;
-  wire       [2:0]    fetch_io_axiBus_aw_payload_prot;
-  wire                fetch_io_axiBus_w_valid;
-  wire       [511:0]  fetch_io_axiBus_w_payload_data;
-  wire       [63:0]   fetch_io_axiBus_w_payload_strb;
-  wire                fetch_io_axiBus_w_payload_last;
-  wire                fetch_io_axiBus_r_ready;
-  wire                fetch_io_axiBus_b_ready;
-  wire                fetch_io_fetchCmd_ready;
-  wire                fetch_io_fetchRsp_valid;
-  wire       [511:0]  fetch_io_fetchRsp_payload;
-  wire                fetch_io_storeCmd_ready;
-  wire                fetch_io_storeRsp_valid;
-  wire       [1:0]    fetch_io_storeRsp_payload;
+  wire                fetch_x0_io_axiBus_ar_valid;
+  wire       [47:0]   fetch_x0_io_axiBus_ar_payload_addr;
+  wire       [3:0]    fetch_x0_io_axiBus_ar_payload_id;
+  wire       [3:0]    fetch_x0_io_axiBus_ar_payload_region;
+  wire       [7:0]    fetch_x0_io_axiBus_ar_payload_len;
+  wire       [2:0]    fetch_x0_io_axiBus_ar_payload_size;
+  wire       [1:0]    fetch_x0_io_axiBus_ar_payload_burst;
+  wire       [0:0]    fetch_x0_io_axiBus_ar_payload_lock;
+  wire       [3:0]    fetch_x0_io_axiBus_ar_payload_cache;
+  wire       [3:0]    fetch_x0_io_axiBus_ar_payload_qos;
+  wire       [2:0]    fetch_x0_io_axiBus_ar_payload_prot;
+  wire                fetch_x0_io_axiBus_aw_valid;
+  wire       [47:0]   fetch_x0_io_axiBus_aw_payload_addr;
+  wire       [3:0]    fetch_x0_io_axiBus_aw_payload_id;
+  wire       [3:0]    fetch_x0_io_axiBus_aw_payload_region;
+  wire       [7:0]    fetch_x0_io_axiBus_aw_payload_len;
+  wire       [2:0]    fetch_x0_io_axiBus_aw_payload_size;
+  wire       [1:0]    fetch_x0_io_axiBus_aw_payload_burst;
+  wire       [0:0]    fetch_x0_io_axiBus_aw_payload_lock;
+  wire       [3:0]    fetch_x0_io_axiBus_aw_payload_cache;
+  wire       [3:0]    fetch_x0_io_axiBus_aw_payload_qos;
+  wire       [2:0]    fetch_x0_io_axiBus_aw_payload_prot;
+  wire                fetch_x0_io_axiBus_w_valid;
+  wire       [511:0]  fetch_x0_io_axiBus_w_payload_data;
+  wire       [63:0]   fetch_x0_io_axiBus_w_payload_strb;
+  wire                fetch_x0_io_axiBus_w_payload_last;
+  wire                fetch_x0_io_axiBus_r_ready;
+  wire                fetch_x0_io_axiBus_b_ready;
+  wire                fetch_x0_io_fetchCmd_ready;
+  wire                fetch_x0_io_fetchRsp_valid;
+  wire       [511:0]  fetch_x0_io_fetchRsp_payload;
+  wire                fetch_x0_io_storeCmd_ready;
+  wire                fetch_x0_io_storeRsp_valid;
+  wire       [1:0]    fetch_x0_io_storeRsp_payload;
+  wire                fetch_x1_io_axiBus_ar_valid;
+  wire       [47:0]   fetch_x1_io_axiBus_ar_payload_addr;
+  wire       [3:0]    fetch_x1_io_axiBus_ar_payload_id;
+  wire       [3:0]    fetch_x1_io_axiBus_ar_payload_region;
+  wire       [7:0]    fetch_x1_io_axiBus_ar_payload_len;
+  wire       [2:0]    fetch_x1_io_axiBus_ar_payload_size;
+  wire       [1:0]    fetch_x1_io_axiBus_ar_payload_burst;
+  wire       [0:0]    fetch_x1_io_axiBus_ar_payload_lock;
+  wire       [3:0]    fetch_x1_io_axiBus_ar_payload_cache;
+  wire       [3:0]    fetch_x1_io_axiBus_ar_payload_qos;
+  wire       [2:0]    fetch_x1_io_axiBus_ar_payload_prot;
+  wire                fetch_x1_io_axiBus_aw_valid;
+  wire       [47:0]   fetch_x1_io_axiBus_aw_payload_addr;
+  wire       [3:0]    fetch_x1_io_axiBus_aw_payload_id;
+  wire       [3:0]    fetch_x1_io_axiBus_aw_payload_region;
+  wire       [7:0]    fetch_x1_io_axiBus_aw_payload_len;
+  wire       [2:0]    fetch_x1_io_axiBus_aw_payload_size;
+  wire       [1:0]    fetch_x1_io_axiBus_aw_payload_burst;
+  wire       [0:0]    fetch_x1_io_axiBus_aw_payload_lock;
+  wire       [3:0]    fetch_x1_io_axiBus_aw_payload_cache;
+  wire       [3:0]    fetch_x1_io_axiBus_aw_payload_qos;
+  wire       [2:0]    fetch_x1_io_axiBus_aw_payload_prot;
+  wire                fetch_x1_io_axiBus_w_valid;
+  wire       [511:0]  fetch_x1_io_axiBus_w_payload_data;
+  wire       [63:0]   fetch_x1_io_axiBus_w_payload_strb;
+  wire                fetch_x1_io_axiBus_w_payload_last;
+  wire                fetch_x1_io_axiBus_r_ready;
+  wire                fetch_x1_io_axiBus_b_ready;
+  wire                fetch_x1_io_fetchCmd_ready;
+  wire                fetch_x1_io_fetchRsp_valid;
+  wire       [511:0]  fetch_x1_io_fetchRsp_payload;
+  wire                fetch_x1_io_storeCmd_ready;
+  wire                fetch_x1_io_storeRsp_valid;
+  wire       [1:0]    fetch_x1_io_storeRsp_payload;
+  wire                fetch_w0_io_axiBus_ar_valid;
+  wire       [47:0]   fetch_w0_io_axiBus_ar_payload_addr;
+  wire       [3:0]    fetch_w0_io_axiBus_ar_payload_id;
+  wire       [3:0]    fetch_w0_io_axiBus_ar_payload_region;
+  wire       [7:0]    fetch_w0_io_axiBus_ar_payload_len;
+  wire       [2:0]    fetch_w0_io_axiBus_ar_payload_size;
+  wire       [1:0]    fetch_w0_io_axiBus_ar_payload_burst;
+  wire       [0:0]    fetch_w0_io_axiBus_ar_payload_lock;
+  wire       [3:0]    fetch_w0_io_axiBus_ar_payload_cache;
+  wire       [3:0]    fetch_w0_io_axiBus_ar_payload_qos;
+  wire       [2:0]    fetch_w0_io_axiBus_ar_payload_prot;
+  wire                fetch_w0_io_axiBus_aw_valid;
+  wire       [47:0]   fetch_w0_io_axiBus_aw_payload_addr;
+  wire       [3:0]    fetch_w0_io_axiBus_aw_payload_id;
+  wire       [3:0]    fetch_w0_io_axiBus_aw_payload_region;
+  wire       [7:0]    fetch_w0_io_axiBus_aw_payload_len;
+  wire       [2:0]    fetch_w0_io_axiBus_aw_payload_size;
+  wire       [1:0]    fetch_w0_io_axiBus_aw_payload_burst;
+  wire       [0:0]    fetch_w0_io_axiBus_aw_payload_lock;
+  wire       [3:0]    fetch_w0_io_axiBus_aw_payload_cache;
+  wire       [3:0]    fetch_w0_io_axiBus_aw_payload_qos;
+  wire       [2:0]    fetch_w0_io_axiBus_aw_payload_prot;
+  wire                fetch_w0_io_axiBus_w_valid;
+  wire       [511:0]  fetch_w0_io_axiBus_w_payload_data;
+  wire       [63:0]   fetch_w0_io_axiBus_w_payload_strb;
+  wire                fetch_w0_io_axiBus_w_payload_last;
+  wire                fetch_w0_io_axiBus_r_ready;
+  wire                fetch_w0_io_axiBus_b_ready;
+  wire                fetch_w0_io_fetchCmd_ready;
+  wire                fetch_w0_io_fetchRsp_valid;
+  wire       [511:0]  fetch_w0_io_fetchRsp_payload;
+  wire                fetch_w0_io_storeCmd_ready;
+  wire                fetch_w0_io_storeRsp_valid;
+  wire       [1:0]    fetch_w0_io_storeRsp_payload;
+  wire                fetch_w1_io_axiBus_ar_valid;
+  wire       [47:0]   fetch_w1_io_axiBus_ar_payload_addr;
+  wire       [3:0]    fetch_w1_io_axiBus_ar_payload_id;
+  wire       [3:0]    fetch_w1_io_axiBus_ar_payload_region;
+  wire       [7:0]    fetch_w1_io_axiBus_ar_payload_len;
+  wire       [2:0]    fetch_w1_io_axiBus_ar_payload_size;
+  wire       [1:0]    fetch_w1_io_axiBus_ar_payload_burst;
+  wire       [0:0]    fetch_w1_io_axiBus_ar_payload_lock;
+  wire       [3:0]    fetch_w1_io_axiBus_ar_payload_cache;
+  wire       [3:0]    fetch_w1_io_axiBus_ar_payload_qos;
+  wire       [2:0]    fetch_w1_io_axiBus_ar_payload_prot;
+  wire                fetch_w1_io_axiBus_aw_valid;
+  wire       [47:0]   fetch_w1_io_axiBus_aw_payload_addr;
+  wire       [3:0]    fetch_w1_io_axiBus_aw_payload_id;
+  wire       [3:0]    fetch_w1_io_axiBus_aw_payload_region;
+  wire       [7:0]    fetch_w1_io_axiBus_aw_payload_len;
+  wire       [2:0]    fetch_w1_io_axiBus_aw_payload_size;
+  wire       [1:0]    fetch_w1_io_axiBus_aw_payload_burst;
+  wire       [0:0]    fetch_w1_io_axiBus_aw_payload_lock;
+  wire       [3:0]    fetch_w1_io_axiBus_aw_payload_cache;
+  wire       [3:0]    fetch_w1_io_axiBus_aw_payload_qos;
+  wire       [2:0]    fetch_w1_io_axiBus_aw_payload_prot;
+  wire                fetch_w1_io_axiBus_w_valid;
+  wire       [511:0]  fetch_w1_io_axiBus_w_payload_data;
+  wire       [63:0]   fetch_w1_io_axiBus_w_payload_strb;
+  wire                fetch_w1_io_axiBus_w_payload_last;
+  wire                fetch_w1_io_axiBus_r_ready;
+  wire                fetch_w1_io_axiBus_b_ready;
+  wire                fetch_w1_io_fetchCmd_ready;
+  wire                fetch_w1_io_fetchRsp_valid;
+  wire       [511:0]  fetch_w1_io_fetchRsp_payload;
+  wire                fetch_w1_io_storeCmd_ready;
+  wire                fetch_w1_io_storeRsp_valid;
+  wire       [1:0]    fetch_w1_io_storeRsp_payload;
+  wire                fetch_y_io_axiBus_ar_valid;
+  wire       [47:0]   fetch_y_io_axiBus_ar_payload_addr;
+  wire       [3:0]    fetch_y_io_axiBus_ar_payload_id;
+  wire       [3:0]    fetch_y_io_axiBus_ar_payload_region;
+  wire       [7:0]    fetch_y_io_axiBus_ar_payload_len;
+  wire       [2:0]    fetch_y_io_axiBus_ar_payload_size;
+  wire       [1:0]    fetch_y_io_axiBus_ar_payload_burst;
+  wire       [0:0]    fetch_y_io_axiBus_ar_payload_lock;
+  wire       [3:0]    fetch_y_io_axiBus_ar_payload_cache;
+  wire       [3:0]    fetch_y_io_axiBus_ar_payload_qos;
+  wire       [2:0]    fetch_y_io_axiBus_ar_payload_prot;
+  wire                fetch_y_io_axiBus_aw_valid;
+  wire       [47:0]   fetch_y_io_axiBus_aw_payload_addr;
+  wire       [3:0]    fetch_y_io_axiBus_aw_payload_id;
+  wire       [3:0]    fetch_y_io_axiBus_aw_payload_region;
+  wire       [7:0]    fetch_y_io_axiBus_aw_payload_len;
+  wire       [2:0]    fetch_y_io_axiBus_aw_payload_size;
+  wire       [1:0]    fetch_y_io_axiBus_aw_payload_burst;
+  wire       [0:0]    fetch_y_io_axiBus_aw_payload_lock;
+  wire       [3:0]    fetch_y_io_axiBus_aw_payload_cache;
+  wire       [3:0]    fetch_y_io_axiBus_aw_payload_qos;
+  wire       [2:0]    fetch_y_io_axiBus_aw_payload_prot;
+  wire                fetch_y_io_axiBus_w_valid;
+  wire       [511:0]  fetch_y_io_axiBus_w_payload_data;
+  wire       [63:0]   fetch_y_io_axiBus_w_payload_strb;
+  wire                fetch_y_io_axiBus_w_payload_last;
+  wire                fetch_y_io_axiBus_r_ready;
+  wire                fetch_y_io_axiBus_b_ready;
+  wire                fetch_y_io_fetchCmd_ready;
+  wire                fetch_y_io_fetchRsp_valid;
+  wire       [511:0]  fetch_y_io_fetchRsp_payload;
+  wire                fetch_y_io_storeCmd_ready;
+  wire                fetch_y_io_storeRsp_valid;
+  wire       [1:0]    fetch_y_io_storeRsp_payload;
   wire                ppBuf_io_dataIn_ready;
   wire                ppBuf_io_done;
   wire                ppBuf_io_readTarget;
@@ -9182,9 +9423,12 @@ module TopLevel (
   wire       [15:0]   pE_127_io_outputTile_7_5;
   wire       [15:0]   pE_127_io_outputTile_7_6;
   wire       [15:0]   pE_127_io_outputTile_7_7;
-  wire       [13:0]   _zz_instBuf_port;
-  wire       [13:0]   _zz_pc_valueNext;
+  wire       [8:0]    _zz_instBuf_port;
+  wire       [8:0]    _zz_pc_valueNext;
   wire       [0:0]    _zz_pc_valueNext_1;
+  wire                _zz_instBuf_port_1;
+  wire                _zz_rawInst;
+  wire       [31:0]   _zz_writeAddress_1;
   wire       [31:0]   _zz_io_writeAddress;
   wire       [47:0]   _zz_hbmReadAddress_2;
   wire       [47:0]   _zz_hbmReadAddress_3;
@@ -9218,6 +9462,8 @@ module TopLevel (
   wire       [0:0]    _zz_cnt_M_TILE_valueNext_1;
   wire       [31:0]   _zz_io_readAddress;
   wire       [31:0]   _zz_io_readAddressY;
+  wire       [15:0]   _zz_target_row;
+  wire       [15:0]   _zz_target_col;
   wire       [2:0]    _zz_cnt_y_row_valueNext;
   wire       [0:0]    _zz_cnt_y_row_valueNext_1;
   wire       [15:0]   _zz_array_outputs_0_0;
@@ -12566,10 +12812,11 @@ module TopLevel (
   reg        [1023:0] _zz_fsm_selected_col_per_row_6;
   reg        [1023:0] _zz_fsm_selected_col_per_row_7;
   reg        [1023:0] _zz_fsm_final_readback_bus;
-  wire                _zz_instBuf_port_1;
-  wire       [47:0]   _zz_io_fetchCmd_payload;
-  wire       [95:0]   _zz_io_fetchCmd_payload_1;
-  wire       [47:0]   _zz_io_fetchCmd_payload_2;
+  wire       [47:0]   _zz_activeFetchCmdPayload;
+  wire       [38:0]   _zz_activeFetchCmdPayload_1;
+  wire       [47:0]   _zz_activeFetchCmdPayload_2;
+  wire       [95:0]   _zz_activeFetchCmdPayload_3;
+  wire       [47:0]   _zz_activeFetchCmdPayload_4;
   wire       [2:0]    _zz__zz_3;
   wire       [47:0]   _zz_io_storeCmd_payload_address;
   wire       [47:0]   _zz_io_storeCmd_payload_address_1;
@@ -12579,8 +12826,6 @@ module TopLevel (
   wire       [95:0]   _zz_io_storeCmd_payload_address_5;
   reg        [127:0]  _zz_io_storeCmd_payload_data;
   wire       [2:0]    _zz_io_storeCmd_payload_data_1;
-  wire                _zz_currInst;
-  wire       [31:0]   _zz_writeAddress_1;
   wire       [2:0]    _zz__zz_4;
   wire       [15:0]   _zz__zz_4_1;
   wire       [2:0]    _zz__zz_5;
@@ -12623,26 +12868,66 @@ module TopLevel (
   wire       [15:0]   _zz__zz_31_1;
   wire       [2:0]    _zz__zz_32;
   wire       [15:0]   _zz__zz_32_1;
-  wire       [15:0]   _zz__zz_when_TopLevel_l762;
-  reg                 _zz_when_TopLevel_l762_1;
-  wire       [2:0]    _zz_when_TopLevel_l762_2;
-  wire       [15:0]   _zz_when_TopLevel_l762_3;
-  reg                 _zz_when_TopLevel_l762_4;
-  reg                 _zz_when_TopLevel_l762_5;
-  reg                 _zz_when_TopLevel_l762_6;
-  reg                 _zz_when_TopLevel_l762_7;
-  reg                 _zz_when_TopLevel_l762_8;
-  reg                 _zz_when_TopLevel_l762_9;
-  reg                 _zz_when_TopLevel_l762_10;
-  reg                 _zz_when_TopLevel_l762_11;
+  reg                 _zz_when_TopLevel_l844;
+  reg                 _zz_when_TopLevel_l844_1;
+  reg                 _zz_when_TopLevel_l844_2;
+  reg                 _zz_when_TopLevel_l844_3;
+  reg                 _zz_when_TopLevel_l844_4;
+  reg                 _zz_when_TopLevel_l844_5;
+  reg                 _zz_when_TopLevel_l844_6;
+  reg                 _zz_when_TopLevel_l844_7;
+  reg                 _zz_when_TopLevel_l844_8;
   wire       [2:0]    _zz__zz_33;
   wire       [15:0]   _zz__zz_33_1;
-  reg                 _zz_when_16;
-  wire       [2:0]    _zz_when_17;
-  wire       [39:0]   _zz_when_18;
+  reg                 _zz_when_TopLevel_l856;
+  wire       [2:0]    _zz_when_TopLevel_l856_1;
+  wire       [39:0]   _zz_when_TopLevel_l856_2;
   reg        [1023:0] resultReg;
-  reg        [5:0]    writeAddress;
+  wire       [1:0]    writeAddress;
   wire       [2:0]    writeAddressY;
+  wire                ctrl_readErrorFlag;
+  wire                ctrl_writeErrorFlag;
+  wire                ctrl_readHaltRequest;
+  wire                ctrl_writeHaltRequest;
+  wire                ctrl_writeJoinEvent_valid;
+  wire                ctrl_writeJoinEvent_ready;
+  wire                ctrl_writeOccur;
+  reg        [1:0]    ctrl_writeRsp_resp;
+  wire                ctrl_writeJoinEvent_translated_valid;
+  wire                ctrl_writeJoinEvent_translated_ready;
+  wire       [1:0]    ctrl_writeJoinEvent_translated_payload_resp;
+  wire                _zz_ctrl_writeJoinEvent_translated_ready;
+  wire                ctrl_writeJoinEvent_translated_haltWhen_valid;
+  wire                ctrl_writeJoinEvent_translated_haltWhen_ready;
+  wire       [1:0]    ctrl_writeJoinEvent_translated_haltWhen_payload_resp;
+  wire                ctrl_writeJoinEvent_translated_haltWhen_halfPipe_valid;
+  wire                ctrl_writeJoinEvent_translated_haltWhen_halfPipe_ready;
+  wire       [1:0]    ctrl_writeJoinEvent_translated_haltWhen_halfPipe_payload_resp;
+  reg                 ctrl_writeJoinEvent_translated_haltWhen_rValid;
+  wire                ctrl_writeJoinEvent_translated_haltWhen_halfPipe_fire;
+  reg        [1:0]    ctrl_writeJoinEvent_translated_haltWhen_rData_resp;
+  wire                ctrl_readDataStage_valid;
+  wire                ctrl_readDataStage_ready;
+  wire       [11:0]   ctrl_readDataStage_payload_addr;
+  wire       [2:0]    ctrl_readDataStage_payload_prot;
+  reg                 io_s_axi_control_ar_rValid;
+  wire                ctrl_readDataStage_fire;
+  reg        [11:0]   io_s_axi_control_ar_rData_addr;
+  reg        [2:0]    io_s_axi_control_ar_rData_prot;
+  reg        [31:0]   ctrl_readRsp_data;
+  reg        [1:0]    ctrl_readRsp_resp;
+  wire                _zz_ctrl_readDataStage_ready;
+  wire                ctrl_readDataStage_haltWhen_valid;
+  wire                ctrl_readDataStage_haltWhen_ready;
+  wire       [11:0]   ctrl_readDataStage_haltWhen_payload_addr;
+  wire       [2:0]    ctrl_readDataStage_haltWhen_payload_prot;
+  wire                ctrl_readDataStage_haltWhen_translated_valid;
+  wire                ctrl_readDataStage_haltWhen_translated_ready;
+  wire       [31:0]   ctrl_readDataStage_haltWhen_translated_payload_data;
+  wire       [1:0]    ctrl_readDataStage_haltWhen_translated_payload_resp;
+  wire       [11:0]   ctrl_readAddressMasked;
+  wire       [11:0]   ctrl_writeAddressMasked;
+  wire                ctrl_readOccur;
   wire                readTarget;
   wire                writeTarget;
   wire       [7:0]    x_0_0;
@@ -12779,6 +13064,14 @@ module TopLevel (
   reg                 instWriteEnable;
   wire       [127:0]  instWriteData;
   wire       [47:0]   fetchCmd_payload;
+  reg                 activeFetchCmdValid;
+  reg        [47:0]   activeFetchCmdPayload;
+  reg                 activeFetchCmdFire;
+  reg                 activeFetchRspValid;
+  reg        [511:0]  activeFetchRspPayload;
+  reg                 ap_start;
+  reg                 ap_done;
+  reg                 ap_idle;
   reg        [47:0]   hbmInstrAddress;
   wire       [47:0]   hbmWriteAddress;
   reg        [511:0]  axiReadData;
@@ -12790,14 +13083,15 @@ module TopLevel (
   reg        [31:0]   instWriteAddr;
   reg                 pc_willIncrement;
   reg                 pc_willClear;
-  reg        [13:0]   pc_valueNext;
-  reg        [13:0]   pc_value;
+  reg        [8:0]    pc_valueNext;
+  reg        [8:0]    pc_value;
   wire                pc_willOverflowIfInc;
   wire                pc_willOverflow;
   reg        [31:0]   cnt_instr_beats;
   reg        [1:0]    writeIdx;
+  wire       [127:0]  rawInst;
   reg        [127:0]  currInst;
-  wire       [7:0]    switch_TopLevel_l538;
+  wire       [7:0]    switch_TopLevel_l622;
   wire       [31:0]   _zz_writeAddress;
   wire       [15:0]   _zz_hbmReadAddress;
   wire       [15:0]   _zz_hbmReadAddress_1;
@@ -12806,6 +13100,14 @@ module TopLevel (
   reg        [47:0]   hbmBaseAddressX_reg;
   reg        [47:0]   hbmBaseAddressW_reg;
   reg        [47:0]   hbmBaseAddressY_reg;
+  wire                use_x0;
+  wire                use_x1;
+  wire                use_w0;
+  wire                use_w1;
+  reg        [63:0]   hbmBaseAddressX_64;
+  reg        [63:0]   hbmBaseAddressW_64;
+  reg        [63:0]   hbmBaseAddressY_64;
+  reg        [63:0]   hbmInstrAddress_64;
   wire                cnt_N_TILE_willIncrement;
   wire                cnt_N_TILE_willClear;
   reg        [2:0]    cnt_N_TILE_valueNext;
@@ -12842,7 +13144,7 @@ module TopLevel (
   reg        [0:0]    cnt_BEATS_Y_value;
   wire                cnt_BEATS_Y_willOverflowIfInc;
   wire                cnt_BEATS_Y_willOverflow;
-  wire       [5:0]    cnt_buf;
+  wire       [1:0]    cnt_buf;
   wire                bufferDrained;
   reg                 firstRun;
   wire                dataStreamedToPE;
@@ -12850,7 +13152,9 @@ module TopLevel (
   reg        [511:0]  w_word;
   reg        [511:0]  x_word;
   reg        [1023:0] y_word;
-  wire                when_TopLevel_l239;
+  wire       [2:0]    target_row;
+  wire       [2:0]    target_col;
+  wire                when_TopLevel_l308;
   wire       [7:0]    x_flat_0;
   wire       [7:0]    x_flat_1;
   wire       [7:0]    x_flat_2;
@@ -13251,6 +13555,14 @@ module TopLevel (
   wire                array_accumulateDone_7_5;
   wire                array_accumulateDone_7_6;
   wire                array_accumulateDone_7_7;
+  reg                 pipelined_accum_done_0;
+  reg                 pipelined_accum_done_1;
+  reg                 pipelined_accum_done_2;
+  reg                 pipelined_accum_done_3;
+  reg                 pipelined_accum_done_4;
+  reg                 pipelined_accum_done_5;
+  reg                 pipelined_accum_done_6;
+  reg                 pipelined_accum_done_7;
   reg        [7:0]    w_tile_tree_0_0_0;
   reg        [7:0]    w_tile_tree_0_0_1;
   reg        [7:0]    w_tile_tree_0_0_2;
@@ -13973,8 +14285,6 @@ module TopLevel (
   reg                 cnt_y_col_willClear;
   wire                cnt_y_col_willOverflowIfInc;
   wire                cnt_y_col_willOverflow;
-  wire       [511:0]  unpackedValuesW_0;
-  wire       [511:0]  unpackedValuesX_0;
   reg        [31:0]   cnt_load_cmds;
   reg        [31:0]   cnt_load_rsps;
   wire       [31:0]   cnt_load_row;
@@ -14091,21 +14401,25 @@ module TopLevel (
   wire       [1023:0] fsm_final_readback_bus;
   wire                isDraining;
   wire                writeEnableY;
+  wire                when_TopLevel_l932;
+  wire                io_fetchCmd_fire;
+  wire                io_fetchCmd_fire_1;
+  wire                io_fetchCmd_fire_2;
+  wire                io_fetchCmd_fire_3;
   reg        [4:0]    fsm_stateReg;
   reg        [4:0]    fsm_stateNext;
-  wire                when_TopLevel_l481;
-  wire                when_TopLevel_l492;
-  wire                when_TopLevel_l511;
-  wire                when_TopLevel_l518;
-  wire       [31:0]   _zz_when_TopLevel_l644;
-  wire                io_fetchCmd_fire;
+  wire                when_TopLevel_l562;
+  wire                when_TopLevel_l573;
+  wire                when_TopLevel_l592;
+  wire                when_TopLevel_l599;
+  wire       [31:0]   _zz_activeFetchCmdValid;
   wire       [7:0]    _zz_3;
   wire       [63:0]   _zz_fsm_packVec_0;
-  wire                when_TopLevel_l644;
+  wire                when_TopLevel_l726;
   wire                io_storeCmd_fire;
-  wire                when_TopLevel_l697;
-  wire                when_TopLevel_l535;
-  wire                when_TopLevel_l708;
+  wire                when_TopLevel_l780;
+  wire                when_TopLevel_l619;
+  wire                when_TopLevel_l791;
   wire       [7:0]    _zz_4;
   wire       [7:0]    _zz_5;
   wire                _zz_6;
@@ -14117,7 +14431,7 @@ module TopLevel (
   wire                _zz_12;
   wire                _zz_13;
   wire       [7:0]    _zz_14;
-  wire                when_TopLevel_l722;
+  wire                when_TopLevel_l805;
   wire       [7:0]    _zz_15;
   wire                _zz_16;
   wire                _zz_17;
@@ -14136,9 +14450,9 @@ module TopLevel (
   wire       [7:0]    _zz_30;
   wire       [7:0]    _zz_31;
   wire       [7:0]    _zz_32;
-  wire       [2:0]    _zz_when_TopLevel_l762;
-  wire                when_TopLevel_l762;
+  wire                when_TopLevel_l844;
   wire       [7:0]    _zz_33;
+  wire                when_TopLevel_l856;
   wire                fsm_onExit_BOOT;
   wire                fsm_onExit_IDLE;
   wire                fsm_onExit_LOAD_INSTR;
@@ -14149,6 +14463,7 @@ module TopLevel (
   wire                fsm_onExit_STORE;
   wire                fsm_onExit_START;
   wire                fsm_onExit_FETCH;
+  wire                fsm_onExit_WAIT_FETCH;
   wire                fsm_onExit_DECODE;
   wire                fsm_onExit_DISTRIBUTE;
   wire                fsm_onExit_WAIT_DISTRIBUTE;
@@ -14159,10 +14474,8 @@ module TopLevel (
   wire                fsm_onExit_WAIT_ACCUM;
   wire                fsm_onExit_READ_REQUEST;
   wire                fsm_onExit_READ_CAPTURE;
-  wire                fsm_onExit_FLUSH_Y;
   wire                fsm_onExit_NEXT_1;
   wire                fsm_onExit_DONE;
-  wire                fsm_onExit_ERROR;
   wire                fsm_onEntry_BOOT;
   wire                fsm_onEntry_IDLE;
   wire                fsm_onEntry_LOAD_INSTR;
@@ -14173,6 +14486,7 @@ module TopLevel (
   wire                fsm_onEntry_STORE;
   wire                fsm_onEntry_START;
   wire                fsm_onEntry_FETCH;
+  wire                fsm_onEntry_WAIT_FETCH;
   wire                fsm_onEntry_DECODE;
   wire                fsm_onEntry_DISTRIBUTE;
   wire                fsm_onEntry_WAIT_DISTRIBUTE;
@@ -14183,17 +14497,14 @@ module TopLevel (
   wire                fsm_onEntry_WAIT_ACCUM;
   wire                fsm_onEntry_READ_REQUEST;
   wire                fsm_onEntry_READ_CAPTURE;
-  wire                fsm_onEntry_FLUSH_Y;
   wire                fsm_onEntry_NEXT_1;
   wire                fsm_onEntry_DONE;
-  wire                fsm_onEntry_ERROR;
   `ifndef SYNTHESIS
-  reg [71:0] io_tile_operation_string;
   reg [119:0] fsm_stateReg_string;
   reg [119:0] fsm_stateNext_string;
   `endif
 
-  reg [127:0] instBuf [0:10912];
+  reg [127:0] instBuf [0:328];
 
   assign _zz_when = _zz_14[0];
   assign _zz_when_1 = _zz_14[1];
@@ -14211,9 +14522,10 @@ module TopLevel (
   assign _zz_when_13 = _zz_24[5];
   assign _zz_when_14 = _zz_24[6];
   assign _zz_when_15 = _zz_24[7];
-  assign _zz_instBuf_port = instWriteAddr[13:0];
+  assign _zz_instBuf_port = instWriteAddr[8:0];
   assign _zz_pc_valueNext_1 = pc_willIncrement;
-  assign _zz_pc_valueNext = {13'd0, _zz_pc_valueNext_1};
+  assign _zz_pc_valueNext = {8'd0, _zz_pc_valueNext_1};
+  assign _zz_writeAddress_1 = _zz_writeAddress;
   assign _zz_io_writeAddress = _zz_writeAddress;
   assign _zz_hbmReadAddress_2 = (_zz_hbmReadAddress_3 + _zz_hbmReadAddress_9);
   assign _zz_hbmReadAddress_3 = (hbmBaseAddressX_reg + _zz_hbmReadAddress_4);
@@ -14247,6 +14559,8 @@ module TopLevel (
   assign _zz_cnt_M_TILE_valueNext = {2'd0, _zz_cnt_M_TILE_valueNext_1};
   assign _zz_io_readAddress = _zz_writeAddress;
   assign _zz_io_readAddressY = _zz_writeAddress;
+  assign _zz_target_row = _zz_hbmReadAddress;
+  assign _zz_target_col = _zz_hbmReadAddress_1;
   assign _zz_cnt_y_row_valueNext_1 = cnt_y_row_willIncrement;
   assign _zz_cnt_y_row_valueNext = {2'd0, _zz_cnt_y_row_valueNext_1};
   assign _zz_fetchCmd_payload_1 = (cnt_instr_beats * 7'h40);
@@ -14257,9 +14571,11 @@ module TopLevel (
   assign _zz_fsm_cnt_store_rsps_valueNext = {3'd0, _zz_fsm_cnt_store_rsps_valueNext_1};
   assign _zz_fsm_col_index = _zz_hbmReadAddress_1;
   assign _zz_fsm_row_index = _zz_hbmReadAddress;
-  assign _zz_io_fetchCmd_payload_1 = (_zz_io_fetchCmd_payload_2 * (isX ? 48'h000000000080 : 48'h000000000080));
-  assign _zz_io_fetchCmd_payload = _zz_io_fetchCmd_payload_1[47:0];
-  assign _zz_io_fetchCmd_payload_2 = {16'd0, cnt_load_cmds};
+  assign _zz_activeFetchCmdPayload_1 = (cnt_instr_beats * 7'h40);
+  assign _zz_activeFetchCmdPayload = {9'd0, _zz_activeFetchCmdPayload_1};
+  assign _zz_activeFetchCmdPayload_3 = (_zz_activeFetchCmdPayload_4 * (isX ? 48'h000000000080 : 48'h000000000080));
+  assign _zz_activeFetchCmdPayload_2 = _zz_activeFetchCmdPayload_3[47:0];
+  assign _zz_activeFetchCmdPayload_4 = {16'd0, cnt_load_cmds};
   assign _zz__zz_3 = cnt_load_rsps[2:0];
   assign _zz_io_storeCmd_payload_address = (hbmWriteAddress + _zz_io_storeCmd_payload_address_1);
   assign _zz_io_storeCmd_payload_address_2 = (_zz_io_storeCmd_payload_address_3 * 48'h000000000100);
@@ -14268,7 +14584,6 @@ module TopLevel (
   assign _zz_io_storeCmd_payload_address_5 = (48'h0 * 48'h000000000040);
   assign _zz_io_storeCmd_payload_address_4 = _zz_io_storeCmd_payload_address_5[47:0];
   assign _zz_io_storeCmd_payload_data_1 = fsm_cnt_store_cmds_value[2:0];
-  assign _zz_writeAddress_1 = _zz_writeAddress;
   assign _zz__zz_4_1 = _zz_hbmReadAddress_1;
   assign _zz__zz_4 = _zz__zz_4_1[2:0];
   assign _zz__zz_5_1 = _zz_hbmReadAddress;
@@ -14295,14 +14610,11 @@ module TopLevel (
   assign _zz__zz_31 = _zz__zz_31_1[2:0];
   assign _zz__zz_32_1 = _zz_hbmReadAddress;
   assign _zz__zz_32 = _zz__zz_32_1[2:0];
-  assign _zz__zz_when_TopLevel_l762 = _zz_hbmReadAddress;
-  assign _zz_when_TopLevel_l762_3 = _zz_hbmReadAddress_1;
-  assign _zz_when_TopLevel_l762_2 = _zz_when_TopLevel_l762_3[2:0];
   assign _zz__zz_33_1 = _zz_hbmReadAddress;
   assign _zz__zz_33 = _zz__zz_33_1[2:0];
-  assign _zz_when_18 = currInst[119 : 80];
-  assign _zz_when_17 = _zz_when_18[2:0];
-  assign _zz_currInst = 1'b1;
+  assign _zz_when_TopLevel_l856_2 = currInst[119 : 80];
+  assign _zz_when_TopLevel_l856_1 = _zz_when_TopLevel_l856_2[2:0];
+  assign _zz_rawInst = 1'b1;
   assign _zz_array_outputs_0_0 = pE_64_io_outputTile_7_4;
   assign _zz_array_outputs_0_0_1 = {pE_64_io_outputTile_7_3,{_zz_array_outputs_0_0_2,_zz_array_outputs_0_0_3}};
   assign _zz_array_outputs_0_0_4 = pE_64_io_outputTile_6_5;
@@ -17638,71 +17950,291 @@ module TopLevel (
   end
 
   always @(posedge clk) begin
-    if(_zz_currInst) begin
+    if(_zz_rawInst) begin
       instBuf_spinal_port1 <= instBuf[pc_value];
     end
   end
 
-  InstrFetch fetch (
-    .io_axiBus_aw_valid          (fetch_io_axiBus_aw_valid               ), //o
-    .io_axiBus_aw_ready          (io_axi_aw_ready                        ), //i
-    .io_axiBus_aw_payload_addr   (fetch_io_axiBus_aw_payload_addr[47:0]  ), //o
-    .io_axiBus_aw_payload_id     (fetch_io_axiBus_aw_payload_id[3:0]     ), //o
-    .io_axiBus_aw_payload_region (fetch_io_axiBus_aw_payload_region[3:0] ), //o
-    .io_axiBus_aw_payload_len    (fetch_io_axiBus_aw_payload_len[7:0]    ), //o
-    .io_axiBus_aw_payload_size   (fetch_io_axiBus_aw_payload_size[2:0]   ), //o
-    .io_axiBus_aw_payload_burst  (fetch_io_axiBus_aw_payload_burst[1:0]  ), //o
-    .io_axiBus_aw_payload_lock   (fetch_io_axiBus_aw_payload_lock        ), //o
-    .io_axiBus_aw_payload_cache  (fetch_io_axiBus_aw_payload_cache[3:0]  ), //o
-    .io_axiBus_aw_payload_qos    (fetch_io_axiBus_aw_payload_qos[3:0]    ), //o
-    .io_axiBus_aw_payload_prot   (fetch_io_axiBus_aw_payload_prot[2:0]   ), //o
-    .io_axiBus_w_valid           (fetch_io_axiBus_w_valid                ), //o
-    .io_axiBus_w_ready           (io_axi_w_ready                         ), //i
-    .io_axiBus_w_payload_data    (fetch_io_axiBus_w_payload_data[511:0]  ), //o
-    .io_axiBus_w_payload_strb    (fetch_io_axiBus_w_payload_strb[63:0]   ), //o
-    .io_axiBus_w_payload_last    (fetch_io_axiBus_w_payload_last         ), //o
-    .io_axiBus_b_valid           (io_axi_b_valid                         ), //i
-    .io_axiBus_b_ready           (fetch_io_axiBus_b_ready                ), //o
-    .io_axiBus_b_payload_id      (io_axi_b_payload_id[3:0]               ), //i
-    .io_axiBus_b_payload_resp    (io_axi_b_payload_resp[1:0]             ), //i
-    .io_axiBus_ar_valid          (fetch_io_axiBus_ar_valid               ), //o
-    .io_axiBus_ar_ready          (io_axi_ar_ready                        ), //i
-    .io_axiBus_ar_payload_addr   (fetch_io_axiBus_ar_payload_addr[47:0]  ), //o
-    .io_axiBus_ar_payload_id     (fetch_io_axiBus_ar_payload_id[3:0]     ), //o
-    .io_axiBus_ar_payload_region (fetch_io_axiBus_ar_payload_region[3:0] ), //o
-    .io_axiBus_ar_payload_len    (fetch_io_axiBus_ar_payload_len[7:0]    ), //o
-    .io_axiBus_ar_payload_size   (fetch_io_axiBus_ar_payload_size[2:0]   ), //o
-    .io_axiBus_ar_payload_burst  (fetch_io_axiBus_ar_payload_burst[1:0]  ), //o
-    .io_axiBus_ar_payload_lock   (fetch_io_axiBus_ar_payload_lock        ), //o
-    .io_axiBus_ar_payload_cache  (fetch_io_axiBus_ar_payload_cache[3:0]  ), //o
-    .io_axiBus_ar_payload_qos    (fetch_io_axiBus_ar_payload_qos[3:0]    ), //o
-    .io_axiBus_ar_payload_prot   (fetch_io_axiBus_ar_payload_prot[2:0]   ), //o
-    .io_axiBus_r_valid           (io_axi_r_valid                         ), //i
-    .io_axiBus_r_ready           (fetch_io_axiBus_r_ready                ), //o
-    .io_axiBus_r_payload_data    (io_axi_r_payload_data[511:0]           ), //i
-    .io_axiBus_r_payload_id      (io_axi_r_payload_id[3:0]               ), //i
-    .io_axiBus_r_payload_resp    (io_axi_r_payload_resp[1:0]             ), //i
-    .io_axiBus_r_payload_last    (io_axi_r_payload_last                  ), //i
-    .io_fetchCmd_valid           (fetch_io_fetchCmd_valid                ), //i
-    .io_fetchCmd_ready           (fetch_io_fetchCmd_ready                ), //o
-    .io_fetchCmd_payload         (fetch_io_fetchCmd_payload[47:0]        ), //i
-    .io_fetchRsp_valid           (fetch_io_fetchRsp_valid                ), //o
-    .io_fetchRsp_payload         (fetch_io_fetchRsp_payload[511:0]       ), //o
-    .io_storeCmd_valid           (fetch_io_storeCmd_valid                ), //i
-    .io_storeCmd_ready           (fetch_io_storeCmd_ready                ), //o
-    .io_storeCmd_payload_address (fetch_io_storeCmd_payload_address[47:0]), //i
-    .io_storeCmd_payload_data    (fetch_io_storeCmd_payload_data[511:0]  ), //i
-    .io_storeCmd_payload_strb    (fetch_io_storeCmd_payload_strb[63:0]   ), //i
-    .io_storeRsp_valid           (fetch_io_storeRsp_valid                ), //o
-    .io_storeRsp_payload         (fetch_io_storeRsp_payload[1:0]         ), //o
-    .clk                         (clk                                    ), //i
-    .reset                       (reset                                  )  //i
+  InstrFetch fetch_x0 (
+    .io_axiBus_aw_valid          (fetch_x0_io_axiBus_aw_valid              ), //o
+    .io_axiBus_aw_ready          (axi_x0_awready                           ), //i
+    .io_axiBus_aw_payload_addr   (fetch_x0_io_axiBus_aw_payload_addr[47:0] ), //o
+    .io_axiBus_aw_payload_id     (fetch_x0_io_axiBus_aw_payload_id[3:0]    ), //o
+    .io_axiBus_aw_payload_region (fetch_x0_io_axiBus_aw_payload_region[3:0]), //o
+    .io_axiBus_aw_payload_len    (fetch_x0_io_axiBus_aw_payload_len[7:0]   ), //o
+    .io_axiBus_aw_payload_size   (fetch_x0_io_axiBus_aw_payload_size[2:0]  ), //o
+    .io_axiBus_aw_payload_burst  (fetch_x0_io_axiBus_aw_payload_burst[1:0] ), //o
+    .io_axiBus_aw_payload_lock   (fetch_x0_io_axiBus_aw_payload_lock       ), //o
+    .io_axiBus_aw_payload_cache  (fetch_x0_io_axiBus_aw_payload_cache[3:0] ), //o
+    .io_axiBus_aw_payload_qos    (fetch_x0_io_axiBus_aw_payload_qos[3:0]   ), //o
+    .io_axiBus_aw_payload_prot   (fetch_x0_io_axiBus_aw_payload_prot[2:0]  ), //o
+    .io_axiBus_w_valid           (fetch_x0_io_axiBus_w_valid               ), //o
+    .io_axiBus_w_ready           (axi_x0_wready                            ), //i
+    .io_axiBus_w_payload_data    (fetch_x0_io_axiBus_w_payload_data[511:0] ), //o
+    .io_axiBus_w_payload_strb    (fetch_x0_io_axiBus_w_payload_strb[63:0]  ), //o
+    .io_axiBus_w_payload_last    (fetch_x0_io_axiBus_w_payload_last        ), //o
+    .io_axiBus_b_valid           (axi_x0_bvalid                            ), //i
+    .io_axiBus_b_ready           (fetch_x0_io_axiBus_b_ready               ), //o
+    .io_axiBus_b_payload_id      (axi_x0_bid[3:0]                          ), //i
+    .io_axiBus_b_payload_resp    (axi_x0_bresp[1:0]                        ), //i
+    .io_axiBus_ar_valid          (fetch_x0_io_axiBus_ar_valid              ), //o
+    .io_axiBus_ar_ready          (axi_x0_arready                           ), //i
+    .io_axiBus_ar_payload_addr   (fetch_x0_io_axiBus_ar_payload_addr[47:0] ), //o
+    .io_axiBus_ar_payload_id     (fetch_x0_io_axiBus_ar_payload_id[3:0]    ), //o
+    .io_axiBus_ar_payload_region (fetch_x0_io_axiBus_ar_payload_region[3:0]), //o
+    .io_axiBus_ar_payload_len    (fetch_x0_io_axiBus_ar_payload_len[7:0]   ), //o
+    .io_axiBus_ar_payload_size   (fetch_x0_io_axiBus_ar_payload_size[2:0]  ), //o
+    .io_axiBus_ar_payload_burst  (fetch_x0_io_axiBus_ar_payload_burst[1:0] ), //o
+    .io_axiBus_ar_payload_lock   (fetch_x0_io_axiBus_ar_payload_lock       ), //o
+    .io_axiBus_ar_payload_cache  (fetch_x0_io_axiBus_ar_payload_cache[3:0] ), //o
+    .io_axiBus_ar_payload_qos    (fetch_x0_io_axiBus_ar_payload_qos[3:0]   ), //o
+    .io_axiBus_ar_payload_prot   (fetch_x0_io_axiBus_ar_payload_prot[2:0]  ), //o
+    .io_axiBus_r_valid           (axi_x0_rvalid                            ), //i
+    .io_axiBus_r_ready           (fetch_x0_io_axiBus_r_ready               ), //o
+    .io_axiBus_r_payload_data    (axi_x0_rdata[511:0]                      ), //i
+    .io_axiBus_r_payload_id      (axi_x0_rid[3:0]                          ), //i
+    .io_axiBus_r_payload_resp    (axi_x0_rresp[1:0]                        ), //i
+    .io_axiBus_r_payload_last    (axi_x0_rlast                             ), //i
+    .io_fetchCmd_valid           (fetch_x0_io_fetchCmd_valid               ), //i
+    .io_fetchCmd_ready           (fetch_x0_io_fetchCmd_ready               ), //o
+    .io_fetchCmd_payload         (fetch_x0_io_fetchCmd_payload[47:0]       ), //i
+    .io_fetchRsp_valid           (fetch_x0_io_fetchRsp_valid               ), //o
+    .io_fetchRsp_payload         (fetch_x0_io_fetchRsp_payload[511:0]      ), //o
+    .io_storeCmd_valid           (1'b0                                     ), //i
+    .io_storeCmd_ready           (fetch_x0_io_storeCmd_ready               ), //o
+    .io_storeCmd_payload_address (48'h0                                    ), //i
+    .io_storeCmd_payload_data    (512'h0                                   ), //i
+    .io_storeCmd_payload_strb    (64'h0                                    ), //i
+    .io_storeRsp_valid           (fetch_x0_io_storeRsp_valid               ), //o
+    .io_storeRsp_payload         (fetch_x0_io_storeRsp_payload[1:0]        ), //o
+    .clk                         (clk                                      ), //i
+    .reset                       (reset                                    )  //i
+  );
+  InstrFetch fetch_x1 (
+    .io_axiBus_aw_valid          (fetch_x1_io_axiBus_aw_valid              ), //o
+    .io_axiBus_aw_ready          (axi_x1_awready                           ), //i
+    .io_axiBus_aw_payload_addr   (fetch_x1_io_axiBus_aw_payload_addr[47:0] ), //o
+    .io_axiBus_aw_payload_id     (fetch_x1_io_axiBus_aw_payload_id[3:0]    ), //o
+    .io_axiBus_aw_payload_region (fetch_x1_io_axiBus_aw_payload_region[3:0]), //o
+    .io_axiBus_aw_payload_len    (fetch_x1_io_axiBus_aw_payload_len[7:0]   ), //o
+    .io_axiBus_aw_payload_size   (fetch_x1_io_axiBus_aw_payload_size[2:0]  ), //o
+    .io_axiBus_aw_payload_burst  (fetch_x1_io_axiBus_aw_payload_burst[1:0] ), //o
+    .io_axiBus_aw_payload_lock   (fetch_x1_io_axiBus_aw_payload_lock       ), //o
+    .io_axiBus_aw_payload_cache  (fetch_x1_io_axiBus_aw_payload_cache[3:0] ), //o
+    .io_axiBus_aw_payload_qos    (fetch_x1_io_axiBus_aw_payload_qos[3:0]   ), //o
+    .io_axiBus_aw_payload_prot   (fetch_x1_io_axiBus_aw_payload_prot[2:0]  ), //o
+    .io_axiBus_w_valid           (fetch_x1_io_axiBus_w_valid               ), //o
+    .io_axiBus_w_ready           (axi_x1_wready                            ), //i
+    .io_axiBus_w_payload_data    (fetch_x1_io_axiBus_w_payload_data[511:0] ), //o
+    .io_axiBus_w_payload_strb    (fetch_x1_io_axiBus_w_payload_strb[63:0]  ), //o
+    .io_axiBus_w_payload_last    (fetch_x1_io_axiBus_w_payload_last        ), //o
+    .io_axiBus_b_valid           (axi_x1_bvalid                            ), //i
+    .io_axiBus_b_ready           (fetch_x1_io_axiBus_b_ready               ), //o
+    .io_axiBus_b_payload_id      (axi_x1_bid[3:0]                          ), //i
+    .io_axiBus_b_payload_resp    (axi_x1_bresp[1:0]                        ), //i
+    .io_axiBus_ar_valid          (fetch_x1_io_axiBus_ar_valid              ), //o
+    .io_axiBus_ar_ready          (axi_x1_arready                           ), //i
+    .io_axiBus_ar_payload_addr   (fetch_x1_io_axiBus_ar_payload_addr[47:0] ), //o
+    .io_axiBus_ar_payload_id     (fetch_x1_io_axiBus_ar_payload_id[3:0]    ), //o
+    .io_axiBus_ar_payload_region (fetch_x1_io_axiBus_ar_payload_region[3:0]), //o
+    .io_axiBus_ar_payload_len    (fetch_x1_io_axiBus_ar_payload_len[7:0]   ), //o
+    .io_axiBus_ar_payload_size   (fetch_x1_io_axiBus_ar_payload_size[2:0]  ), //o
+    .io_axiBus_ar_payload_burst  (fetch_x1_io_axiBus_ar_payload_burst[1:0] ), //o
+    .io_axiBus_ar_payload_lock   (fetch_x1_io_axiBus_ar_payload_lock       ), //o
+    .io_axiBus_ar_payload_cache  (fetch_x1_io_axiBus_ar_payload_cache[3:0] ), //o
+    .io_axiBus_ar_payload_qos    (fetch_x1_io_axiBus_ar_payload_qos[3:0]   ), //o
+    .io_axiBus_ar_payload_prot   (fetch_x1_io_axiBus_ar_payload_prot[2:0]  ), //o
+    .io_axiBus_r_valid           (axi_x1_rvalid                            ), //i
+    .io_axiBus_r_ready           (fetch_x1_io_axiBus_r_ready               ), //o
+    .io_axiBus_r_payload_data    (axi_x1_rdata[511:0]                      ), //i
+    .io_axiBus_r_payload_id      (axi_x1_rid[3:0]                          ), //i
+    .io_axiBus_r_payload_resp    (axi_x1_rresp[1:0]                        ), //i
+    .io_axiBus_r_payload_last    (axi_x1_rlast                             ), //i
+    .io_fetchCmd_valid           (fetch_x1_io_fetchCmd_valid               ), //i
+    .io_fetchCmd_ready           (fetch_x1_io_fetchCmd_ready               ), //o
+    .io_fetchCmd_payload         (fetch_x1_io_fetchCmd_payload[47:0]       ), //i
+    .io_fetchRsp_valid           (fetch_x1_io_fetchRsp_valid               ), //o
+    .io_fetchRsp_payload         (fetch_x1_io_fetchRsp_payload[511:0]      ), //o
+    .io_storeCmd_valid           (1'b0                                     ), //i
+    .io_storeCmd_ready           (fetch_x1_io_storeCmd_ready               ), //o
+    .io_storeCmd_payload_address (48'h0                                    ), //i
+    .io_storeCmd_payload_data    (512'h0                                   ), //i
+    .io_storeCmd_payload_strb    (64'h0                                    ), //i
+    .io_storeRsp_valid           (fetch_x1_io_storeRsp_valid               ), //o
+    .io_storeRsp_payload         (fetch_x1_io_storeRsp_payload[1:0]        ), //o
+    .clk                         (clk                                      ), //i
+    .reset                       (reset                                    )  //i
+  );
+  InstrFetch fetch_w0 (
+    .io_axiBus_aw_valid          (fetch_w0_io_axiBus_aw_valid              ), //o
+    .io_axiBus_aw_ready          (axi_w0_awready                           ), //i
+    .io_axiBus_aw_payload_addr   (fetch_w0_io_axiBus_aw_payload_addr[47:0] ), //o
+    .io_axiBus_aw_payload_id     (fetch_w0_io_axiBus_aw_payload_id[3:0]    ), //o
+    .io_axiBus_aw_payload_region (fetch_w0_io_axiBus_aw_payload_region[3:0]), //o
+    .io_axiBus_aw_payload_len    (fetch_w0_io_axiBus_aw_payload_len[7:0]   ), //o
+    .io_axiBus_aw_payload_size   (fetch_w0_io_axiBus_aw_payload_size[2:0]  ), //o
+    .io_axiBus_aw_payload_burst  (fetch_w0_io_axiBus_aw_payload_burst[1:0] ), //o
+    .io_axiBus_aw_payload_lock   (fetch_w0_io_axiBus_aw_payload_lock       ), //o
+    .io_axiBus_aw_payload_cache  (fetch_w0_io_axiBus_aw_payload_cache[3:0] ), //o
+    .io_axiBus_aw_payload_qos    (fetch_w0_io_axiBus_aw_payload_qos[3:0]   ), //o
+    .io_axiBus_aw_payload_prot   (fetch_w0_io_axiBus_aw_payload_prot[2:0]  ), //o
+    .io_axiBus_w_valid           (fetch_w0_io_axiBus_w_valid               ), //o
+    .io_axiBus_w_ready           (axi_w0_wready                            ), //i
+    .io_axiBus_w_payload_data    (fetch_w0_io_axiBus_w_payload_data[511:0] ), //o
+    .io_axiBus_w_payload_strb    (fetch_w0_io_axiBus_w_payload_strb[63:0]  ), //o
+    .io_axiBus_w_payload_last    (fetch_w0_io_axiBus_w_payload_last        ), //o
+    .io_axiBus_b_valid           (axi_w0_bvalid                            ), //i
+    .io_axiBus_b_ready           (fetch_w0_io_axiBus_b_ready               ), //o
+    .io_axiBus_b_payload_id      (axi_w0_bid[3:0]                          ), //i
+    .io_axiBus_b_payload_resp    (axi_w0_bresp[1:0]                        ), //i
+    .io_axiBus_ar_valid          (fetch_w0_io_axiBus_ar_valid              ), //o
+    .io_axiBus_ar_ready          (axi_w0_arready                           ), //i
+    .io_axiBus_ar_payload_addr   (fetch_w0_io_axiBus_ar_payload_addr[47:0] ), //o
+    .io_axiBus_ar_payload_id     (fetch_w0_io_axiBus_ar_payload_id[3:0]    ), //o
+    .io_axiBus_ar_payload_region (fetch_w0_io_axiBus_ar_payload_region[3:0]), //o
+    .io_axiBus_ar_payload_len    (fetch_w0_io_axiBus_ar_payload_len[7:0]   ), //o
+    .io_axiBus_ar_payload_size   (fetch_w0_io_axiBus_ar_payload_size[2:0]  ), //o
+    .io_axiBus_ar_payload_burst  (fetch_w0_io_axiBus_ar_payload_burst[1:0] ), //o
+    .io_axiBus_ar_payload_lock   (fetch_w0_io_axiBus_ar_payload_lock       ), //o
+    .io_axiBus_ar_payload_cache  (fetch_w0_io_axiBus_ar_payload_cache[3:0] ), //o
+    .io_axiBus_ar_payload_qos    (fetch_w0_io_axiBus_ar_payload_qos[3:0]   ), //o
+    .io_axiBus_ar_payload_prot   (fetch_w0_io_axiBus_ar_payload_prot[2:0]  ), //o
+    .io_axiBus_r_valid           (axi_w0_rvalid                            ), //i
+    .io_axiBus_r_ready           (fetch_w0_io_axiBus_r_ready               ), //o
+    .io_axiBus_r_payload_data    (axi_w0_rdata[511:0]                      ), //i
+    .io_axiBus_r_payload_id      (axi_w0_rid[3:0]                          ), //i
+    .io_axiBus_r_payload_resp    (axi_w0_rresp[1:0]                        ), //i
+    .io_axiBus_r_payload_last    (axi_w0_rlast                             ), //i
+    .io_fetchCmd_valid           (fetch_w0_io_fetchCmd_valid               ), //i
+    .io_fetchCmd_ready           (fetch_w0_io_fetchCmd_ready               ), //o
+    .io_fetchCmd_payload         (fetch_w0_io_fetchCmd_payload[47:0]       ), //i
+    .io_fetchRsp_valid           (fetch_w0_io_fetchRsp_valid               ), //o
+    .io_fetchRsp_payload         (fetch_w0_io_fetchRsp_payload[511:0]      ), //o
+    .io_storeCmd_valid           (1'b0                                     ), //i
+    .io_storeCmd_ready           (fetch_w0_io_storeCmd_ready               ), //o
+    .io_storeCmd_payload_address (48'h0                                    ), //i
+    .io_storeCmd_payload_data    (512'h0                                   ), //i
+    .io_storeCmd_payload_strb    (64'h0                                    ), //i
+    .io_storeRsp_valid           (fetch_w0_io_storeRsp_valid               ), //o
+    .io_storeRsp_payload         (fetch_w0_io_storeRsp_payload[1:0]        ), //o
+    .clk                         (clk                                      ), //i
+    .reset                       (reset                                    )  //i
+  );
+  InstrFetch fetch_w1 (
+    .io_axiBus_aw_valid          (fetch_w1_io_axiBus_aw_valid              ), //o
+    .io_axiBus_aw_ready          (axi_w1_awready                           ), //i
+    .io_axiBus_aw_payload_addr   (fetch_w1_io_axiBus_aw_payload_addr[47:0] ), //o
+    .io_axiBus_aw_payload_id     (fetch_w1_io_axiBus_aw_payload_id[3:0]    ), //o
+    .io_axiBus_aw_payload_region (fetch_w1_io_axiBus_aw_payload_region[3:0]), //o
+    .io_axiBus_aw_payload_len    (fetch_w1_io_axiBus_aw_payload_len[7:0]   ), //o
+    .io_axiBus_aw_payload_size   (fetch_w1_io_axiBus_aw_payload_size[2:0]  ), //o
+    .io_axiBus_aw_payload_burst  (fetch_w1_io_axiBus_aw_payload_burst[1:0] ), //o
+    .io_axiBus_aw_payload_lock   (fetch_w1_io_axiBus_aw_payload_lock       ), //o
+    .io_axiBus_aw_payload_cache  (fetch_w1_io_axiBus_aw_payload_cache[3:0] ), //o
+    .io_axiBus_aw_payload_qos    (fetch_w1_io_axiBus_aw_payload_qos[3:0]   ), //o
+    .io_axiBus_aw_payload_prot   (fetch_w1_io_axiBus_aw_payload_prot[2:0]  ), //o
+    .io_axiBus_w_valid           (fetch_w1_io_axiBus_w_valid               ), //o
+    .io_axiBus_w_ready           (axi_w1_wready                            ), //i
+    .io_axiBus_w_payload_data    (fetch_w1_io_axiBus_w_payload_data[511:0] ), //o
+    .io_axiBus_w_payload_strb    (fetch_w1_io_axiBus_w_payload_strb[63:0]  ), //o
+    .io_axiBus_w_payload_last    (fetch_w1_io_axiBus_w_payload_last        ), //o
+    .io_axiBus_b_valid           (axi_w1_bvalid                            ), //i
+    .io_axiBus_b_ready           (fetch_w1_io_axiBus_b_ready               ), //o
+    .io_axiBus_b_payload_id      (axi_w1_bid[3:0]                          ), //i
+    .io_axiBus_b_payload_resp    (axi_w1_bresp[1:0]                        ), //i
+    .io_axiBus_ar_valid          (fetch_w1_io_axiBus_ar_valid              ), //o
+    .io_axiBus_ar_ready          (axi_w1_arready                           ), //i
+    .io_axiBus_ar_payload_addr   (fetch_w1_io_axiBus_ar_payload_addr[47:0] ), //o
+    .io_axiBus_ar_payload_id     (fetch_w1_io_axiBus_ar_payload_id[3:0]    ), //o
+    .io_axiBus_ar_payload_region (fetch_w1_io_axiBus_ar_payload_region[3:0]), //o
+    .io_axiBus_ar_payload_len    (fetch_w1_io_axiBus_ar_payload_len[7:0]   ), //o
+    .io_axiBus_ar_payload_size   (fetch_w1_io_axiBus_ar_payload_size[2:0]  ), //o
+    .io_axiBus_ar_payload_burst  (fetch_w1_io_axiBus_ar_payload_burst[1:0] ), //o
+    .io_axiBus_ar_payload_lock   (fetch_w1_io_axiBus_ar_payload_lock       ), //o
+    .io_axiBus_ar_payload_cache  (fetch_w1_io_axiBus_ar_payload_cache[3:0] ), //o
+    .io_axiBus_ar_payload_qos    (fetch_w1_io_axiBus_ar_payload_qos[3:0]   ), //o
+    .io_axiBus_ar_payload_prot   (fetch_w1_io_axiBus_ar_payload_prot[2:0]  ), //o
+    .io_axiBus_r_valid           (axi_w1_rvalid                            ), //i
+    .io_axiBus_r_ready           (fetch_w1_io_axiBus_r_ready               ), //o
+    .io_axiBus_r_payload_data    (axi_w1_rdata[511:0]                      ), //i
+    .io_axiBus_r_payload_id      (axi_w1_rid[3:0]                          ), //i
+    .io_axiBus_r_payload_resp    (axi_w1_rresp[1:0]                        ), //i
+    .io_axiBus_r_payload_last    (axi_w1_rlast                             ), //i
+    .io_fetchCmd_valid           (fetch_w1_io_fetchCmd_valid               ), //i
+    .io_fetchCmd_ready           (fetch_w1_io_fetchCmd_ready               ), //o
+    .io_fetchCmd_payload         (fetch_w1_io_fetchCmd_payload[47:0]       ), //i
+    .io_fetchRsp_valid           (fetch_w1_io_fetchRsp_valid               ), //o
+    .io_fetchRsp_payload         (fetch_w1_io_fetchRsp_payload[511:0]      ), //o
+    .io_storeCmd_valid           (1'b0                                     ), //i
+    .io_storeCmd_ready           (fetch_w1_io_storeCmd_ready               ), //o
+    .io_storeCmd_payload_address (48'h0                                    ), //i
+    .io_storeCmd_payload_data    (512'h0                                   ), //i
+    .io_storeCmd_payload_strb    (64'h0                                    ), //i
+    .io_storeRsp_valid           (fetch_w1_io_storeRsp_valid               ), //o
+    .io_storeRsp_payload         (fetch_w1_io_storeRsp_payload[1:0]        ), //o
+    .clk                         (clk                                      ), //i
+    .reset                       (reset                                    )  //i
+  );
+  InstrFetch fetch_y (
+    .io_axiBus_aw_valid          (fetch_y_io_axiBus_aw_valid               ), //o
+    .io_axiBus_aw_ready          (axi_y_awready                            ), //i
+    .io_axiBus_aw_payload_addr   (fetch_y_io_axiBus_aw_payload_addr[47:0]  ), //o
+    .io_axiBus_aw_payload_id     (fetch_y_io_axiBus_aw_payload_id[3:0]     ), //o
+    .io_axiBus_aw_payload_region (fetch_y_io_axiBus_aw_payload_region[3:0] ), //o
+    .io_axiBus_aw_payload_len    (fetch_y_io_axiBus_aw_payload_len[7:0]    ), //o
+    .io_axiBus_aw_payload_size   (fetch_y_io_axiBus_aw_payload_size[2:0]   ), //o
+    .io_axiBus_aw_payload_burst  (fetch_y_io_axiBus_aw_payload_burst[1:0]  ), //o
+    .io_axiBus_aw_payload_lock   (fetch_y_io_axiBus_aw_payload_lock        ), //o
+    .io_axiBus_aw_payload_cache  (fetch_y_io_axiBus_aw_payload_cache[3:0]  ), //o
+    .io_axiBus_aw_payload_qos    (fetch_y_io_axiBus_aw_payload_qos[3:0]    ), //o
+    .io_axiBus_aw_payload_prot   (fetch_y_io_axiBus_aw_payload_prot[2:0]   ), //o
+    .io_axiBus_w_valid           (fetch_y_io_axiBus_w_valid                ), //o
+    .io_axiBus_w_ready           (axi_y_wready                             ), //i
+    .io_axiBus_w_payload_data    (fetch_y_io_axiBus_w_payload_data[511:0]  ), //o
+    .io_axiBus_w_payload_strb    (fetch_y_io_axiBus_w_payload_strb[63:0]   ), //o
+    .io_axiBus_w_payload_last    (fetch_y_io_axiBus_w_payload_last         ), //o
+    .io_axiBus_b_valid           (axi_y_bvalid                             ), //i
+    .io_axiBus_b_ready           (fetch_y_io_axiBus_b_ready                ), //o
+    .io_axiBus_b_payload_id      (axi_y_bid[3:0]                           ), //i
+    .io_axiBus_b_payload_resp    (axi_y_bresp[1:0]                         ), //i
+    .io_axiBus_ar_valid          (fetch_y_io_axiBus_ar_valid               ), //o
+    .io_axiBus_ar_ready          (axi_y_arready                            ), //i
+    .io_axiBus_ar_payload_addr   (fetch_y_io_axiBus_ar_payload_addr[47:0]  ), //o
+    .io_axiBus_ar_payload_id     (fetch_y_io_axiBus_ar_payload_id[3:0]     ), //o
+    .io_axiBus_ar_payload_region (fetch_y_io_axiBus_ar_payload_region[3:0] ), //o
+    .io_axiBus_ar_payload_len    (fetch_y_io_axiBus_ar_payload_len[7:0]    ), //o
+    .io_axiBus_ar_payload_size   (fetch_y_io_axiBus_ar_payload_size[2:0]   ), //o
+    .io_axiBus_ar_payload_burst  (fetch_y_io_axiBus_ar_payload_burst[1:0]  ), //o
+    .io_axiBus_ar_payload_lock   (fetch_y_io_axiBus_ar_payload_lock        ), //o
+    .io_axiBus_ar_payload_cache  (fetch_y_io_axiBus_ar_payload_cache[3:0]  ), //o
+    .io_axiBus_ar_payload_qos    (fetch_y_io_axiBus_ar_payload_qos[3:0]    ), //o
+    .io_axiBus_ar_payload_prot   (fetch_y_io_axiBus_ar_payload_prot[2:0]   ), //o
+    .io_axiBus_r_valid           (axi_y_rvalid                             ), //i
+    .io_axiBus_r_ready           (fetch_y_io_axiBus_r_ready                ), //o
+    .io_axiBus_r_payload_data    (axi_y_rdata[511:0]                       ), //i
+    .io_axiBus_r_payload_id      (axi_y_rid[3:0]                           ), //i
+    .io_axiBus_r_payload_resp    (axi_y_rresp[1:0]                         ), //i
+    .io_axiBus_r_payload_last    (axi_y_rlast                              ), //i
+    .io_fetchCmd_valid           (1'b0                                     ), //i
+    .io_fetchCmd_ready           (fetch_y_io_fetchCmd_ready                ), //o
+    .io_fetchCmd_payload         (48'h0                                    ), //i
+    .io_fetchRsp_valid           (fetch_y_io_fetchRsp_valid                ), //o
+    .io_fetchRsp_payload         (fetch_y_io_fetchRsp_payload[511:0]       ), //o
+    .io_storeCmd_valid           (fetch_y_io_storeCmd_valid                ), //i
+    .io_storeCmd_ready           (fetch_y_io_storeCmd_ready                ), //o
+    .io_storeCmd_payload_address (fetch_y_io_storeCmd_payload_address[47:0]), //i
+    .io_storeCmd_payload_data    (fetch_y_io_storeCmd_payload_data[511:0]  ), //i
+    .io_storeCmd_payload_strb    (fetch_y_io_storeCmd_payload_strb[63:0]   ), //i
+    .io_storeRsp_valid           (fetch_y_io_storeRsp_valid                ), //o
+    .io_storeRsp_payload         (fetch_y_io_storeRsp_payload[1:0]         ), //o
+    .clk                         (clk                                      ), //i
+    .reset                       (reset                                    )  //i
   );
   PingPongBuffer ppBuf (
     .io_dataIn_valid   (ppBuf_io_dataIn_valid         ), //i
     .io_dataIn_ready   (ppBuf_io_dataIn_ready         ), //o
     .io_dataIn_payload (ppBuf_io_dataIn_payload[511:0]), //i
-    .io_start          (io_tile_loadStart             ), //i
+    .io_start          (ap_start                      ), //i
     .io_done           (ppBuf_io_done                 ), //o
     .io_readTarget     (ppBuf_io_readTarget           ), //o
     .io_dataReady      (ppBuf_io_dataReady            ), //o
@@ -17714,8 +18246,8 @@ module TopLevel (
     .io_readDataW2     (ppBuf_io_readDataW2[511:0]    ), //o
     .io_readDataY1     (ppBuf_io_readDataY1[1023:0]   ), //o
     .io_readDataY2     (ppBuf_io_readDataY2[1023:0]   ), //o
-    .io_writeAddress   (ppBuf_io_writeAddress[5:0]    ), //i
-    .io_readAddress    (ppBuf_io_readAddress[5:0]     ), //i
+    .io_writeAddress   (ppBuf_io_writeAddress[1:0]    ), //i
+    .io_readAddress    (ppBuf_io_readAddress[1:0]     ), //i
     .io_dataType       (ppBuf_io_dataType[7:0]        ), //i
     .io_readAddressY   (ppBuf_io_readAddressY[2:0]    ), //i
     .io_writeAddressY  (writeAddressY[2:0]            ), //i
@@ -39158,130 +39690,117 @@ module TopLevel (
   end
 
   always @(*) begin
-    case(_zz_when_TopLevel_l762_2)
-      3'b000 : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_4;
-      3'b001 : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_5;
-      3'b010 : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_6;
-      3'b011 : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_7;
-      3'b100 : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_8;
-      3'b101 : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_9;
-      3'b110 : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_10;
-      default : _zz_when_TopLevel_l762_1 = _zz_when_TopLevel_l762_11;
+    case(target_col)
+      3'b000 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_1;
+      3'b001 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_2;
+      3'b010 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_3;
+      3'b011 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_4;
+      3'b100 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_5;
+      3'b101 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_6;
+      3'b110 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_7;
+      default : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_8;
     endcase
   end
 
   always @(*) begin
-    case(_zz_when_TopLevel_l762)
+    case(target_row)
       3'b000 : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_0_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_0_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_0_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_0_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_0_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_0_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_0_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_0_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_0_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_0_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_0_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_0_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_0_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_0_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_0_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_0_7;
       end
       3'b001 : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_1_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_1_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_1_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_1_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_1_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_1_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_1_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_1_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_1_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_1_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_1_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_1_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_1_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_1_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_1_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_1_7;
       end
       3'b010 : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_2_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_2_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_2_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_2_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_2_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_2_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_2_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_2_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_2_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_2_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_2_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_2_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_2_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_2_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_2_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_2_7;
       end
       3'b011 : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_3_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_3_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_3_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_3_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_3_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_3_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_3_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_3_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_3_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_3_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_3_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_3_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_3_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_3_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_3_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_3_7;
       end
       3'b100 : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_4_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_4_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_4_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_4_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_4_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_4_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_4_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_4_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_4_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_4_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_4_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_4_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_4_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_4_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_4_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_4_7;
       end
       3'b101 : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_5_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_5_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_5_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_5_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_5_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_5_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_5_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_5_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_5_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_5_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_5_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_5_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_5_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_5_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_5_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_5_7;
       end
       3'b110 : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_6_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_6_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_6_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_6_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_6_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_6_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_6_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_6_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_6_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_6_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_6_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_6_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_6_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_6_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_6_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_6_7;
       end
       default : begin
-        _zz_when_TopLevel_l762_4 = array_computeDone_7_0;
-        _zz_when_TopLevel_l762_5 = array_computeDone_7_1;
-        _zz_when_TopLevel_l762_6 = array_computeDone_7_2;
-        _zz_when_TopLevel_l762_7 = array_computeDone_7_3;
-        _zz_when_TopLevel_l762_8 = array_computeDone_7_4;
-        _zz_when_TopLevel_l762_9 = array_computeDone_7_5;
-        _zz_when_TopLevel_l762_10 = array_computeDone_7_6;
-        _zz_when_TopLevel_l762_11 = array_computeDone_7_7;
+        _zz_when_TopLevel_l844_1 = array_computeDone_7_0;
+        _zz_when_TopLevel_l844_2 = array_computeDone_7_1;
+        _zz_when_TopLevel_l844_3 = array_computeDone_7_2;
+        _zz_when_TopLevel_l844_4 = array_computeDone_7_3;
+        _zz_when_TopLevel_l844_5 = array_computeDone_7_4;
+        _zz_when_TopLevel_l844_6 = array_computeDone_7_5;
+        _zz_when_TopLevel_l844_7 = array_computeDone_7_6;
+        _zz_when_TopLevel_l844_8 = array_computeDone_7_7;
       end
     endcase
   end
 
   always @(*) begin
-    case(_zz_when_17)
-      3'b000 : _zz_when_16 = array_accumulateDone_0_7;
-      3'b001 : _zz_when_16 = array_accumulateDone_1_7;
-      3'b010 : _zz_when_16 = array_accumulateDone_2_7;
-      3'b011 : _zz_when_16 = array_accumulateDone_3_7;
-      3'b100 : _zz_when_16 = array_accumulateDone_4_7;
-      3'b101 : _zz_when_16 = array_accumulateDone_5_7;
-      3'b110 : _zz_when_16 = array_accumulateDone_6_7;
-      default : _zz_when_16 = array_accumulateDone_7_7;
+    case(_zz_when_TopLevel_l856_1)
+      3'b000 : _zz_when_TopLevel_l856 = pipelined_accum_done_0;
+      3'b001 : _zz_when_TopLevel_l856 = pipelined_accum_done_1;
+      3'b010 : _zz_when_TopLevel_l856 = pipelined_accum_done_2;
+      3'b011 : _zz_when_TopLevel_l856 = pipelined_accum_done_3;
+      3'b100 : _zz_when_TopLevel_l856 = pipelined_accum_done_4;
+      3'b101 : _zz_when_TopLevel_l856 = pipelined_accum_done_5;
+      3'b110 : _zz_when_TopLevel_l856 = pipelined_accum_done_6;
+      default : _zz_when_TopLevel_l856 = pipelined_accum_done_7;
     endcase
   end
 
   `ifndef SYNTHESIS
-  always @(*) begin
-    case(io_tile_operation)
-      TileOperationType_DEFAULT_1 : io_tile_operation_string = "DEFAULT_1";
-      TileOperationType_ADD : io_tile_operation_string = "ADD      ";
-      TileOperationType_MUL : io_tile_operation_string = "MUL      ";
-      TileOperationType_XLU : io_tile_operation_string = "XLU      ";
-      TileOperationType_EMB : io_tile_operation_string = "EMB      ";
-      TileOperationType_NORM : io_tile_operation_string = "NORM     ";
-      TileOperationType_CONV : io_tile_operation_string = "CONV     ";
-      TileOperationType_SMAX : io_tile_operation_string = "SMAX     ";
-      default : io_tile_operation_string = "?????????";
-    endcase
-  end
   always @(*) begin
     case(fsm_stateReg)
       fsm_BOOT : fsm_stateReg_string = "BOOT           ";
@@ -39294,6 +39813,7 @@ module TopLevel (
       fsm_STORE : fsm_stateReg_string = "STORE          ";
       fsm_START : fsm_stateReg_string = "START          ";
       fsm_FETCH : fsm_stateReg_string = "FETCH          ";
+      fsm_WAIT_FETCH : fsm_stateReg_string = "WAIT_FETCH     ";
       fsm_DECODE : fsm_stateReg_string = "DECODE         ";
       fsm_DISTRIBUTE : fsm_stateReg_string = "DISTRIBUTE     ";
       fsm_WAIT_DISTRIBUTE : fsm_stateReg_string = "WAIT_DISTRIBUTE";
@@ -39304,10 +39824,8 @@ module TopLevel (
       fsm_WAIT_ACCUM : fsm_stateReg_string = "WAIT_ACCUM     ";
       fsm_READ_REQUEST : fsm_stateReg_string = "READ_REQUEST   ";
       fsm_READ_CAPTURE : fsm_stateReg_string = "READ_CAPTURE   ";
-      fsm_FLUSH_Y : fsm_stateReg_string = "FLUSH_Y        ";
       fsm_NEXT_1 : fsm_stateReg_string = "NEXT_1         ";
       fsm_DONE : fsm_stateReg_string = "DONE           ";
-      fsm_ERROR : fsm_stateReg_string = "ERROR          ";
       default : fsm_stateReg_string = "???????????????";
     endcase
   end
@@ -39323,6 +39841,7 @@ module TopLevel (
       fsm_STORE : fsm_stateNext_string = "STORE          ";
       fsm_START : fsm_stateNext_string = "START          ";
       fsm_FETCH : fsm_stateNext_string = "FETCH          ";
+      fsm_WAIT_FETCH : fsm_stateNext_string = "WAIT_FETCH     ";
       fsm_DECODE : fsm_stateNext_string = "DECODE         ";
       fsm_DISTRIBUTE : fsm_stateNext_string = "DISTRIBUTE     ";
       fsm_WAIT_DISTRIBUTE : fsm_stateNext_string = "WAIT_DISTRIBUTE";
@@ -39333,103 +39852,110 @@ module TopLevel (
       fsm_WAIT_ACCUM : fsm_stateNext_string = "WAIT_ACCUM     ";
       fsm_READ_REQUEST : fsm_stateNext_string = "READ_REQUEST   ";
       fsm_READ_CAPTURE : fsm_stateNext_string = "READ_CAPTURE   ";
-      fsm_FLUSH_Y : fsm_stateNext_string = "FLUSH_Y        ";
       fsm_NEXT_1 : fsm_stateNext_string = "NEXT_1         ";
       fsm_DONE : fsm_stateNext_string = "DONE           ";
-      fsm_ERROR : fsm_stateNext_string = "ERROR          ";
       default : fsm_stateNext_string = "???????????????";
     endcase
   end
   `endif
 
   assign writeAddressY = 3'b000;
+  assign ctrl_readErrorFlag = 1'b0;
+  assign ctrl_writeErrorFlag = 1'b0;
+  assign ctrl_readHaltRequest = 1'b0;
+  assign ctrl_writeHaltRequest = 1'b0;
+  assign ctrl_writeOccur = (ctrl_writeJoinEvent_valid && ctrl_writeJoinEvent_ready);
+  assign ctrl_writeJoinEvent_valid = (s_axi_control_awvalid && s_axi_control_wvalid);
+  assign s_axi_control_awready = ctrl_writeOccur;
+  assign s_axi_control_wready = ctrl_writeOccur;
+  assign ctrl_writeJoinEvent_translated_valid = ctrl_writeJoinEvent_valid;
+  assign ctrl_writeJoinEvent_ready = ctrl_writeJoinEvent_translated_ready;
+  assign ctrl_writeJoinEvent_translated_payload_resp = ctrl_writeRsp_resp;
+  assign _zz_ctrl_writeJoinEvent_translated_ready = (! ctrl_writeHaltRequest);
+  assign ctrl_writeJoinEvent_translated_haltWhen_valid = (ctrl_writeJoinEvent_translated_valid && _zz_ctrl_writeJoinEvent_translated_ready);
+  assign ctrl_writeJoinEvent_translated_ready = (ctrl_writeJoinEvent_translated_haltWhen_ready && _zz_ctrl_writeJoinEvent_translated_ready);
+  assign ctrl_writeJoinEvent_translated_haltWhen_payload_resp = ctrl_writeJoinEvent_translated_payload_resp;
+  assign ctrl_writeJoinEvent_translated_haltWhen_halfPipe_fire = (ctrl_writeJoinEvent_translated_haltWhen_halfPipe_valid && ctrl_writeJoinEvent_translated_haltWhen_halfPipe_ready);
+  assign ctrl_writeJoinEvent_translated_haltWhen_ready = (! ctrl_writeJoinEvent_translated_haltWhen_rValid);
+  assign ctrl_writeJoinEvent_translated_haltWhen_halfPipe_valid = ctrl_writeJoinEvent_translated_haltWhen_rValid;
+  assign ctrl_writeJoinEvent_translated_haltWhen_halfPipe_payload_resp = ctrl_writeJoinEvent_translated_haltWhen_rData_resp;
+  assign s_axi_control_bvalid = ctrl_writeJoinEvent_translated_haltWhen_halfPipe_valid;
+  assign ctrl_writeJoinEvent_translated_haltWhen_halfPipe_ready = s_axi_control_bready;
+  assign s_axi_control_bresp = ctrl_writeJoinEvent_translated_haltWhen_halfPipe_payload_resp;
+  assign ctrl_readDataStage_fire = (ctrl_readDataStage_valid && ctrl_readDataStage_ready);
+  assign s_axi_control_arready = (! io_s_axi_control_ar_rValid);
+  assign ctrl_readDataStage_valid = io_s_axi_control_ar_rValid;
+  assign ctrl_readDataStage_payload_addr = io_s_axi_control_ar_rData_addr;
+  assign ctrl_readDataStage_payload_prot = io_s_axi_control_ar_rData_prot;
+  assign _zz_ctrl_readDataStage_ready = (! ctrl_readHaltRequest);
+  assign ctrl_readDataStage_haltWhen_valid = (ctrl_readDataStage_valid && _zz_ctrl_readDataStage_ready);
+  assign ctrl_readDataStage_ready = (ctrl_readDataStage_haltWhen_ready && _zz_ctrl_readDataStage_ready);
+  assign ctrl_readDataStage_haltWhen_payload_addr = ctrl_readDataStage_payload_addr;
+  assign ctrl_readDataStage_haltWhen_payload_prot = ctrl_readDataStage_payload_prot;
+  assign ctrl_readDataStage_haltWhen_translated_valid = ctrl_readDataStage_haltWhen_valid;
+  assign ctrl_readDataStage_haltWhen_ready = ctrl_readDataStage_haltWhen_translated_ready;
+  assign ctrl_readDataStage_haltWhen_translated_payload_data = ctrl_readRsp_data;
+  assign ctrl_readDataStage_haltWhen_translated_payload_resp = ctrl_readRsp_resp;
+  assign s_axi_control_rvalid = ctrl_readDataStage_haltWhen_translated_valid;
+  assign ctrl_readDataStage_haltWhen_translated_ready = s_axi_control_rready;
+  assign s_axi_control_rdata = ctrl_readDataStage_haltWhen_translated_payload_data;
+  assign s_axi_control_rresp = ctrl_readDataStage_haltWhen_translated_payload_resp;
   always @(*) begin
-    writeAddress = 6'h0;
-    case(fsm_stateReg)
-      fsm_IDLE : begin
+    if(ctrl_writeErrorFlag) begin
+      ctrl_writeRsp_resp = 2'b10;
+    end else begin
+      ctrl_writeRsp_resp = 2'b00;
+    end
+  end
+
+  always @(*) begin
+    if(ctrl_readErrorFlag) begin
+      ctrl_readRsp_resp = 2'b10;
+    end else begin
+      ctrl_readRsp_resp = 2'b00;
+    end
+  end
+
+  always @(*) begin
+    ctrl_readRsp_data = 32'h0;
+    case(ctrl_readAddressMasked)
+      12'h0 : begin
+        ctrl_readRsp_data[0 : 0] = ap_start;
+        ctrl_readRsp_data[1 : 1] = ap_done;
+        ctrl_readRsp_data[2 : 2] = ap_idle;
       end
-      fsm_LOAD_INSTR : begin
+      12'h010 : begin
+        ctrl_readRsp_data[31 : 0] = hbmBaseAddressX_64[31 : 0];
       end
-      fsm_WAIT_READ_INSTR : begin
+      12'h014 : begin
+        ctrl_readRsp_data[31 : 0] = hbmBaseAddressX_64[63 : 32];
       end
-      fsm_WRITE_INSTR : begin
+      12'h018 : begin
+        ctrl_readRsp_data[31 : 0] = hbmBaseAddressW_64[31 : 0];
       end
-      fsm_LOAD : begin
+      12'h01c : begin
+        ctrl_readRsp_data[31 : 0] = hbmBaseAddressW_64[63 : 32];
       end
-      fsm_CLEAR : begin
+      12'h020 : begin
+        ctrl_readRsp_data[31 : 0] = hbmBaseAddressY_64[31 : 0];
       end
-      fsm_STORE : begin
+      12'h024 : begin
+        ctrl_readRsp_data[31 : 0] = hbmBaseAddressY_64[63 : 32];
       end
-      fsm_START : begin
+      12'h028 : begin
+        ctrl_readRsp_data[31 : 0] = hbmInstrAddress_64[31 : 0];
       end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-        case(switch_TopLevel_l538)
-          8'h0 : begin
-          end
-          8'h01 : begin
-            writeAddress = _zz_writeAddress_1[5:0];
-          end
-          8'h02 : begin
-          end
-          8'h03 : begin
-          end
-          8'h04 : begin
-          end
-          8'h05 : begin
-          end
-          8'h06 : begin
-          end
-          8'h07 : begin
-          end
-          8'h0d : begin
-          end
-          8'h08 : begin
-          end
-          8'h09 : begin
-          end
-          8'h0a : begin
-          end
-          8'h0c : begin
-          end
-          8'h0b : begin
-          end
-          default : begin
-          end
-        endcase
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-      end
-      fsm_SYNC_PE_ROW : begin
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-      end
-      fsm_ERROR : begin
+      12'h02c : begin
+        ctrl_readRsp_data[31 : 0] = hbmInstrAddress_64[63 : 32];
       end
       default : begin
       end
     endcase
   end
 
+  assign ctrl_readAddressMasked = (ctrl_readDataStage_payload_addr & (~ 12'h003));
+  assign ctrl_writeAddressMasked = (s_axi_control_awaddr & (~ 12'h003));
+  assign ctrl_readOccur = (s_axi_control_rvalid && s_axi_control_rready);
   always @(*) begin
     instWriteEnable = 1'b0;
     case(fsm_stateReg)
@@ -39440,7 +39966,7 @@ module TopLevel (
       fsm_WAIT_READ_INSTR : begin
       end
       fsm_WRITE_INSTR : begin
-        if(when_TopLevel_l511) begin
+        if(when_TopLevel_l592) begin
           instWriteEnable = 1'b1;
         end
       end
@@ -39454,6 +39980,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -39474,21 +40002,203 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
+  assign axi_x0_arvalid = fetch_x0_io_axiBus_ar_valid;
+  assign axi_x0_araddr = fetch_x0_io_axiBus_ar_payload_addr;
+  assign axi_x0_arid = fetch_x0_io_axiBus_ar_payload_id;
+  assign axi_x0_arlen = fetch_x0_io_axiBus_ar_payload_len;
+  assign axi_x0_arsize = fetch_x0_io_axiBus_ar_payload_size;
+  assign axi_x0_arburst = fetch_x0_io_axiBus_ar_payload_burst;
+  assign axi_x0_awvalid = fetch_x0_io_axiBus_aw_valid;
+  assign axi_x0_awaddr = fetch_x0_io_axiBus_aw_payload_addr;
+  assign axi_x0_awid = fetch_x0_io_axiBus_aw_payload_id;
+  assign axi_x0_awlen = fetch_x0_io_axiBus_aw_payload_len;
+  assign axi_x0_awsize = fetch_x0_io_axiBus_aw_payload_size;
+  assign axi_x0_awburst = fetch_x0_io_axiBus_aw_payload_burst;
+  assign axi_x0_wvalid = fetch_x0_io_axiBus_w_valid;
+  assign axi_x0_wdata = fetch_x0_io_axiBus_w_payload_data;
+  assign axi_x0_wstrb = fetch_x0_io_axiBus_w_payload_strb;
+  assign axi_x0_wlast = fetch_x0_io_axiBus_w_payload_last;
+  assign axi_x0_rready = fetch_x0_io_axiBus_r_ready;
+  assign axi_x0_bready = fetch_x0_io_axiBus_b_ready;
+  assign axi_x1_arvalid = fetch_x1_io_axiBus_ar_valid;
+  assign axi_x1_araddr = fetch_x1_io_axiBus_ar_payload_addr;
+  assign axi_x1_arid = fetch_x1_io_axiBus_ar_payload_id;
+  assign axi_x1_arlen = fetch_x1_io_axiBus_ar_payload_len;
+  assign axi_x1_arsize = fetch_x1_io_axiBus_ar_payload_size;
+  assign axi_x1_arburst = fetch_x1_io_axiBus_ar_payload_burst;
+  assign axi_x1_awvalid = fetch_x1_io_axiBus_aw_valid;
+  assign axi_x1_awaddr = fetch_x1_io_axiBus_aw_payload_addr;
+  assign axi_x1_awid = fetch_x1_io_axiBus_aw_payload_id;
+  assign axi_x1_awlen = fetch_x1_io_axiBus_aw_payload_len;
+  assign axi_x1_awsize = fetch_x1_io_axiBus_aw_payload_size;
+  assign axi_x1_awburst = fetch_x1_io_axiBus_aw_payload_burst;
+  assign axi_x1_wvalid = fetch_x1_io_axiBus_w_valid;
+  assign axi_x1_wdata = fetch_x1_io_axiBus_w_payload_data;
+  assign axi_x1_wstrb = fetch_x1_io_axiBus_w_payload_strb;
+  assign axi_x1_wlast = fetch_x1_io_axiBus_w_payload_last;
+  assign axi_x1_rready = fetch_x1_io_axiBus_r_ready;
+  assign axi_x1_bready = fetch_x1_io_axiBus_b_ready;
+  assign axi_w0_arvalid = fetch_w0_io_axiBus_ar_valid;
+  assign axi_w0_araddr = fetch_w0_io_axiBus_ar_payload_addr;
+  assign axi_w0_arid = fetch_w0_io_axiBus_ar_payload_id;
+  assign axi_w0_arlen = fetch_w0_io_axiBus_ar_payload_len;
+  assign axi_w0_arsize = fetch_w0_io_axiBus_ar_payload_size;
+  assign axi_w0_arburst = fetch_w0_io_axiBus_ar_payload_burst;
+  assign axi_w0_awvalid = fetch_w0_io_axiBus_aw_valid;
+  assign axi_w0_awaddr = fetch_w0_io_axiBus_aw_payload_addr;
+  assign axi_w0_awid = fetch_w0_io_axiBus_aw_payload_id;
+  assign axi_w0_awlen = fetch_w0_io_axiBus_aw_payload_len;
+  assign axi_w0_awsize = fetch_w0_io_axiBus_aw_payload_size;
+  assign axi_w0_awburst = fetch_w0_io_axiBus_aw_payload_burst;
+  assign axi_w0_wvalid = fetch_w0_io_axiBus_w_valid;
+  assign axi_w0_wdata = fetch_w0_io_axiBus_w_payload_data;
+  assign axi_w0_wstrb = fetch_w0_io_axiBus_w_payload_strb;
+  assign axi_w0_wlast = fetch_w0_io_axiBus_w_payload_last;
+  assign axi_w0_rready = fetch_w0_io_axiBus_r_ready;
+  assign axi_w0_bready = fetch_w0_io_axiBus_b_ready;
+  assign axi_w1_arvalid = fetch_w1_io_axiBus_ar_valid;
+  assign axi_w1_araddr = fetch_w1_io_axiBus_ar_payload_addr;
+  assign axi_w1_arid = fetch_w1_io_axiBus_ar_payload_id;
+  assign axi_w1_arlen = fetch_w1_io_axiBus_ar_payload_len;
+  assign axi_w1_arsize = fetch_w1_io_axiBus_ar_payload_size;
+  assign axi_w1_arburst = fetch_w1_io_axiBus_ar_payload_burst;
+  assign axi_w1_awvalid = fetch_w1_io_axiBus_aw_valid;
+  assign axi_w1_awaddr = fetch_w1_io_axiBus_aw_payload_addr;
+  assign axi_w1_awid = fetch_w1_io_axiBus_aw_payload_id;
+  assign axi_w1_awlen = fetch_w1_io_axiBus_aw_payload_len;
+  assign axi_w1_awsize = fetch_w1_io_axiBus_aw_payload_size;
+  assign axi_w1_awburst = fetch_w1_io_axiBus_aw_payload_burst;
+  assign axi_w1_wvalid = fetch_w1_io_axiBus_w_valid;
+  assign axi_w1_wdata = fetch_w1_io_axiBus_w_payload_data;
+  assign axi_w1_wstrb = fetch_w1_io_axiBus_w_payload_strb;
+  assign axi_w1_wlast = fetch_w1_io_axiBus_w_payload_last;
+  assign axi_w1_rready = fetch_w1_io_axiBus_r_ready;
+  assign axi_w1_bready = fetch_w1_io_axiBus_b_ready;
+  assign axi_y_arvalid = fetch_y_io_axiBus_ar_valid;
+  assign axi_y_araddr = fetch_y_io_axiBus_ar_payload_addr;
+  assign axi_y_arid = fetch_y_io_axiBus_ar_payload_id;
+  assign axi_y_arlen = fetch_y_io_axiBus_ar_payload_len;
+  assign axi_y_arsize = fetch_y_io_axiBus_ar_payload_size;
+  assign axi_y_arburst = fetch_y_io_axiBus_ar_payload_burst;
+  assign axi_y_awvalid = fetch_y_io_axiBus_aw_valid;
+  assign axi_y_awaddr = fetch_y_io_axiBus_aw_payload_addr;
+  assign axi_y_awid = fetch_y_io_axiBus_aw_payload_id;
+  assign axi_y_awlen = fetch_y_io_axiBus_aw_payload_len;
+  assign axi_y_awsize = fetch_y_io_axiBus_aw_payload_size;
+  assign axi_y_awburst = fetch_y_io_axiBus_aw_payload_burst;
+  assign axi_y_wvalid = fetch_y_io_axiBus_w_valid;
+  assign axi_y_wdata = fetch_y_io_axiBus_w_payload_data;
+  assign axi_y_wstrb = fetch_y_io_axiBus_w_payload_strb;
+  assign axi_y_wlast = fetch_y_io_axiBus_w_payload_last;
+  assign axi_y_rready = fetch_y_io_axiBus_r_ready;
+  assign axi_y_bready = fetch_y_io_axiBus_b_ready;
   always @(*) begin
-    io_error = 1'b0;
+    fetch_x0_io_fetchCmd_valid = 1'b0;
+    if(when_TopLevel_l932) begin
+      fetch_x0_io_fetchCmd_valid = activeFetchCmdValid;
+    end else begin
+      if(use_x0) begin
+        fetch_x0_io_fetchCmd_valid = activeFetchCmdValid;
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_x0_io_fetchCmd_payload = 48'h0;
+    if(when_TopLevel_l932) begin
+      fetch_x0_io_fetchCmd_payload = activeFetchCmdPayload;
+    end else begin
+      if(use_x0) begin
+        fetch_x0_io_fetchCmd_payload = activeFetchCmdPayload;
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_x1_io_fetchCmd_valid = 1'b0;
+    if(!when_TopLevel_l932) begin
+      if(!use_x0) begin
+        if(use_x1) begin
+          fetch_x1_io_fetchCmd_valid = activeFetchCmdValid;
+        end
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_x1_io_fetchCmd_payload = 48'h0;
+    if(!when_TopLevel_l932) begin
+      if(!use_x0) begin
+        if(use_x1) begin
+          fetch_x1_io_fetchCmd_payload = activeFetchCmdPayload;
+        end
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_w0_io_fetchCmd_valid = 1'b0;
+    if(!when_TopLevel_l932) begin
+      if(!use_x0) begin
+        if(!use_x1) begin
+          if(use_w0) begin
+            fetch_w0_io_fetchCmd_valid = activeFetchCmdValid;
+          end
+        end
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_w0_io_fetchCmd_payload = 48'h0;
+    if(!when_TopLevel_l932) begin
+      if(!use_x0) begin
+        if(!use_x1) begin
+          if(use_w0) begin
+            fetch_w0_io_fetchCmd_payload = activeFetchCmdPayload;
+          end
+        end
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_w1_io_fetchCmd_valid = 1'b0;
+    if(!when_TopLevel_l932) begin
+      if(!use_x0) begin
+        if(!use_x1) begin
+          if(!use_w0) begin
+            fetch_w1_io_fetchCmd_valid = activeFetchCmdValid;
+          end
+        end
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_w1_io_fetchCmd_payload = 48'h0;
+    if(!when_TopLevel_l932) begin
+      if(!use_x0) begin
+        if(!use_x1) begin
+          if(!use_w0) begin
+            fetch_w1_io_fetchCmd_payload = activeFetchCmdPayload;
+          end
+        end
+      end
+    end
+  end
+
+  always @(*) begin
+    fetch_y_io_storeCmd_valid = 1'b0;
     case(fsm_stateReg)
       fsm_IDLE : begin
       end
@@ -39503,10 +40213,13 @@ module TopLevel (
       fsm_CLEAR : begin
       end
       fsm_STORE : begin
+        fetch_y_io_storeCmd_valid = (fsm_cnt_store_cmds_value < 4'b1000);
       end
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -39528,40 +40241,17 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
-        io_error = 1'b1;
       end
       default : begin
       end
     endcase
   end
 
-  assign io_axi_ar_valid = fetch_io_axiBus_ar_valid;
-  assign io_axi_ar_payload_addr = fetch_io_axiBus_ar_payload_addr;
-  assign io_axi_ar_payload_id = fetch_io_axiBus_ar_payload_id;
-  assign io_axi_ar_payload_len = fetch_io_axiBus_ar_payload_len;
-  assign io_axi_ar_payload_size = fetch_io_axiBus_ar_payload_size;
-  assign io_axi_ar_payload_burst = fetch_io_axiBus_ar_payload_burst;
-  assign io_axi_aw_valid = fetch_io_axiBus_aw_valid;
-  assign io_axi_aw_payload_addr = fetch_io_axiBus_aw_payload_addr;
-  assign io_axi_aw_payload_id = fetch_io_axiBus_aw_payload_id;
-  assign io_axi_aw_payload_len = fetch_io_axiBus_aw_payload_len;
-  assign io_axi_aw_payload_size = fetch_io_axiBus_aw_payload_size;
-  assign io_axi_aw_payload_burst = fetch_io_axiBus_aw_payload_burst;
-  assign io_axi_w_valid = fetch_io_axiBus_w_valid;
-  assign io_axi_w_payload_data = fetch_io_axiBus_w_payload_data;
-  assign io_axi_w_payload_strb = fetch_io_axiBus_w_payload_strb;
-  assign io_axi_w_payload_last = fetch_io_axiBus_w_payload_last;
-  assign io_axi_r_ready = fetch_io_axiBus_r_ready;
-  assign io_axi_b_ready = fetch_io_axiBus_b_ready;
   always @(*) begin
-    fetch_io_fetchCmd_payload = fetchCmd_payload;
+    fetch_y_io_storeCmd_payload_address = 48'h0;
     case(fsm_stateReg)
       fsm_IDLE : begin
       end
@@ -39572,15 +40262,17 @@ module TopLevel (
       fsm_WRITE_INSTR : begin
       end
       fsm_LOAD : begin
-        fetch_io_fetchCmd_payload = (hbmReadAddress + _zz_io_fetchCmd_payload);
       end
       fsm_CLEAR : begin
       end
       fsm_STORE : begin
+        fetch_y_io_storeCmd_payload_address = (_zz_io_storeCmd_payload_address + _zz_io_storeCmd_payload_address_4);
       end
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -39602,13 +40294,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -39616,13 +40304,119 @@ module TopLevel (
   end
 
   always @(*) begin
-    fetch_io_fetchCmd_valid = 1'b0;
+    fetch_y_io_storeCmd_payload_data = 512'h0;
     case(fsm_stateReg)
       fsm_IDLE : begin
       end
       fsm_LOAD_INSTR : begin
-        if(when_TopLevel_l492) begin
-          fetch_io_fetchCmd_valid = 1'b1;
+      end
+      fsm_WAIT_READ_INSTR : begin
+      end
+      fsm_WRITE_INSTR : begin
+      end
+      fsm_LOAD : begin
+      end
+      fsm_CLEAR : begin
+      end
+      fsm_STORE : begin
+        fetch_y_io_storeCmd_payload_data = {384'd0, _zz_io_storeCmd_payload_data};
+      end
+      fsm_START : begin
+      end
+      fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
+      end
+      fsm_DECODE : begin
+      end
+      fsm_DISTRIBUTE : begin
+      end
+      fsm_WAIT_DISTRIBUTE : begin
+      end
+      fsm_SYNC_PE : begin
+      end
+      fsm_SYNC_PE_ROW : begin
+      end
+      fsm_WAIT_PE : begin
+      end
+      fsm_START_ACCUM : begin
+      end
+      fsm_WAIT_ACCUM : begin
+      end
+      fsm_READ_REQUEST : begin
+      end
+      fsm_READ_CAPTURE : begin
+      end
+      fsm_NEXT_1 : begin
+      end
+      fsm_DONE : begin
+      end
+      default : begin
+      end
+    endcase
+  end
+
+  always @(*) begin
+    fetch_y_io_storeCmd_payload_strb = 64'h0;
+    case(fsm_stateReg)
+      fsm_IDLE : begin
+      end
+      fsm_LOAD_INSTR : begin
+      end
+      fsm_WAIT_READ_INSTR : begin
+      end
+      fsm_WRITE_INSTR : begin
+      end
+      fsm_LOAD : begin
+      end
+      fsm_CLEAR : begin
+      end
+      fsm_STORE : begin
+        fetch_y_io_storeCmd_payload_strb = 64'h000000000000ffff;
+      end
+      fsm_START : begin
+      end
+      fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
+      end
+      fsm_DECODE : begin
+      end
+      fsm_DISTRIBUTE : begin
+      end
+      fsm_WAIT_DISTRIBUTE : begin
+      end
+      fsm_SYNC_PE : begin
+      end
+      fsm_SYNC_PE_ROW : begin
+      end
+      fsm_WAIT_PE : begin
+      end
+      fsm_START_ACCUM : begin
+      end
+      fsm_WAIT_ACCUM : begin
+      end
+      fsm_READ_REQUEST : begin
+      end
+      fsm_READ_CAPTURE : begin
+      end
+      fsm_NEXT_1 : begin
+      end
+      fsm_DONE : begin
+      end
+      default : begin
+      end
+    endcase
+  end
+
+  always @(*) begin
+    activeFetchCmdValid = 1'b0;
+    case(fsm_stateReg)
+      fsm_IDLE : begin
+      end
+      fsm_LOAD_INSTR : begin
+        if(when_TopLevel_l573) begin
+          activeFetchCmdValid = 1'b1;
         end
       end
       fsm_WAIT_READ_INSTR : begin
@@ -39630,7 +40424,7 @@ module TopLevel (
       fsm_WRITE_INSTR : begin
       end
       fsm_LOAD : begin
-        fetch_io_fetchCmd_valid = (cnt_load_cmds < _zz_when_TopLevel_l644);
+        activeFetchCmdValid = (cnt_load_cmds < _zz_activeFetchCmdValid);
       end
       fsm_CLEAR : begin
       end
@@ -39639,6 +40433,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -39660,13 +40456,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -39674,26 +40466,31 @@ module TopLevel (
   end
 
   always @(*) begin
-    fetch_io_storeCmd_valid = 1'b0;
+    activeFetchCmdPayload = 48'h0;
     case(fsm_stateReg)
       fsm_IDLE : begin
       end
       fsm_LOAD_INSTR : begin
+        if(when_TopLevel_l573) begin
+          activeFetchCmdPayload = (hbmInstrAddress + _zz_activeFetchCmdPayload);
+        end
       end
       fsm_WAIT_READ_INSTR : begin
       end
       fsm_WRITE_INSTR : begin
       end
       fsm_LOAD : begin
+        activeFetchCmdPayload = (hbmReadAddress + _zz_activeFetchCmdPayload_2);
       end
       fsm_CLEAR : begin
       end
       fsm_STORE : begin
-        fetch_io_storeCmd_valid = (fsm_cnt_store_cmds_value < 4'b1000);
       end
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -39715,13 +40512,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -39729,229 +40522,66 @@ module TopLevel (
   end
 
   always @(*) begin
-    fetch_io_storeCmd_payload_address = hbmWriteAddress;
-    case(fsm_stateReg)
-      fsm_IDLE : begin
+    activeFetchCmdFire = 1'b0;
+    if(when_TopLevel_l932) begin
+      activeFetchCmdFire = io_fetchCmd_fire;
+    end else begin
+      if(use_x0) begin
+        activeFetchCmdFire = io_fetchCmd_fire;
+      end else begin
+        if(use_x1) begin
+          activeFetchCmdFire = io_fetchCmd_fire_1;
+        end else begin
+          if(use_w0) begin
+            activeFetchCmdFire = io_fetchCmd_fire_2;
+          end else begin
+            activeFetchCmdFire = io_fetchCmd_fire_3;
+          end
+        end
       end
-      fsm_LOAD_INSTR : begin
-      end
-      fsm_WAIT_READ_INSTR : begin
-      end
-      fsm_WRITE_INSTR : begin
-      end
-      fsm_LOAD : begin
-      end
-      fsm_CLEAR : begin
-      end
-      fsm_STORE : begin
-        fetch_io_storeCmd_payload_address = (_zz_io_storeCmd_payload_address + _zz_io_storeCmd_payload_address_4);
-      end
-      fsm_START : begin
-      end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-      end
-      fsm_SYNC_PE_ROW : begin
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-      end
-      fsm_ERROR : begin
-      end
-      default : begin
-      end
-    endcase
-  end
-
-  assign io_tile_outputData_valid = 1'b0;
-  assign io_tile_outputData_payload = resultReg;
-  assign io_tile_outputRow = 8'h0;
-  assign io_tile_outputCol = 8'h0;
-  always @(*) begin
-    io_tile_compStart = 1'b0;
-    case(fsm_stateReg)
-      fsm_IDLE : begin
-      end
-      fsm_LOAD_INSTR : begin
-      end
-      fsm_WAIT_READ_INSTR : begin
-      end
-      fsm_WRITE_INSTR : begin
-      end
-      fsm_LOAD : begin
-      end
-      fsm_CLEAR : begin
-      end
-      fsm_STORE : begin
-      end
-      fsm_START : begin
-      end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-        io_tile_compStart = 1'b1;
-      end
-      fsm_SYNC_PE_ROW : begin
-        io_tile_compStart = 1'b1;
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-      end
-      fsm_ERROR : begin
-      end
-      default : begin
-      end
-    endcase
+    end
   end
 
   always @(*) begin
-    io_tile_compEnd = 1'b0;
-    case(fsm_stateReg)
-      fsm_IDLE : begin
+    activeFetchRspValid = 1'b0;
+    if(when_TopLevel_l932) begin
+      activeFetchRspValid = fetch_x0_io_fetchRsp_valid;
+    end else begin
+      if(use_x0) begin
+        activeFetchRspValid = fetch_x0_io_fetchRsp_valid;
+      end else begin
+        if(use_x1) begin
+          activeFetchRspValid = fetch_x1_io_fetchRsp_valid;
+        end else begin
+          if(use_w0) begin
+            activeFetchRspValid = fetch_w0_io_fetchRsp_valid;
+          end else begin
+            activeFetchRspValid = fetch_w1_io_fetchRsp_valid;
+          end
+        end
       end
-      fsm_LOAD_INSTR : begin
-      end
-      fsm_WAIT_READ_INSTR : begin
-      end
-      fsm_WRITE_INSTR : begin
-      end
-      fsm_LOAD : begin
-      end
-      fsm_CLEAR : begin
-      end
-      fsm_STORE : begin
-      end
-      fsm_START : begin
-      end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-      end
-      fsm_SYNC_PE_ROW : begin
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-        io_tile_compEnd = 1'b1;
-      end
-      fsm_ERROR : begin
-      end
-      default : begin
-      end
-    endcase
+    end
   end
 
-  assign io_tile_inputData_ready = 1'b1;
   always @(*) begin
-    io_writeDone = 1'b0;
-    case(fsm_stateReg)
-      fsm_IDLE : begin
+    activeFetchRspPayload = 512'h0;
+    if(when_TopLevel_l932) begin
+      activeFetchRspPayload = fetch_x0_io_fetchRsp_payload;
+    end else begin
+      if(use_x0) begin
+        activeFetchRspPayload = fetch_x0_io_fetchRsp_payload;
+      end else begin
+        if(use_x1) begin
+          activeFetchRspPayload = fetch_x1_io_fetchRsp_payload;
+        end else begin
+          if(use_w0) begin
+            activeFetchRspPayload = fetch_w0_io_fetchRsp_payload;
+          end else begin
+            activeFetchRspPayload = fetch_w1_io_fetchRsp_payload;
+          end
+        end
       end
-      fsm_LOAD_INSTR : begin
-      end
-      fsm_WAIT_READ_INSTR : begin
-      end
-      fsm_WRITE_INSTR : begin
-      end
-      fsm_LOAD : begin
-      end
-      fsm_CLEAR : begin
-      end
-      fsm_STORE : begin
-      end
-      fsm_START : begin
-      end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-      end
-      fsm_SYNC_PE_ROW : begin
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-        io_writeDone = 1'b1;
-      end
-      fsm_ERROR : begin
-      end
-      default : begin
-      end
-    endcase
+    end
   end
 
   assign _zz_rawUnpackedValuesInst_0 = axiReadData;
@@ -39980,6 +40610,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -40001,13 +40633,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40035,8 +40663,10 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
-        if(when_TopLevel_l535) begin
+        if(when_TopLevel_l619) begin
           pc_willIncrement = 1'b1;
         end
       end
@@ -40058,13 +40688,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40092,6 +40718,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -40112,41 +40740,43 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
         pc_willClear = 1'b1;
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pc_willOverflowIfInc = (pc_value == 14'h2aa0);
+  assign pc_willOverflowIfInc = (pc_value == 9'h148);
   assign pc_willOverflow = (pc_willOverflowIfInc && pc_willIncrement);
   always @(*) begin
     if(pc_willOverflow) begin
-      pc_valueNext = 14'h0;
+      pc_valueNext = 9'h0;
     end else begin
       pc_valueNext = (pc_value + _zz_pc_valueNext);
     end
     if(pc_willClear) begin
-      pc_valueNext = 14'h0;
+      pc_valueNext = 9'h0;
     end
   end
 
-  assign switch_TopLevel_l538 = currInst[127 : 120];
+  assign rawInst = instBuf_spinal_port1;
+  assign switch_TopLevel_l622 = currInst[127 : 120];
   assign _zz_writeAddress = currInst[79 : 48];
   assign _zz_hbmReadAddress = currInst[47 : 32];
   assign _zz_hbmReadAddress_1 = currInst[31 : 16];
   assign matrixType = currInst[15 : 8];
-  assign ppBuf_io_writeAddress = _zz_io_writeAddress[5:0];
+  assign writeAddress = _zz_writeAddress_1[1:0];
+  assign ppBuf_io_writeAddress = _zz_io_writeAddress[1:0];
   assign ppBuf_io_dataType = matrixType;
   assign isX = (matrixType == 8'h01);
+  assign use_x0 = (isX && (_zz_hbmReadAddress < 16'h0004));
+  assign use_x1 = (isX && (16'h0004 <= _zz_hbmReadAddress));
+  assign use_w0 = ((! isX) && (_zz_hbmReadAddress_1 < 16'h0004));
+  assign use_w1 = ((! isX) && (16'h0004 <= _zz_hbmReadAddress_1));
   assign hbmReadAddress = (isX ? _zz_hbmReadAddress_2 : _zz_hbmReadAddress_11);
   assign hbmWriteAddress = (_zz_hbmWriteAddress + _zz_hbmWriteAddress_5);
   assign cnt_N_TILE_willIncrement = 1'b0;
@@ -40205,6 +40835,8 @@ module TopLevel (
       fsm_FETCH : begin
         cnt_BEATS_X_willClear = 1'b1;
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -40225,13 +40857,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40270,6 +40898,8 @@ module TopLevel (
       fsm_FETCH : begin
         cnt_BEATS_W_willClear = 1'b1;
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -40290,13 +40920,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40335,6 +40961,8 @@ module TopLevel (
       fsm_FETCH : begin
         cnt_BEATS_Y_willClear = 1'b1;
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -40355,13 +40983,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40377,8 +41001,8 @@ module TopLevel (
     end
   end
 
-  assign cnt_buf = 6'h0;
-  assign bufferDrained = (cnt_buf == 6'h3f);
+  assign cnt_buf = 2'b00;
+  assign bufferDrained = (cnt_buf == 2'b11);
   assign dataStreamedToPE = 1'b0;
   assign dataWasReady = 1'b0;
   assign readTarget = ppBuf_io_readTarget;
@@ -40396,7 +41020,7 @@ module TopLevel (
       end
       fsm_LOAD : begin
         ppBuf_io_dataIn_valid = 1'b0;
-        if(when_TopLevel_l644) begin
+        if(when_TopLevel_l726) begin
           ppBuf_io_dataIn_valid = 1'b1;
         end
       end
@@ -40408,6 +41032,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -40428,24 +41054,22 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign ppBuf_io_readAddress = _zz_io_readAddress[5:0];
+  assign ppBuf_io_readAddress = _zz_io_readAddress[1:0];
   assign ppBuf_io_readAddressY = _zz_io_readAddressY[2:0];
-  assign when_TopLevel_l239 = (! readTarget);
+  assign target_row = _zz_target_row[2:0];
+  assign target_col = _zz_target_col[2:0];
+  assign when_TopLevel_l308 = (! readTarget);
   always @(*) begin
-    if(when_TopLevel_l239) begin
+    if(when_TopLevel_l308) begin
       w_word = ppBuf_io_readDataW1;
     end else begin
       w_word = ppBuf_io_readDataW2;
@@ -40453,7 +41077,7 @@ module TopLevel (
   end
 
   always @(*) begin
-    if(when_TopLevel_l239) begin
+    if(when_TopLevel_l308) begin
       x_word = ppBuf_io_readDataX1;
     end else begin
       x_word = ppBuf_io_readDataX2;
@@ -40461,66 +41085,11 @@ module TopLevel (
   end
 
   always @(*) begin
-    if(when_TopLevel_l239) begin
+    if(when_TopLevel_l308) begin
       y_word = ppBuf_io_readDataY1;
     end else begin
       y_word = ppBuf_io_readDataY2;
     end
-  end
-
-  always @(*) begin
-    fetch_io_storeCmd_payload_data = y_word[511:0];
-    case(fsm_stateReg)
-      fsm_IDLE : begin
-      end
-      fsm_LOAD_INSTR : begin
-      end
-      fsm_WAIT_READ_INSTR : begin
-      end
-      fsm_WRITE_INSTR : begin
-      end
-      fsm_LOAD : begin
-      end
-      fsm_CLEAR : begin
-      end
-      fsm_STORE : begin
-        fetch_io_storeCmd_payload_data = {384'd0, _zz_io_storeCmd_payload_data};
-      end
-      fsm_START : begin
-      end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-      end
-      fsm_SYNC_PE_ROW : begin
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-      end
-      fsm_ERROR : begin
-      end
-      default : begin
-      end
-    endcase
   end
 
   assign x_flat_0 = x_word[7 : 0];
@@ -40800,12 +41369,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[0]) begin
@@ -40831,13 +41402,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40865,12 +41432,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[1]) begin
@@ -40896,13 +41465,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40930,12 +41495,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[2]) begin
@@ -40961,13 +41528,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -40995,12 +41558,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[3]) begin
@@ -41026,13 +41591,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41060,12 +41621,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[4]) begin
@@ -41091,13 +41654,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41125,12 +41684,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[5]) begin
@@ -41156,13 +41717,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41190,12 +41747,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[6]) begin
@@ -41221,13 +41780,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41255,12 +41810,14 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l708) begin
+        if(when_TopLevel_l791) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[7]) begin
@@ -41286,13 +41843,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41320,13 +41873,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -41355,13 +41910,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41389,13 +41940,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -41424,13 +41977,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41458,13 +42007,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -41493,13 +42044,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41527,13 +42074,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -41562,13 +42111,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41596,13 +42141,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -41631,13 +42178,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41665,13 +42208,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -41700,13 +42245,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41734,13 +42275,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -41769,13 +42312,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41803,13 +42342,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -41838,13 +42379,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41872,13 +42409,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -41907,13 +42446,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -41941,13 +42476,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -41976,13 +42513,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42010,13 +42543,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -42045,13 +42580,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42079,13 +42610,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -42114,13 +42647,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42148,13 +42677,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -42183,13 +42714,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42217,13 +42744,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -42252,13 +42781,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42286,13 +42811,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -42321,13 +42848,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42355,13 +42878,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -42390,13 +42915,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42424,13 +42945,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -42459,13 +42982,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42493,13 +43012,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -42528,13 +43049,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42562,13 +43079,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -42597,13 +43116,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42631,13 +43146,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -42666,13 +43183,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42700,13 +43213,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -42735,13 +43250,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42769,13 +43280,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -42804,13 +43317,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42838,13 +43347,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -42873,13 +43384,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42907,13 +43414,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -42942,13 +43451,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -42976,13 +43481,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -43011,13 +43518,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43045,13 +43548,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -43080,13 +43585,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43114,13 +43615,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -43149,13 +43652,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43183,13 +43682,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -43218,13 +43719,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43252,13 +43749,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -43287,13 +43786,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43321,13 +43816,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -43356,13 +43853,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43390,13 +43883,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -43425,13 +43920,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43459,13 +43950,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -43494,13 +43987,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43528,13 +44017,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -43563,13 +44054,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43597,13 +44084,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -43632,13 +44121,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43666,13 +44151,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -43701,13 +44188,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43735,13 +44218,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -43770,13 +44255,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43804,13 +44285,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -43839,13 +44322,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43873,13 +44352,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -43908,13 +44389,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -43942,13 +44419,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -43977,13 +44456,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44011,13 +44486,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -44046,13 +44523,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44080,13 +44553,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -44115,13 +44590,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44149,13 +44620,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -44184,13 +44657,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44218,13 +44687,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -44253,13 +44724,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44287,13 +44754,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -44322,13 +44791,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44356,13 +44821,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -44391,13 +44858,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44425,13 +44888,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -44460,13 +44925,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44494,13 +44955,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -44529,13 +44992,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44563,13 +45022,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -44598,13 +45059,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44632,13 +45089,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -44667,13 +45126,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44701,13 +45156,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -44736,13 +45193,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44770,13 +45223,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -44805,13 +45260,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44839,13 +45290,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -44874,13 +45327,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44908,13 +45357,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -44943,13 +45394,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -44977,13 +45424,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -45012,13 +45461,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45046,13 +45491,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -45081,13 +45528,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45115,13 +45558,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -45150,13 +45595,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45184,13 +45625,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -45219,13 +45662,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45253,13 +45692,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -45288,13 +45729,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45322,13 +45759,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -45357,13 +45796,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45391,13 +45826,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -45426,13 +45863,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45460,13 +45893,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -45495,13 +45930,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45529,13 +45960,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -45564,13 +45997,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45598,13 +46027,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -45633,13 +46064,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45667,13 +46094,15 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l708) begin
-          if(when_TopLevel_l722) begin
+        if(!when_TopLevel_l791) begin
+          if(when_TopLevel_l805) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -45702,13 +46131,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45737,6 +46162,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -45757,13 +46184,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45792,6 +46215,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -45812,13 +46237,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45847,6 +46268,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -45867,13 +46290,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45902,6 +46321,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -45922,13 +46343,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -45957,6 +46374,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -45977,13 +46396,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46012,6 +46427,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46032,13 +46449,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46067,6 +46480,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46087,13 +46502,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46122,6 +46533,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46142,13 +46555,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46177,6 +46586,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46197,13 +46608,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46232,6 +46639,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46252,13 +46661,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46287,6 +46692,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46307,13 +46714,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46342,6 +46745,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46362,13 +46767,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46397,6 +46798,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46417,13 +46820,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46452,6 +46851,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46472,13 +46873,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46507,6 +46904,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46527,13 +46926,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46562,6 +46957,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46582,13 +46979,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46617,6 +47010,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46637,13 +47032,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46672,6 +47063,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46692,13 +47085,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46727,6 +47116,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46747,13 +47138,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46782,6 +47169,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46802,13 +47191,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46837,6 +47222,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46857,13 +47244,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46892,6 +47275,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46912,13 +47297,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -46947,6 +47328,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -46967,13 +47350,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47002,6 +47381,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47022,13 +47403,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47057,6 +47434,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47077,13 +47456,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47112,6 +47487,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47132,13 +47509,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47167,6 +47540,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47187,13 +47562,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47222,6 +47593,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47242,13 +47615,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47277,6 +47646,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47297,13 +47668,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47332,6 +47699,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47352,13 +47721,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47387,6 +47752,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47407,13 +47774,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47442,6 +47805,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47462,13 +47827,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47497,6 +47858,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47517,13 +47880,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47552,6 +47911,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47572,13 +47933,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47607,6 +47964,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47627,13 +47986,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47662,6 +48017,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47682,13 +48039,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47717,6 +48070,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47737,13 +48092,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47772,6 +48123,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47792,13 +48145,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47827,6 +48176,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47847,13 +48198,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47882,6 +48229,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47902,13 +48251,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47937,6 +48282,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -47957,13 +48304,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -47992,6 +48335,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48012,13 +48357,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48047,6 +48388,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48067,13 +48410,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48102,6 +48441,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48122,13 +48463,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48157,6 +48494,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48177,13 +48516,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48212,6 +48547,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48232,13 +48569,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48267,6 +48600,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48287,13 +48622,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48322,6 +48653,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48342,13 +48675,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48377,6 +48706,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48397,13 +48728,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48432,6 +48759,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48452,13 +48781,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48487,6 +48812,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48507,13 +48834,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48542,6 +48865,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48562,13 +48887,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48597,6 +48918,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48617,13 +48940,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48652,6 +48971,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48672,13 +48993,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48707,6 +49024,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48727,13 +49046,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48762,6 +49077,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48782,13 +49099,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48817,6 +49130,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48837,13 +49152,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48872,6 +49183,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48892,13 +49205,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48927,6 +49236,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -48947,13 +49258,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -48982,6 +49289,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -49002,13 +49311,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49037,6 +49342,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -49057,13 +49364,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49092,6 +49395,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -49112,13 +49417,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49147,6 +49448,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -49167,13 +49470,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49202,6 +49501,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -49222,13 +49523,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49255,6 +49552,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49284,13 +49583,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49317,6 +49612,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49346,13 +49643,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49379,6 +49672,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49408,13 +49703,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49441,6 +49732,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49470,13 +49763,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49503,6 +49792,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49532,13 +49823,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49565,6 +49852,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49594,13 +49883,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49627,6 +49912,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49656,13 +49943,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49689,6 +49972,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49718,13 +50003,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49751,6 +50032,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49780,13 +50063,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49813,6 +50092,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49842,13 +50123,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49875,6 +50152,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49904,13 +50183,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49937,6 +50212,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -49966,13 +50243,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -49999,6 +50272,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50028,13 +50303,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50061,6 +50332,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50090,13 +50363,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50123,6 +50392,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50152,13 +50423,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50185,6 +50452,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50214,13 +50483,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50247,6 +50512,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50276,13 +50543,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50309,6 +50572,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50338,13 +50603,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50371,6 +50632,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50400,13 +50663,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50433,6 +50692,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50462,13 +50723,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50495,6 +50752,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50524,13 +50783,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50557,6 +50812,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50586,13 +50843,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50619,6 +50872,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50648,13 +50903,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50681,6 +50932,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50710,13 +50963,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50743,6 +50992,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50772,13 +51023,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50805,6 +51052,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50834,13 +51083,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50867,6 +51112,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50896,13 +51143,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50929,6 +51172,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -50958,13 +51203,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -50991,6 +51232,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51020,13 +51263,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51053,6 +51292,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51082,13 +51323,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51115,6 +51352,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51144,13 +51383,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51177,6 +51412,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51206,13 +51443,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51239,6 +51472,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51268,13 +51503,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51301,6 +51532,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51330,13 +51563,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51363,6 +51592,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51392,13 +51623,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51425,6 +51652,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51454,13 +51683,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51487,6 +51712,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51516,13 +51743,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51549,6 +51772,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51578,13 +51803,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51611,6 +51832,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51640,13 +51863,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51673,6 +51892,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51702,13 +51923,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51735,6 +51952,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51764,13 +51983,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51797,6 +52012,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51826,13 +52043,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51859,6 +52072,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51888,13 +52103,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51921,6 +52132,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -51950,13 +52163,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -51983,6 +52192,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52012,13 +52223,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52045,6 +52252,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52074,13 +52283,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52107,6 +52312,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52136,13 +52343,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52169,6 +52372,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52198,13 +52403,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52231,6 +52432,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52260,13 +52463,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52293,6 +52492,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52322,13 +52523,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52355,6 +52552,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52384,13 +52583,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52417,6 +52612,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52446,13 +52643,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52479,6 +52672,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52508,13 +52703,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52541,6 +52732,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52570,13 +52763,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52603,6 +52792,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52632,13 +52823,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52665,6 +52852,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52694,13 +52883,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52727,6 +52912,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52756,13 +52943,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52789,6 +52972,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52818,13 +53003,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52851,6 +53032,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52880,13 +53063,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52913,6 +53092,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -52942,13 +53123,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -52975,6 +53152,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53004,13 +53183,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -53037,6 +53212,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53066,13 +53243,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -53099,6 +53272,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53128,13 +53303,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -53161,6 +53332,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53190,13 +53363,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -53224,6 +53393,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -53247,20 +53418,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_64_io_clear = (clear_cmds_0_0 || io_tile_loadStart);
+  assign pE_64_io_clear = (clear_cmds_0_0 || ap_start);
   assign array_computeDone_0_0 = pE_64_io_computeDone;
   assign array_accumulateDone_0_0 = pE_64_io_accumulateDone;
   assign _zz_io_accumTile_0_0 = 1024'h0;
@@ -53336,25 +53503,25 @@ module TopLevel (
   assign pE_64_io_accumTile_7_5 = _zz_io_accumTile_7_0[95 : 80];
   assign pE_64_io_accumTile_7_6 = _zz_io_accumTile_7_0[111 : 96];
   assign pE_64_io_accumTile_7_7 = _zz_io_accumTile_7_0[127 : 112];
-  assign pE_65_io_clear = (clear_cmds_0_1 || io_tile_loadStart);
+  assign pE_65_io_clear = (clear_cmds_0_1 || ap_start);
   assign array_computeDone_0_1 = pE_65_io_computeDone;
   assign array_accumulateDone_0_1 = pE_65_io_accumulateDone;
-  assign pE_66_io_clear = (clear_cmds_0_2 || io_tile_loadStart);
+  assign pE_66_io_clear = (clear_cmds_0_2 || ap_start);
   assign array_computeDone_0_2 = pE_66_io_computeDone;
   assign array_accumulateDone_0_2 = pE_66_io_accumulateDone;
-  assign pE_67_io_clear = (clear_cmds_0_3 || io_tile_loadStart);
+  assign pE_67_io_clear = (clear_cmds_0_3 || ap_start);
   assign array_computeDone_0_3 = pE_67_io_computeDone;
   assign array_accumulateDone_0_3 = pE_67_io_accumulateDone;
-  assign pE_68_io_clear = (clear_cmds_0_4 || io_tile_loadStart);
+  assign pE_68_io_clear = (clear_cmds_0_4 || ap_start);
   assign array_computeDone_0_4 = pE_68_io_computeDone;
   assign array_accumulateDone_0_4 = pE_68_io_accumulateDone;
-  assign pE_69_io_clear = (clear_cmds_0_5 || io_tile_loadStart);
+  assign pE_69_io_clear = (clear_cmds_0_5 || ap_start);
   assign array_computeDone_0_5 = pE_69_io_computeDone;
   assign array_accumulateDone_0_5 = pE_69_io_accumulateDone;
-  assign pE_70_io_clear = (clear_cmds_0_6 || io_tile_loadStart);
+  assign pE_70_io_clear = (clear_cmds_0_6 || ap_start);
   assign array_computeDone_0_6 = pE_70_io_computeDone;
   assign array_accumulateDone_0_6 = pE_70_io_accumulateDone;
-  assign pE_71_io_clear = (clear_cmds_0_7 || io_tile_loadStart);
+  assign pE_71_io_clear = (clear_cmds_0_7 || ap_start);
   assign array_computeDone_0_7 = pE_71_io_computeDone;
   assign array_accumulateDone_0_7 = pE_71_io_accumulateDone;
   always @(*) begin
@@ -53377,6 +53544,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53401,20 +53570,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_72_io_clear = (clear_cmds_1_0 || io_tile_loadStart);
+  assign pE_72_io_clear = (clear_cmds_1_0 || ap_start);
   assign array_computeDone_1_0 = pE_72_io_computeDone;
   assign array_accumulateDone_1_0 = pE_72_io_accumulateDone;
   assign _zz_io_accumTile_0_0_2 = 1024'h0;
@@ -53490,25 +53655,25 @@ module TopLevel (
   assign pE_72_io_accumTile_7_5 = _zz_io_accumTile_7_0_1[95 : 80];
   assign pE_72_io_accumTile_7_6 = _zz_io_accumTile_7_0_1[111 : 96];
   assign pE_72_io_accumTile_7_7 = _zz_io_accumTile_7_0_1[127 : 112];
-  assign pE_73_io_clear = (clear_cmds_1_1 || io_tile_loadStart);
+  assign pE_73_io_clear = (clear_cmds_1_1 || ap_start);
   assign array_computeDone_1_1 = pE_73_io_computeDone;
   assign array_accumulateDone_1_1 = pE_73_io_accumulateDone;
-  assign pE_74_io_clear = (clear_cmds_1_2 || io_tile_loadStart);
+  assign pE_74_io_clear = (clear_cmds_1_2 || ap_start);
   assign array_computeDone_1_2 = pE_74_io_computeDone;
   assign array_accumulateDone_1_2 = pE_74_io_accumulateDone;
-  assign pE_75_io_clear = (clear_cmds_1_3 || io_tile_loadStart);
+  assign pE_75_io_clear = (clear_cmds_1_3 || ap_start);
   assign array_computeDone_1_3 = pE_75_io_computeDone;
   assign array_accumulateDone_1_3 = pE_75_io_accumulateDone;
-  assign pE_76_io_clear = (clear_cmds_1_4 || io_tile_loadStart);
+  assign pE_76_io_clear = (clear_cmds_1_4 || ap_start);
   assign array_computeDone_1_4 = pE_76_io_computeDone;
   assign array_accumulateDone_1_4 = pE_76_io_accumulateDone;
-  assign pE_77_io_clear = (clear_cmds_1_5 || io_tile_loadStart);
+  assign pE_77_io_clear = (clear_cmds_1_5 || ap_start);
   assign array_computeDone_1_5 = pE_77_io_computeDone;
   assign array_accumulateDone_1_5 = pE_77_io_accumulateDone;
-  assign pE_78_io_clear = (clear_cmds_1_6 || io_tile_loadStart);
+  assign pE_78_io_clear = (clear_cmds_1_6 || ap_start);
   assign array_computeDone_1_6 = pE_78_io_computeDone;
   assign array_accumulateDone_1_6 = pE_78_io_accumulateDone;
-  assign pE_79_io_clear = (clear_cmds_1_7 || io_tile_loadStart);
+  assign pE_79_io_clear = (clear_cmds_1_7 || ap_start);
   assign array_computeDone_1_7 = pE_79_io_computeDone;
   assign array_accumulateDone_1_7 = pE_79_io_accumulateDone;
   always @(*) begin
@@ -53531,6 +53696,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53555,20 +53722,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_80_io_clear = (clear_cmds_2_0 || io_tile_loadStart);
+  assign pE_80_io_clear = (clear_cmds_2_0 || ap_start);
   assign array_computeDone_2_0 = pE_80_io_computeDone;
   assign array_accumulateDone_2_0 = pE_80_io_accumulateDone;
   assign _zz_io_accumTile_0_0_4 = 1024'h0;
@@ -53644,25 +53807,25 @@ module TopLevel (
   assign pE_80_io_accumTile_7_5 = _zz_io_accumTile_7_0_2[95 : 80];
   assign pE_80_io_accumTile_7_6 = _zz_io_accumTile_7_0_2[111 : 96];
   assign pE_80_io_accumTile_7_7 = _zz_io_accumTile_7_0_2[127 : 112];
-  assign pE_81_io_clear = (clear_cmds_2_1 || io_tile_loadStart);
+  assign pE_81_io_clear = (clear_cmds_2_1 || ap_start);
   assign array_computeDone_2_1 = pE_81_io_computeDone;
   assign array_accumulateDone_2_1 = pE_81_io_accumulateDone;
-  assign pE_82_io_clear = (clear_cmds_2_2 || io_tile_loadStart);
+  assign pE_82_io_clear = (clear_cmds_2_2 || ap_start);
   assign array_computeDone_2_2 = pE_82_io_computeDone;
   assign array_accumulateDone_2_2 = pE_82_io_accumulateDone;
-  assign pE_83_io_clear = (clear_cmds_2_3 || io_tile_loadStart);
+  assign pE_83_io_clear = (clear_cmds_2_3 || ap_start);
   assign array_computeDone_2_3 = pE_83_io_computeDone;
   assign array_accumulateDone_2_3 = pE_83_io_accumulateDone;
-  assign pE_84_io_clear = (clear_cmds_2_4 || io_tile_loadStart);
+  assign pE_84_io_clear = (clear_cmds_2_4 || ap_start);
   assign array_computeDone_2_4 = pE_84_io_computeDone;
   assign array_accumulateDone_2_4 = pE_84_io_accumulateDone;
-  assign pE_85_io_clear = (clear_cmds_2_5 || io_tile_loadStart);
+  assign pE_85_io_clear = (clear_cmds_2_5 || ap_start);
   assign array_computeDone_2_5 = pE_85_io_computeDone;
   assign array_accumulateDone_2_5 = pE_85_io_accumulateDone;
-  assign pE_86_io_clear = (clear_cmds_2_6 || io_tile_loadStart);
+  assign pE_86_io_clear = (clear_cmds_2_6 || ap_start);
   assign array_computeDone_2_6 = pE_86_io_computeDone;
   assign array_accumulateDone_2_6 = pE_86_io_accumulateDone;
-  assign pE_87_io_clear = (clear_cmds_2_7 || io_tile_loadStart);
+  assign pE_87_io_clear = (clear_cmds_2_7 || ap_start);
   assign array_computeDone_2_7 = pE_87_io_computeDone;
   assign array_accumulateDone_2_7 = pE_87_io_accumulateDone;
   always @(*) begin
@@ -53685,6 +53848,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53709,20 +53874,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_88_io_clear = (clear_cmds_3_0 || io_tile_loadStart);
+  assign pE_88_io_clear = (clear_cmds_3_0 || ap_start);
   assign array_computeDone_3_0 = pE_88_io_computeDone;
   assign array_accumulateDone_3_0 = pE_88_io_accumulateDone;
   assign _zz_io_accumTile_0_0_6 = 1024'h0;
@@ -53798,25 +53959,25 @@ module TopLevel (
   assign pE_88_io_accumTile_7_5 = _zz_io_accumTile_7_0_3[95 : 80];
   assign pE_88_io_accumTile_7_6 = _zz_io_accumTile_7_0_3[111 : 96];
   assign pE_88_io_accumTile_7_7 = _zz_io_accumTile_7_0_3[127 : 112];
-  assign pE_89_io_clear = (clear_cmds_3_1 || io_tile_loadStart);
+  assign pE_89_io_clear = (clear_cmds_3_1 || ap_start);
   assign array_computeDone_3_1 = pE_89_io_computeDone;
   assign array_accumulateDone_3_1 = pE_89_io_accumulateDone;
-  assign pE_90_io_clear = (clear_cmds_3_2 || io_tile_loadStart);
+  assign pE_90_io_clear = (clear_cmds_3_2 || ap_start);
   assign array_computeDone_3_2 = pE_90_io_computeDone;
   assign array_accumulateDone_3_2 = pE_90_io_accumulateDone;
-  assign pE_91_io_clear = (clear_cmds_3_3 || io_tile_loadStart);
+  assign pE_91_io_clear = (clear_cmds_3_3 || ap_start);
   assign array_computeDone_3_3 = pE_91_io_computeDone;
   assign array_accumulateDone_3_3 = pE_91_io_accumulateDone;
-  assign pE_92_io_clear = (clear_cmds_3_4 || io_tile_loadStart);
+  assign pE_92_io_clear = (clear_cmds_3_4 || ap_start);
   assign array_computeDone_3_4 = pE_92_io_computeDone;
   assign array_accumulateDone_3_4 = pE_92_io_accumulateDone;
-  assign pE_93_io_clear = (clear_cmds_3_5 || io_tile_loadStart);
+  assign pE_93_io_clear = (clear_cmds_3_5 || ap_start);
   assign array_computeDone_3_5 = pE_93_io_computeDone;
   assign array_accumulateDone_3_5 = pE_93_io_accumulateDone;
-  assign pE_94_io_clear = (clear_cmds_3_6 || io_tile_loadStart);
+  assign pE_94_io_clear = (clear_cmds_3_6 || ap_start);
   assign array_computeDone_3_6 = pE_94_io_computeDone;
   assign array_accumulateDone_3_6 = pE_94_io_accumulateDone;
-  assign pE_95_io_clear = (clear_cmds_3_7 || io_tile_loadStart);
+  assign pE_95_io_clear = (clear_cmds_3_7 || ap_start);
   assign array_computeDone_3_7 = pE_95_io_computeDone;
   assign array_accumulateDone_3_7 = pE_95_io_accumulateDone;
   always @(*) begin
@@ -53839,6 +54000,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -53863,20 +54026,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_96_io_clear = (clear_cmds_4_0 || io_tile_loadStart);
+  assign pE_96_io_clear = (clear_cmds_4_0 || ap_start);
   assign array_computeDone_4_0 = pE_96_io_computeDone;
   assign array_accumulateDone_4_0 = pE_96_io_accumulateDone;
   assign _zz_io_accumTile_0_0_8 = 1024'h0;
@@ -53952,25 +54111,25 @@ module TopLevel (
   assign pE_96_io_accumTile_7_5 = _zz_io_accumTile_7_0_4[95 : 80];
   assign pE_96_io_accumTile_7_6 = _zz_io_accumTile_7_0_4[111 : 96];
   assign pE_96_io_accumTile_7_7 = _zz_io_accumTile_7_0_4[127 : 112];
-  assign pE_97_io_clear = (clear_cmds_4_1 || io_tile_loadStart);
+  assign pE_97_io_clear = (clear_cmds_4_1 || ap_start);
   assign array_computeDone_4_1 = pE_97_io_computeDone;
   assign array_accumulateDone_4_1 = pE_97_io_accumulateDone;
-  assign pE_98_io_clear = (clear_cmds_4_2 || io_tile_loadStart);
+  assign pE_98_io_clear = (clear_cmds_4_2 || ap_start);
   assign array_computeDone_4_2 = pE_98_io_computeDone;
   assign array_accumulateDone_4_2 = pE_98_io_accumulateDone;
-  assign pE_99_io_clear = (clear_cmds_4_3 || io_tile_loadStart);
+  assign pE_99_io_clear = (clear_cmds_4_3 || ap_start);
   assign array_computeDone_4_3 = pE_99_io_computeDone;
   assign array_accumulateDone_4_3 = pE_99_io_accumulateDone;
-  assign pE_100_io_clear = (clear_cmds_4_4 || io_tile_loadStart);
+  assign pE_100_io_clear = (clear_cmds_4_4 || ap_start);
   assign array_computeDone_4_4 = pE_100_io_computeDone;
   assign array_accumulateDone_4_4 = pE_100_io_accumulateDone;
-  assign pE_101_io_clear = (clear_cmds_4_5 || io_tile_loadStart);
+  assign pE_101_io_clear = (clear_cmds_4_5 || ap_start);
   assign array_computeDone_4_5 = pE_101_io_computeDone;
   assign array_accumulateDone_4_5 = pE_101_io_accumulateDone;
-  assign pE_102_io_clear = (clear_cmds_4_6 || io_tile_loadStart);
+  assign pE_102_io_clear = (clear_cmds_4_6 || ap_start);
   assign array_computeDone_4_6 = pE_102_io_computeDone;
   assign array_accumulateDone_4_6 = pE_102_io_accumulateDone;
-  assign pE_103_io_clear = (clear_cmds_4_7 || io_tile_loadStart);
+  assign pE_103_io_clear = (clear_cmds_4_7 || ap_start);
   assign array_computeDone_4_7 = pE_103_io_computeDone;
   assign array_accumulateDone_4_7 = pE_103_io_accumulateDone;
   always @(*) begin
@@ -53993,6 +54152,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -54017,20 +54178,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_104_io_clear = (clear_cmds_5_0 || io_tile_loadStart);
+  assign pE_104_io_clear = (clear_cmds_5_0 || ap_start);
   assign array_computeDone_5_0 = pE_104_io_computeDone;
   assign array_accumulateDone_5_0 = pE_104_io_accumulateDone;
   assign _zz_io_accumTile_0_0_10 = 1024'h0;
@@ -54106,25 +54263,25 @@ module TopLevel (
   assign pE_104_io_accumTile_7_5 = _zz_io_accumTile_7_0_5[95 : 80];
   assign pE_104_io_accumTile_7_6 = _zz_io_accumTile_7_0_5[111 : 96];
   assign pE_104_io_accumTile_7_7 = _zz_io_accumTile_7_0_5[127 : 112];
-  assign pE_105_io_clear = (clear_cmds_5_1 || io_tile_loadStart);
+  assign pE_105_io_clear = (clear_cmds_5_1 || ap_start);
   assign array_computeDone_5_1 = pE_105_io_computeDone;
   assign array_accumulateDone_5_1 = pE_105_io_accumulateDone;
-  assign pE_106_io_clear = (clear_cmds_5_2 || io_tile_loadStart);
+  assign pE_106_io_clear = (clear_cmds_5_2 || ap_start);
   assign array_computeDone_5_2 = pE_106_io_computeDone;
   assign array_accumulateDone_5_2 = pE_106_io_accumulateDone;
-  assign pE_107_io_clear = (clear_cmds_5_3 || io_tile_loadStart);
+  assign pE_107_io_clear = (clear_cmds_5_3 || ap_start);
   assign array_computeDone_5_3 = pE_107_io_computeDone;
   assign array_accumulateDone_5_3 = pE_107_io_accumulateDone;
-  assign pE_108_io_clear = (clear_cmds_5_4 || io_tile_loadStart);
+  assign pE_108_io_clear = (clear_cmds_5_4 || ap_start);
   assign array_computeDone_5_4 = pE_108_io_computeDone;
   assign array_accumulateDone_5_4 = pE_108_io_accumulateDone;
-  assign pE_109_io_clear = (clear_cmds_5_5 || io_tile_loadStart);
+  assign pE_109_io_clear = (clear_cmds_5_5 || ap_start);
   assign array_computeDone_5_5 = pE_109_io_computeDone;
   assign array_accumulateDone_5_5 = pE_109_io_accumulateDone;
-  assign pE_110_io_clear = (clear_cmds_5_6 || io_tile_loadStart);
+  assign pE_110_io_clear = (clear_cmds_5_6 || ap_start);
   assign array_computeDone_5_6 = pE_110_io_computeDone;
   assign array_accumulateDone_5_6 = pE_110_io_accumulateDone;
-  assign pE_111_io_clear = (clear_cmds_5_7 || io_tile_loadStart);
+  assign pE_111_io_clear = (clear_cmds_5_7 || ap_start);
   assign array_computeDone_5_7 = pE_111_io_computeDone;
   assign array_accumulateDone_5_7 = pE_111_io_accumulateDone;
   always @(*) begin
@@ -54147,6 +54304,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -54171,20 +54330,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_112_io_clear = (clear_cmds_6_0 || io_tile_loadStart);
+  assign pE_112_io_clear = (clear_cmds_6_0 || ap_start);
   assign array_computeDone_6_0 = pE_112_io_computeDone;
   assign array_accumulateDone_6_0 = pE_112_io_accumulateDone;
   assign _zz_io_accumTile_0_0_12 = 1024'h0;
@@ -54260,25 +54415,25 @@ module TopLevel (
   assign pE_112_io_accumTile_7_5 = _zz_io_accumTile_7_0_6[95 : 80];
   assign pE_112_io_accumTile_7_6 = _zz_io_accumTile_7_0_6[111 : 96];
   assign pE_112_io_accumTile_7_7 = _zz_io_accumTile_7_0_6[127 : 112];
-  assign pE_113_io_clear = (clear_cmds_6_1 || io_tile_loadStart);
+  assign pE_113_io_clear = (clear_cmds_6_1 || ap_start);
   assign array_computeDone_6_1 = pE_113_io_computeDone;
   assign array_accumulateDone_6_1 = pE_113_io_accumulateDone;
-  assign pE_114_io_clear = (clear_cmds_6_2 || io_tile_loadStart);
+  assign pE_114_io_clear = (clear_cmds_6_2 || ap_start);
   assign array_computeDone_6_2 = pE_114_io_computeDone;
   assign array_accumulateDone_6_2 = pE_114_io_accumulateDone;
-  assign pE_115_io_clear = (clear_cmds_6_3 || io_tile_loadStart);
+  assign pE_115_io_clear = (clear_cmds_6_3 || ap_start);
   assign array_computeDone_6_3 = pE_115_io_computeDone;
   assign array_accumulateDone_6_3 = pE_115_io_accumulateDone;
-  assign pE_116_io_clear = (clear_cmds_6_4 || io_tile_loadStart);
+  assign pE_116_io_clear = (clear_cmds_6_4 || ap_start);
   assign array_computeDone_6_4 = pE_116_io_computeDone;
   assign array_accumulateDone_6_4 = pE_116_io_accumulateDone;
-  assign pE_117_io_clear = (clear_cmds_6_5 || io_tile_loadStart);
+  assign pE_117_io_clear = (clear_cmds_6_5 || ap_start);
   assign array_computeDone_6_5 = pE_117_io_computeDone;
   assign array_accumulateDone_6_5 = pE_117_io_accumulateDone;
-  assign pE_118_io_clear = (clear_cmds_6_6 || io_tile_loadStart);
+  assign pE_118_io_clear = (clear_cmds_6_6 || ap_start);
   assign array_computeDone_6_6 = pE_118_io_computeDone;
   assign array_accumulateDone_6_6 = pE_118_io_accumulateDone;
-  assign pE_119_io_clear = (clear_cmds_6_7 || io_tile_loadStart);
+  assign pE_119_io_clear = (clear_cmds_6_7 || ap_start);
   assign array_computeDone_6_7 = pE_119_io_computeDone;
   assign array_accumulateDone_6_7 = pE_119_io_accumulateDone;
   always @(*) begin
@@ -54301,6 +54456,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -54325,20 +54482,16 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
     endcase
   end
 
-  assign pE_120_io_clear = (clear_cmds_7_0 || io_tile_loadStart);
+  assign pE_120_io_clear = (clear_cmds_7_0 || ap_start);
   assign array_computeDone_7_0 = pE_120_io_computeDone;
   assign array_accumulateDone_7_0 = pE_120_io_accumulateDone;
   assign _zz_io_accumTile_0_0_14 = 1024'h0;
@@ -54414,25 +54567,25 @@ module TopLevel (
   assign pE_120_io_accumTile_7_5 = _zz_io_accumTile_7_0_7[95 : 80];
   assign pE_120_io_accumTile_7_6 = _zz_io_accumTile_7_0_7[111 : 96];
   assign pE_120_io_accumTile_7_7 = _zz_io_accumTile_7_0_7[127 : 112];
-  assign pE_121_io_clear = (clear_cmds_7_1 || io_tile_loadStart);
+  assign pE_121_io_clear = (clear_cmds_7_1 || ap_start);
   assign array_computeDone_7_1 = pE_121_io_computeDone;
   assign array_accumulateDone_7_1 = pE_121_io_accumulateDone;
-  assign pE_122_io_clear = (clear_cmds_7_2 || io_tile_loadStart);
+  assign pE_122_io_clear = (clear_cmds_7_2 || ap_start);
   assign array_computeDone_7_2 = pE_122_io_computeDone;
   assign array_accumulateDone_7_2 = pE_122_io_accumulateDone;
-  assign pE_123_io_clear = (clear_cmds_7_3 || io_tile_loadStart);
+  assign pE_123_io_clear = (clear_cmds_7_3 || ap_start);
   assign array_computeDone_7_3 = pE_123_io_computeDone;
   assign array_accumulateDone_7_3 = pE_123_io_accumulateDone;
-  assign pE_124_io_clear = (clear_cmds_7_4 || io_tile_loadStart);
+  assign pE_124_io_clear = (clear_cmds_7_4 || ap_start);
   assign array_computeDone_7_4 = pE_124_io_computeDone;
   assign array_accumulateDone_7_4 = pE_124_io_accumulateDone;
-  assign pE_125_io_clear = (clear_cmds_7_5 || io_tile_loadStart);
+  assign pE_125_io_clear = (clear_cmds_7_5 || ap_start);
   assign array_computeDone_7_5 = pE_125_io_computeDone;
   assign array_accumulateDone_7_5 = pE_125_io_accumulateDone;
-  assign pE_126_io_clear = (clear_cmds_7_6 || io_tile_loadStart);
+  assign pE_126_io_clear = (clear_cmds_7_6 || ap_start);
   assign array_computeDone_7_6 = pE_126_io_computeDone;
   assign array_accumulateDone_7_6 = pE_126_io_accumulateDone;
-  assign pE_127_io_clear = (clear_cmds_7_7 || io_tile_loadStart);
+  assign pE_127_io_clear = (clear_cmds_7_7 || ap_start);
   assign array_computeDone_7_7 = pE_127_io_computeDone;
   assign array_accumulateDone_7_7 = pE_127_io_accumulateDone;
   always @(*) begin
@@ -54461,6 +54614,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -54481,13 +54636,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -54534,6 +54685,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -54554,13 +54707,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -54576,120 +54725,8 @@ module TopLevel (
 
   assign cnt_y_col_willOverflowIfInc = 1'b1;
   assign cnt_y_col_willOverflow = (cnt_y_col_willOverflowIfInc && cnt_y_col_willIncrement);
-  assign unpackedValuesW_0 = fetch_io_fetchRsp_payload[511 : 0];
-  assign unpackedValuesX_0 = fetch_io_fetchRsp_payload[511 : 0];
-  always @(*) begin
-    ppBuf_io_dataIn_payload = ((matrixType == 8'h01) ? unpackedValuesX_0 : unpackedValuesW_0);
-    case(fsm_stateReg)
-      fsm_IDLE : begin
-      end
-      fsm_LOAD_INSTR : begin
-      end
-      fsm_WAIT_READ_INSTR : begin
-      end
-      fsm_WRITE_INSTR : begin
-      end
-      fsm_LOAD : begin
-        ppBuf_io_dataIn_payload = {fsm_packVec_7,{fsm_packVec_6,{fsm_packVec_5,{fsm_packVec_4,{fsm_packVec_3,{fsm_packVec_2,{fsm_packVec_1,fsm_packVec_0}}}}}}};
-      end
-      fsm_CLEAR : begin
-      end
-      fsm_STORE : begin
-      end
-      fsm_START : begin
-      end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-      end
-      fsm_SYNC_PE_ROW : begin
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-      end
-      fsm_ERROR : begin
-      end
-      default : begin
-      end
-    endcase
-  end
-
   assign cnt_load_row = 32'h0;
   assign cnt_load_col = 32'h0;
-  always @(*) begin
-    fetch_io_storeCmd_payload_strb = 64'h000000000000ffff;
-    case(fsm_stateReg)
-      fsm_IDLE : begin
-      end
-      fsm_LOAD_INSTR : begin
-      end
-      fsm_WAIT_READ_INSTR : begin
-      end
-      fsm_WRITE_INSTR : begin
-      end
-      fsm_LOAD : begin
-      end
-      fsm_CLEAR : begin
-      end
-      fsm_STORE : begin
-        fetch_io_storeCmd_payload_strb = 64'h000000000000ffff;
-      end
-      fsm_START : begin
-      end
-      fsm_FETCH : begin
-      end
-      fsm_DECODE : begin
-      end
-      fsm_DISTRIBUTE : begin
-      end
-      fsm_WAIT_DISTRIBUTE : begin
-      end
-      fsm_SYNC_PE : begin
-      end
-      fsm_SYNC_PE_ROW : begin
-      end
-      fsm_WAIT_PE : begin
-      end
-      fsm_START_ACCUM : begin
-      end
-      fsm_WAIT_ACCUM : begin
-      end
-      fsm_READ_REQUEST : begin
-      end
-      fsm_READ_CAPTURE : begin
-      end
-      fsm_FLUSH_Y : begin
-      end
-      fsm_NEXT_1 : begin
-      end
-      fsm_DONE : begin
-      end
-      fsm_ERROR : begin
-      end
-      default : begin
-      end
-    endcase
-  end
-
   assign array_outputs_0_0 = {{pE_64_io_outputTile_7_7,{pE_64_io_outputTile_7_6,{pE_64_io_outputTile_7_5,{_zz_array_outputs_0_0,_zz_array_outputs_0_0_1}}}},{{pE_64_io_outputTile_6_7,{pE_64_io_outputTile_6_6,{_zz_array_outputs_0_0_4,_zz_array_outputs_0_0_5}}},{{pE_64_io_outputTile_5_7,{_zz_array_outputs_0_0_10,_zz_array_outputs_0_0_11}},{{_zz_array_outputs_0_0_16,_zz_array_outputs_0_0_17},{_zz_array_outputs_0_0_24,_zz_array_outputs_0_0_31}}}}};
   assign array_outputs_0_1 = {{pE_65_io_outputTile_7_7,{pE_65_io_outputTile_7_6,{pE_65_io_outputTile_7_5,{_zz_array_outputs_0_1,_zz_array_outputs_0_1_1}}}},{{pE_65_io_outputTile_6_7,{pE_65_io_outputTile_6_6,{_zz_array_outputs_0_1_4,_zz_array_outputs_0_1_5}}},{{pE_65_io_outputTile_5_7,{_zz_array_outputs_0_1_10,_zz_array_outputs_0_1_11}},{{_zz_array_outputs_0_1_16,_zz_array_outputs_0_1_17},{_zz_array_outputs_0_1_24,_zz_array_outputs_0_1_31}}}}};
   assign array_outputs_0_2 = {{pE_66_io_outputTile_7_7,{pE_66_io_outputTile_7_6,{pE_66_io_outputTile_7_5,{_zz_array_outputs_0_2,_zz_array_outputs_0_2_1}}}},{{pE_66_io_outputTile_6_7,{pE_66_io_outputTile_6_6,{_zz_array_outputs_0_2_4,_zz_array_outputs_0_2_5}}},{{pE_66_io_outputTile_5_7,{_zz_array_outputs_0_2_10,_zz_array_outputs_0_2_11}},{{_zz_array_outputs_0_2_16,_zz_array_outputs_0_2_17},{_zz_array_outputs_0_2_24,_zz_array_outputs_0_2_31}}}}};
@@ -54776,6 +54813,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -54796,13 +54835,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
         fsm_wantStart = 1'b1;
@@ -54811,7 +54846,7 @@ module TopLevel (
   end
 
   assign fsm_wantKill = 1'b0;
-  assign fetchCmd_payload = (io_hbmInstrAddress + _zz_fetchCmd_payload);
+  assign fetchCmd_payload = (hbmInstrAddress + _zz_fetchCmd_payload);
   assign _zz_instWriteData = _zz__zz_instWriteData;
   always @(*) begin
     _zz_instWriteData_1[127 : 120] = _zz_instWriteData[7 : 0];
@@ -54857,6 +54892,8 @@ module TopLevel (
       end
       fsm_FETCH : begin
       end
+      fsm_WAIT_FETCH : begin
+      end
       fsm_DECODE : begin
       end
       fsm_DISTRIBUTE : begin
@@ -54877,13 +54914,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -54926,13 +54959,15 @@ module TopLevel (
       fsm_CLEAR : begin
       end
       fsm_STORE : begin
-        if(fetch_io_storeRsp_valid) begin
+        if(fetch_y_io_storeRsp_valid) begin
           fsm_cnt_store_rsps_willIncrement = 1'b1;
         end
       end
       fsm_START : begin
       end
       fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -54954,13 +54989,9 @@ module TopLevel (
       end
       fsm_READ_CAPTURE : begin
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -54987,6 +55018,59 @@ module TopLevel (
     end
   end
 
+  always @(*) begin
+    ppBuf_io_dataIn_payload = {fsm_packVec_7,{fsm_packVec_6,{fsm_packVec_5,{fsm_packVec_4,{fsm_packVec_3,{fsm_packVec_2,{fsm_packVec_1,fsm_packVec_0}}}}}}};
+    case(fsm_stateReg)
+      fsm_IDLE : begin
+      end
+      fsm_LOAD_INSTR : begin
+      end
+      fsm_WAIT_READ_INSTR : begin
+      end
+      fsm_WRITE_INSTR : begin
+      end
+      fsm_LOAD : begin
+        ppBuf_io_dataIn_payload = {fsm_packVec_7,{fsm_packVec_6,{fsm_packVec_5,{fsm_packVec_4,{fsm_packVec_3,{fsm_packVec_2,{fsm_packVec_1,fsm_packVec_0}}}}}}};
+      end
+      fsm_CLEAR : begin
+      end
+      fsm_STORE : begin
+      end
+      fsm_START : begin
+      end
+      fsm_FETCH : begin
+      end
+      fsm_WAIT_FETCH : begin
+      end
+      fsm_DECODE : begin
+      end
+      fsm_DISTRIBUTE : begin
+      end
+      fsm_WAIT_DISTRIBUTE : begin
+      end
+      fsm_SYNC_PE : begin
+      end
+      fsm_SYNC_PE_ROW : begin
+      end
+      fsm_WAIT_PE : begin
+      end
+      fsm_START_ACCUM : begin
+      end
+      fsm_WAIT_ACCUM : begin
+      end
+      fsm_READ_REQUEST : begin
+      end
+      fsm_READ_CAPTURE : begin
+      end
+      fsm_NEXT_1 : begin
+      end
+      fsm_DONE : begin
+      end
+      default : begin
+      end
+    endcase
+  end
+
   assign fsm_col_index = _zz_fsm_col_index[2:0];
   assign fsm_row_index = _zz_fsm_row_index[2:0];
   assign fsm_selected_col_per_row_0 = _zz_fsm_selected_col_per_row_0;
@@ -55002,12 +55086,16 @@ module TopLevel (
   assign writeEnableY = 1'b0;
   assign ppBuf_io_writeEnableY1 = (writeEnableY && (! writeTarget));
   assign ppBuf_io_writeEnableY2 = (writeEnableY && writeTarget);
+  assign io_fetchCmd_fire = (fetch_x0_io_fetchCmd_valid && fetch_x0_io_fetchCmd_ready);
+  assign io_fetchCmd_fire_1 = (fetch_x1_io_fetchCmd_valid && fetch_x1_io_fetchCmd_ready);
+  assign io_fetchCmd_fire_2 = (fetch_w0_io_fetchCmd_valid && fetch_w0_io_fetchCmd_ready);
+  assign io_fetchCmd_fire_3 = (fetch_w1_io_fetchCmd_valid && fetch_w1_io_fetchCmd_ready);
   always @(*) begin
     fsm_stateNext = fsm_stateReg;
     case(fsm_stateReg)
       fsm_IDLE : begin
-        if(io_tile_loadStart) begin
-          if(when_TopLevel_l481) begin
+        if(ap_start) begin
+          if(when_TopLevel_l562) begin
             fsm_stateNext = fsm_FETCH;
           end else begin
             fsm_stateNext = fsm_LOAD_INSTR;
@@ -55015,8 +55103,8 @@ module TopLevel (
         end
       end
       fsm_LOAD_INSTR : begin
-        if(when_TopLevel_l492) begin
-          if(fetch_io_fetchRsp_valid) begin
+        if(when_TopLevel_l573) begin
+          if(activeFetchRspValid) begin
             fsm_stateNext = fsm_WAIT_READ_INSTR;
           end
         end else begin
@@ -55027,12 +55115,12 @@ module TopLevel (
         fsm_stateNext = fsm_WRITE_INSTR;
       end
       fsm_WRITE_INSTR : begin
-        if(when_TopLevel_l518) begin
+        if(when_TopLevel_l599) begin
           fsm_stateNext = fsm_LOAD_INSTR;
         end
       end
       fsm_LOAD : begin
-        if(when_TopLevel_l644) begin
+        if(when_TopLevel_l726) begin
           if(ppBuf_io_dataIn_ready) begin
             fsm_stateNext = fsm_FETCH;
           end
@@ -55042,17 +55130,20 @@ module TopLevel (
         fsm_stateNext = fsm_FETCH;
       end
       fsm_STORE : begin
-        if(when_TopLevel_l697) begin
+        if(when_TopLevel_l780) begin
           fsm_stateNext = fsm_FETCH;
         end
       end
       fsm_START : begin
       end
       fsm_FETCH : begin
+        fsm_stateNext = fsm_WAIT_FETCH;
+      end
+      fsm_WAIT_FETCH : begin
         fsm_stateNext = fsm_DECODE;
       end
       fsm_DECODE : begin
-        case(switch_TopLevel_l538)
+        case(switch_TopLevel_l622)
           8'h0 : begin
           end
           8'h01 : begin
@@ -55111,7 +55202,7 @@ module TopLevel (
         fsm_stateNext = fsm_FETCH;
       end
       fsm_WAIT_PE : begin
-        if(when_TopLevel_l762) begin
+        if(when_TopLevel_l844) begin
           fsm_stateNext = fsm_FETCH;
         end
       end
@@ -55119,7 +55210,7 @@ module TopLevel (
         fsm_stateNext = fsm_FETCH;
       end
       fsm_WAIT_ACCUM : begin
-        if(_zz_when_16) begin
+        if(when_TopLevel_l856) begin
           fsm_stateNext = fsm_FETCH;
         end
       end
@@ -55129,15 +55220,10 @@ module TopLevel (
       fsm_READ_CAPTURE : begin
         fsm_stateNext = fsm_FETCH;
       end
-      fsm_FLUSH_Y : begin
-        fsm_stateNext = fsm_DONE;
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
         fsm_stateNext = fsm_IDLE;
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -55150,19 +55236,18 @@ module TopLevel (
     end
   end
 
-  assign when_TopLevel_l481 = (! firstRun);
-  assign when_TopLevel_l492 = (cnt_instr_beats < 32'h00000aa9);
-  assign when_TopLevel_l511 = (instWriteAddr < 32'h00002aa1);
-  assign when_TopLevel_l518 = (writeIdx == 2'b11);
-  assign _zz_when_TopLevel_l644 = (isX ? 32'h00000008 : 32'h00000008);
-  assign io_fetchCmd_fire = (fetch_io_fetchCmd_valid && fetch_io_fetchCmd_ready);
+  assign when_TopLevel_l562 = (! firstRun);
+  assign when_TopLevel_l573 = (cnt_instr_beats < 32'h00000053);
+  assign when_TopLevel_l592 = (instWriteAddr < 32'h00000149);
+  assign when_TopLevel_l599 = (writeIdx == 2'b11);
+  assign _zz_activeFetchCmdValid = (isX ? 32'h00000008 : 32'h00000008);
   assign _zz_3 = ({7'd0,1'b1} <<< _zz__zz_3);
-  assign _zz_fsm_packVec_0 = fetch_io_fetchRsp_payload[63 : 0];
-  assign when_TopLevel_l644 = (cnt_load_rsps == _zz_when_TopLevel_l644);
-  assign io_storeCmd_fire = (fetch_io_storeCmd_valid && fetch_io_storeCmd_ready);
-  assign when_TopLevel_l697 = (fsm_cnt_store_rsps_value == 4'b1000);
-  assign when_TopLevel_l535 = (pc_value != 14'h2aa0);
-  assign when_TopLevel_l708 = (matrixType == 8'h01);
+  assign _zz_fsm_packVec_0 = activeFetchRspPayload[63 : 0];
+  assign when_TopLevel_l726 = (cnt_load_rsps == _zz_activeFetchCmdValid);
+  assign io_storeCmd_fire = (fetch_y_io_storeCmd_valid && fetch_y_io_storeCmd_ready);
+  assign when_TopLevel_l780 = (fsm_cnt_store_rsps_value == 4'b1000);
+  assign when_TopLevel_l619 = (pc_value != 9'h148);
+  assign when_TopLevel_l791 = (matrixType == 8'h01);
   assign _zz_4 = ({7'd0,1'b1} <<< _zz__zz_4);
   assign _zz_5 = ({7'd0,1'b1} <<< _zz__zz_5);
   assign _zz_6 = _zz_5[0];
@@ -55174,7 +55259,7 @@ module TopLevel (
   assign _zz_12 = _zz_5[6];
   assign _zz_13 = _zz_5[7];
   assign _zz_14 = ({7'd0,1'b1} <<< _zz__zz_14);
-  assign when_TopLevel_l722 = (matrixType == 8'h02);
+  assign when_TopLevel_l805 = (matrixType == 8'h02);
   assign _zz_15 = ({7'd0,1'b1} <<< _zz__zz_15);
   assign _zz_16 = _zz_15[0];
   assign _zz_17 = _zz_15[1];
@@ -55193,9 +55278,9 @@ module TopLevel (
   assign _zz_30 = ({7'd0,1'b1} <<< _zz__zz_30);
   assign _zz_31 = ({7'd0,1'b1} <<< _zz__zz_31);
   assign _zz_32 = ({7'd0,1'b1} <<< _zz__zz_32);
-  assign _zz_when_TopLevel_l762 = _zz__zz_when_TopLevel_l762[2:0];
-  assign when_TopLevel_l762 = _zz_when_TopLevel_l762_1;
+  assign when_TopLevel_l844 = _zz_when_TopLevel_l844;
   assign _zz_33 = ({7'd0,1'b1} <<< _zz__zz_33);
+  assign when_TopLevel_l856 = _zz_when_TopLevel_l856;
   assign fsm_onExit_BOOT = ((fsm_stateNext != fsm_BOOT) && (fsm_stateReg == fsm_BOOT));
   assign fsm_onExit_IDLE = ((fsm_stateNext != fsm_IDLE) && (fsm_stateReg == fsm_IDLE));
   assign fsm_onExit_LOAD_INSTR = ((fsm_stateNext != fsm_LOAD_INSTR) && (fsm_stateReg == fsm_LOAD_INSTR));
@@ -55206,6 +55291,7 @@ module TopLevel (
   assign fsm_onExit_STORE = ((fsm_stateNext != fsm_STORE) && (fsm_stateReg == fsm_STORE));
   assign fsm_onExit_START = ((fsm_stateNext != fsm_START) && (fsm_stateReg == fsm_START));
   assign fsm_onExit_FETCH = ((fsm_stateNext != fsm_FETCH) && (fsm_stateReg == fsm_FETCH));
+  assign fsm_onExit_WAIT_FETCH = ((fsm_stateNext != fsm_WAIT_FETCH) && (fsm_stateReg == fsm_WAIT_FETCH));
   assign fsm_onExit_DECODE = ((fsm_stateNext != fsm_DECODE) && (fsm_stateReg == fsm_DECODE));
   assign fsm_onExit_DISTRIBUTE = ((fsm_stateNext != fsm_DISTRIBUTE) && (fsm_stateReg == fsm_DISTRIBUTE));
   assign fsm_onExit_WAIT_DISTRIBUTE = ((fsm_stateNext != fsm_WAIT_DISTRIBUTE) && (fsm_stateReg == fsm_WAIT_DISTRIBUTE));
@@ -55216,10 +55302,8 @@ module TopLevel (
   assign fsm_onExit_WAIT_ACCUM = ((fsm_stateNext != fsm_WAIT_ACCUM) && (fsm_stateReg == fsm_WAIT_ACCUM));
   assign fsm_onExit_READ_REQUEST = ((fsm_stateNext != fsm_READ_REQUEST) && (fsm_stateReg == fsm_READ_REQUEST));
   assign fsm_onExit_READ_CAPTURE = ((fsm_stateNext != fsm_READ_CAPTURE) && (fsm_stateReg == fsm_READ_CAPTURE));
-  assign fsm_onExit_FLUSH_Y = ((fsm_stateNext != fsm_FLUSH_Y) && (fsm_stateReg == fsm_FLUSH_Y));
   assign fsm_onExit_NEXT_1 = ((fsm_stateNext != fsm_NEXT_1) && (fsm_stateReg == fsm_NEXT_1));
   assign fsm_onExit_DONE = ((fsm_stateNext != fsm_DONE) && (fsm_stateReg == fsm_DONE));
-  assign fsm_onExit_ERROR = ((fsm_stateNext != fsm_ERROR) && (fsm_stateReg == fsm_ERROR));
   assign fsm_onEntry_BOOT = ((fsm_stateNext == fsm_BOOT) && (fsm_stateReg != fsm_BOOT));
   assign fsm_onEntry_IDLE = ((fsm_stateNext == fsm_IDLE) && (fsm_stateReg != fsm_IDLE));
   assign fsm_onEntry_LOAD_INSTR = ((fsm_stateNext == fsm_LOAD_INSTR) && (fsm_stateReg != fsm_LOAD_INSTR));
@@ -55230,6 +55314,7 @@ module TopLevel (
   assign fsm_onEntry_STORE = ((fsm_stateNext == fsm_STORE) && (fsm_stateReg != fsm_STORE));
   assign fsm_onEntry_START = ((fsm_stateNext == fsm_START) && (fsm_stateReg != fsm_START));
   assign fsm_onEntry_FETCH = ((fsm_stateNext == fsm_FETCH) && (fsm_stateReg != fsm_FETCH));
+  assign fsm_onEntry_WAIT_FETCH = ((fsm_stateNext == fsm_WAIT_FETCH) && (fsm_stateReg != fsm_WAIT_FETCH));
   assign fsm_onEntry_DECODE = ((fsm_stateNext == fsm_DECODE) && (fsm_stateReg != fsm_DECODE));
   assign fsm_onEntry_DISTRIBUTE = ((fsm_stateNext == fsm_DISTRIBUTE) && (fsm_stateReg != fsm_DISTRIBUTE));
   assign fsm_onEntry_WAIT_DISTRIBUTE = ((fsm_stateNext == fsm_WAIT_DISTRIBUTE) && (fsm_stateReg != fsm_WAIT_DISTRIBUTE));
@@ -55240,19 +55325,24 @@ module TopLevel (
   assign fsm_onEntry_WAIT_ACCUM = ((fsm_stateNext == fsm_WAIT_ACCUM) && (fsm_stateReg != fsm_WAIT_ACCUM));
   assign fsm_onEntry_READ_REQUEST = ((fsm_stateNext == fsm_READ_REQUEST) && (fsm_stateReg != fsm_READ_REQUEST));
   assign fsm_onEntry_READ_CAPTURE = ((fsm_stateNext == fsm_READ_CAPTURE) && (fsm_stateReg != fsm_READ_CAPTURE));
-  assign fsm_onEntry_FLUSH_Y = ((fsm_stateNext == fsm_FLUSH_Y) && (fsm_stateReg != fsm_FLUSH_Y));
   assign fsm_onEntry_NEXT_1 = ((fsm_stateNext == fsm_NEXT_1) && (fsm_stateReg != fsm_NEXT_1));
   assign fsm_onEntry_DONE = ((fsm_stateNext == fsm_DONE) && (fsm_stateReg != fsm_DONE));
-  assign fsm_onEntry_ERROR = ((fsm_stateNext == fsm_ERROR) && (fsm_stateReg != fsm_ERROR));
+  assign when_TopLevel_l932 = (fsm_stateReg == fsm_LOAD_INSTR);
   always @(posedge clk or posedge reset) begin
     if(reset) begin
+      ctrl_writeJoinEvent_translated_haltWhen_rValid <= 1'b0;
+      io_s_axi_control_ar_rValid <= 1'b0;
       instWriteAddr <= 32'h0;
-      pc_value <= 14'h0;
+      pc_value <= 9'h0;
       cnt_instr_beats <= 32'h0;
       writeIdx <= 2'b00;
       hbmBaseAddressX_reg <= 48'h0;
       hbmBaseAddressW_reg <= 48'h0;
       hbmBaseAddressY_reg <= 48'h0;
+      hbmBaseAddressX_64 <= 64'h0;
+      hbmBaseAddressW_64 <= 64'h0;
+      hbmBaseAddressY_64 <= 64'h0;
+      hbmInstrAddress_64 <= 64'h0;
       cnt_N_TILE_value <= 3'b000;
       cnt_K_TILE_value <= 3'b000;
       cnt_M_TILE_value <= 3'b000;
@@ -55260,6 +55350,14 @@ module TopLevel (
       cnt_BEATS_W_value <= 1'b0;
       cnt_BEATS_Y_value <= 1'b0;
       firstRun <= 1'b1;
+      pipelined_accum_done_0 <= 1'b0;
+      pipelined_accum_done_1 <= 1'b0;
+      pipelined_accum_done_2 <= 1'b0;
+      pipelined_accum_done_3 <= 1'b0;
+      pipelined_accum_done_4 <= 1'b0;
+      pipelined_accum_done_5 <= 1'b0;
+      pipelined_accum_done_6 <= 1'b0;
+      pipelined_accum_done_7 <= 1'b0;
       streamW_cmds_0_0_regNext <= 1'b0;
       streamW_cmds_0_1_regNext <= 1'b0;
       streamW_cmds_0_2_regNext <= 1'b0;
@@ -55332,16 +55430,36 @@ module TopLevel (
       fsm_cnt_store_rsps_value <= 4'b0000;
       fsm_stateReg <= fsm_BOOT;
     end else begin
+      if(ctrl_writeJoinEvent_translated_haltWhen_valid) begin
+        ctrl_writeJoinEvent_translated_haltWhen_rValid <= 1'b1;
+      end
+      if(ctrl_writeJoinEvent_translated_haltWhen_halfPipe_fire) begin
+        ctrl_writeJoinEvent_translated_haltWhen_rValid <= 1'b0;
+      end
+      if(s_axi_control_arvalid) begin
+        io_s_axi_control_ar_rValid <= 1'b1;
+      end
+      if(ctrl_readDataStage_fire) begin
+        io_s_axi_control_ar_rValid <= 1'b0;
+      end
       pc_value <= pc_valueNext;
-      hbmBaseAddressX_reg <= io_hbmBaseAddressX;
-      hbmBaseAddressW_reg <= io_hbmBaseAddressW;
-      hbmBaseAddressY_reg <= io_hbmBaseAddressY;
+      hbmBaseAddressX_reg <= hbmBaseAddressX_64[47:0];
+      hbmBaseAddressW_reg <= hbmBaseAddressW_64[47:0];
+      hbmBaseAddressY_reg <= hbmBaseAddressY_64[47:0];
       cnt_N_TILE_value <= cnt_N_TILE_valueNext;
       cnt_K_TILE_value <= cnt_K_TILE_valueNext;
       cnt_M_TILE_value <= cnt_M_TILE_valueNext;
       cnt_BEATS_X_value <= cnt_BEATS_X_valueNext;
       cnt_BEATS_W_value <= cnt_BEATS_W_valueNext;
       cnt_BEATS_Y_value <= cnt_BEATS_Y_valueNext;
+      pipelined_accum_done_0 <= array_accumulateDone_0_7;
+      pipelined_accum_done_1 <= array_accumulateDone_1_7;
+      pipelined_accum_done_2 <= array_accumulateDone_2_7;
+      pipelined_accum_done_3 <= array_accumulateDone_3_7;
+      pipelined_accum_done_4 <= array_accumulateDone_4_7;
+      pipelined_accum_done_5 <= array_accumulateDone_5_7;
+      pipelined_accum_done_6 <= array_accumulateDone_6_7;
+      pipelined_accum_done_7 <= array_accumulateDone_7_7;
       streamW_cmds_0_0_regNext <= streamW_cmds_0_0;
       streamW_cmds_0_1_regNext <= streamW_cmds_0_1;
       streamW_cmds_0_2_regNext <= streamW_cmds_0_2;
@@ -55409,18 +55527,62 @@ module TopLevel (
       cnt_y_row_value <= cnt_y_row_valueNext;
       fsm_cnt_store_cmds_value <= fsm_cnt_store_cmds_valueNext;
       fsm_cnt_store_rsps_value <= fsm_cnt_store_rsps_valueNext;
+      case(ctrl_writeAddressMasked)
+        12'h010 : begin
+          if(ctrl_writeOccur) begin
+            hbmBaseAddressX_64[31 : 0] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        12'h014 : begin
+          if(ctrl_writeOccur) begin
+            hbmBaseAddressX_64[63 : 32] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        12'h018 : begin
+          if(ctrl_writeOccur) begin
+            hbmBaseAddressW_64[31 : 0] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        12'h01c : begin
+          if(ctrl_writeOccur) begin
+            hbmBaseAddressW_64[63 : 32] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        12'h020 : begin
+          if(ctrl_writeOccur) begin
+            hbmBaseAddressY_64[31 : 0] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        12'h024 : begin
+          if(ctrl_writeOccur) begin
+            hbmBaseAddressY_64[63 : 32] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        12'h028 : begin
+          if(ctrl_writeOccur) begin
+            hbmInstrAddress_64[31 : 0] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        12'h02c : begin
+          if(ctrl_writeOccur) begin
+            hbmInstrAddress_64[63 : 32] <= s_axi_control_wdata[31 : 0];
+          end
+        end
+        default : begin
+        end
+      endcase
       fsm_stateReg <= fsm_stateNext;
       case(fsm_stateReg)
         fsm_IDLE : begin
-          if(io_tile_loadStart) begin
-            if(!when_TopLevel_l481) begin
+          if(ap_start) begin
+            if(!when_TopLevel_l562) begin
               firstRun <= 1'b0;
             end
           end
         end
         fsm_LOAD_INSTR : begin
-          if(when_TopLevel_l492) begin
-            if(fetch_io_fetchRsp_valid) begin
+          if(when_TopLevel_l573) begin
+            if(activeFetchRspValid) begin
               writeIdx <= 2'b00;
             end
           end
@@ -55428,19 +55590,19 @@ module TopLevel (
         fsm_WAIT_READ_INSTR : begin
         end
         fsm_WRITE_INSTR : begin
-          if(when_TopLevel_l511) begin
+          if(when_TopLevel_l592) begin
             instWriteAddr <= (instWriteAddr + 32'h00000001);
           end
           writeIdx <= (writeIdx + 2'b01);
-          if(when_TopLevel_l518) begin
+          if(when_TopLevel_l599) begin
             cnt_instr_beats <= (cnt_instr_beats + 32'h00000001);
           end
         end
         fsm_LOAD : begin
-          if(io_fetchCmd_fire) begin
+          if(activeFetchCmdFire) begin
             cnt_load_cmds <= (cnt_load_cmds + 32'h00000001);
           end
-          if(fetch_io_fetchRsp_valid) begin
+          if(activeFetchRspValid) begin
             cnt_load_rsps <= (cnt_load_rsps + 32'h00000001);
           end
         end
@@ -55452,8 +55614,10 @@ module TopLevel (
         end
         fsm_FETCH : begin
         end
+        fsm_WAIT_FETCH : begin
+        end
         fsm_DECODE : begin
-          case(switch_TopLevel_l538)
+          case(switch_TopLevel_l622)
             8'h0 : begin
             end
             8'h01 : begin
@@ -55507,13 +55671,9 @@ module TopLevel (
         end
         fsm_READ_CAPTURE : begin
         end
-        fsm_FLUSH_Y : begin
-        end
         fsm_NEXT_1 : begin
         end
         fsm_DONE : begin
-        end
-        fsm_ERROR : begin
         end
         default : begin
         end
@@ -55526,6 +55686,15 @@ module TopLevel (
   end
 
   always @(posedge clk) begin
+    if(ctrl_writeJoinEvent_translated_haltWhen_ready) begin
+      ctrl_writeJoinEvent_translated_haltWhen_rData_resp <= ctrl_writeJoinEvent_translated_haltWhen_payload_resp;
+    end
+    if(s_axi_control_arready) begin
+      io_s_axi_control_ar_rData_addr <= s_axi_control_araddr;
+      io_s_axi_control_ar_rData_prot <= s_axi_control_arprot;
+    end
+    currInst <= rawInst;
+    hbmInstrAddress <= hbmInstrAddress_64[47:0];
     w_tile_tree_0_0_0 <= w_flat_0;
     w_tile_tree_0_0_1 <= w_flat_1;
     w_tile_tree_0_0_2 <= w_flat_2;
@@ -56038,7 +56207,6 @@ module TopLevel (
     w_tile_tree_7_7_5 <= w_flat_61;
     w_tile_tree_7_7_6 <= w_flat_62;
     w_tile_tree_7_7_7 <= w_flat_63;
-    hbmInstrAddress <= io_hbmInstrAddress;
     fsm_row_mux_regs_0 <= fsm_selected_col_per_row_0;
     fsm_row_mux_regs_1 <= fsm_selected_col_per_row_1;
     fsm_row_mux_regs_2 <= fsm_selected_col_per_row_2;
@@ -56048,13 +56216,24 @@ module TopLevel (
     fsm_row_mux_regs_6 <= fsm_selected_col_per_row_6;
     fsm_row_mux_regs_7 <= fsm_selected_col_per_row_7;
     fsm_row_index_reg <= fsm_row_index;
+    ap_done <= (fsm_stateReg == fsm_DONE);
+    ap_idle <= (fsm_stateReg == fsm_IDLE);
+    case(ctrl_writeAddressMasked)
+      12'h0 : begin
+        if(ctrl_writeOccur) begin
+          ap_start <= s_axi_control_wdata[0];
+        end
+      end
+      default : begin
+      end
+    endcase
     case(fsm_stateReg)
       fsm_IDLE : begin
       end
       fsm_LOAD_INSTR : begin
-        if(when_TopLevel_l492) begin
-          if(fetch_io_fetchRsp_valid) begin
-            axiReadData <= fetch_io_fetchRsp_payload;
+        if(when_TopLevel_l573) begin
+          if(activeFetchRspValid) begin
+            axiReadData <= activeFetchRspPayload;
           end
         end
       end
@@ -56063,7 +56242,7 @@ module TopLevel (
       fsm_WRITE_INSTR : begin
       end
       fsm_LOAD : begin
-        if(fetch_io_fetchRsp_valid) begin
+        if(activeFetchRspValid) begin
           if(_zz_3[0]) begin
             fsm_packVec_0 <= _zz_fsm_packVec_0;
           end
@@ -56097,7 +56276,8 @@ module TopLevel (
       fsm_START : begin
       end
       fsm_FETCH : begin
-        currInst <= instBuf_spinal_port1;
+      end
+      fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
       end
@@ -56120,13 +56300,9 @@ module TopLevel (
       fsm_READ_CAPTURE : begin
         resultReg <= fsm_final_readback_bus;
       end
-      fsm_FLUSH_Y : begin
-      end
       fsm_NEXT_1 : begin
       end
       fsm_DONE : begin
-      end
-      fsm_ERROR : begin
       end
       default : begin
       end
@@ -57753,8 +57929,8 @@ module PingPongBuffer (
   output wire [511:0]  io_readDataW2,
   output wire [1023:0] io_readDataY1,
   output wire [1023:0] io_readDataY2,
-  input  wire [5:0]    io_writeAddress,
-  input  wire [5:0]    io_readAddress,
+  input  wire [1:0]    io_writeAddress,
+  input  wire [1:0]    io_readAddress,
   input  wire [7:0]    io_dataType,
   input  wire [2:0]    io_readAddressY,
   input  wire [2:0]    io_writeAddressY,
@@ -57776,11 +57952,11 @@ module PingPongBuffer (
   reg        [511:0]  bufferX2_spinal_port1;
   reg        [511:0]  bufferW2_spinal_port1;
   reg        [1023:0] bufferY2_spinal_port1;
-  wire       [5:0]    _zz_bufferX1_port;
-  wire       [5:0]    _zz_bufferW1_port;
-  wire       [5:0]    _zz_bufferX2_port;
-  wire       [5:0]    _zz_bufferW2_port;
-  wire       [5:0]    _zz_fsm_beatCounter_valueNext;
+  wire       [1:0]    _zz_bufferX1_port;
+  wire       [1:0]    _zz_bufferW1_port;
+  wire       [1:0]    _zz_bufferX2_port;
+  wire       [1:0]    _zz_bufferW2_port;
+  wire       [1:0]    _zz_fsm_beatCounter_valueNext;
   wire       [0:0]    _zz_fsm_beatCounter_valueNext_1;
   wire                _zz_bufferX1_port_1;
   wire                _zz_io_readDataX1_1;
@@ -57794,9 +57970,9 @@ module PingPongBuffer (
   wire                _zz_io_readDataY1_1;
   wire                _zz_bufferY2_port;
   wire                _zz_io_readDataY2_1;
-  wire       [5:0]    _zz_when_DataFSM_l149;
-  wire       [5:0]    readAddress;
-  wire       [3:0]    readAddressY;
+  wire       [1:0]    _zz_when_DataFSM_l149;
+  wire       [1:0]    readAddress;
+  wire       [1:0]    readAddressY;
   reg                 writeEnableX1;
   reg                 writeEnableW1;
   reg                 writeEnableX2;
@@ -57811,14 +57987,14 @@ module PingPongBuffer (
   wire                fsm_wantKill;
   wire                fsm_beatCounter_willIncrement;
   wire                fsm_beatCounter_willClear;
-  reg        [5:0]    fsm_beatCounter_valueNext;
-  reg        [5:0]    fsm_beatCounter_value;
+  reg        [1:0]    fsm_beatCounter_valueNext;
+  reg        [1:0]    fsm_beatCounter_value;
   wire                fsm_beatCounter_willOverflowIfInc;
   wire                fsm_beatCounter_willOverflow;
-  wire       [5:0]    _zz_io_readDataX1;
-  wire       [5:0]    _zz_io_readDataW1;
-  wire       [5:0]    _zz_io_readDataX2;
-  wire       [5:0]    _zz_io_readDataW2;
+  wire       [1:0]    _zz_io_readDataX1;
+  wire       [1:0]    _zz_io_readDataW1;
+  wire       [1:0]    _zz_io_readDataX2;
+  wire       [1:0]    _zz_io_readDataW2;
   wire       [2:0]    _zz_io_readDataY1;
   wire       [2:0]    _zz_io_readDataY2;
   reg        [2:0]    fsm_stateReg;
@@ -57842,20 +58018,20 @@ module PingPongBuffer (
   reg [55:0] fsm_stateNext_string;
   `endif
 
-  reg [511:0] bufferX1 [0:63];
-  reg [511:0] bufferW1 [0:63];
+  reg [511:0] bufferX1 [0:3];
+  reg [511:0] bufferW1 [0:3];
   reg [1023:0] bufferY1 [0:7];
-  reg [511:0] bufferX2 [0:63];
-  reg [511:0] bufferW2 [0:63];
+  reg [511:0] bufferX2 [0:3];
+  reg [511:0] bufferW2 [0:3];
   reg [1023:0] bufferY2 [0:7];
 
-  assign _zz_bufferX1_port = (io_writeAddress % 7'h40);
-  assign _zz_bufferW1_port = (io_writeAddress % 7'h40);
-  assign _zz_bufferX2_port = (io_writeAddress % 7'h40);
-  assign _zz_bufferW2_port = (io_writeAddress % 7'h40);
+  assign _zz_bufferX1_port = (io_writeAddress % 3'b100);
+  assign _zz_bufferW1_port = (io_writeAddress % 3'b100);
+  assign _zz_bufferX2_port = (io_writeAddress % 3'b100);
+  assign _zz_bufferW2_port = (io_writeAddress % 3'b100);
   assign _zz_fsm_beatCounter_valueNext_1 = fsm_beatCounter_willIncrement;
-  assign _zz_fsm_beatCounter_valueNext = {5'd0, _zz_fsm_beatCounter_valueNext_1};
-  assign _zz_when_DataFSM_l149 = (io_writeAddress % 7'h40);
+  assign _zz_fsm_beatCounter_valueNext = {1'd0, _zz_fsm_beatCounter_valueNext_1};
+  assign _zz_when_DataFSM_l149 = (io_writeAddress % 3'b100);
   assign _zz_io_readDataX1_1 = 1'b1;
   assign _zz_io_readDataW1_1 = 1'b1;
   assign _zz_io_readDataY1_1 = 1'b1;
@@ -57991,7 +58167,7 @@ module PingPongBuffer (
     endcase
   end
 
-  assign readAddress = (io_readAddress % 7'h40);
+  assign readAddress = (io_readAddress % 3'b100);
   assign readAddressY = (io_writeAddress % 4'b1000);
   always @(*) begin
     writeEnableX1 = 1'b0;
@@ -58113,7 +58289,7 @@ module PingPongBuffer (
   assign io_writeTarget = writeTargetReg;
   assign slicedXData = io_dataIn_payload;
   assign slicedWData = io_dataIn_payload;
-  assign when_DataFSM_l103 = (io_readDone && (readAddress == 6'h3f));
+  assign when_DataFSM_l103 = (io_readDone && (readAddress == 2'b11));
   assign fsm_wantExit = 1'b0;
   always @(*) begin
     fsm_wantStart = 1'b0;
@@ -58135,22 +58311,22 @@ module PingPongBuffer (
   assign fsm_wantKill = 1'b0;
   assign fsm_beatCounter_willIncrement = 1'b0;
   assign fsm_beatCounter_willClear = 1'b0;
-  assign fsm_beatCounter_willOverflowIfInc = (fsm_beatCounter_value == 6'h3f);
+  assign fsm_beatCounter_willOverflowIfInc = (fsm_beatCounter_value == 2'b11);
   assign fsm_beatCounter_willOverflow = (fsm_beatCounter_willOverflowIfInc && fsm_beatCounter_willIncrement);
   always @(*) begin
     fsm_beatCounter_valueNext = (fsm_beatCounter_value + _zz_fsm_beatCounter_valueNext);
     if(fsm_beatCounter_willClear) begin
-      fsm_beatCounter_valueNext = 6'h0;
+      fsm_beatCounter_valueNext = 2'b00;
     end
   end
 
-  assign _zz_io_readDataX1 = (io_readAddress % 7'h40);
+  assign _zz_io_readDataX1 = (io_readAddress % 3'b100);
   assign io_readDataX1 = bufferX1_spinal_port1;
-  assign _zz_io_readDataW1 = (io_readAddress % 7'h40);
+  assign _zz_io_readDataW1 = (io_readAddress % 3'b100);
   assign io_readDataW1 = bufferW1_spinal_port1;
-  assign _zz_io_readDataX2 = (io_readAddress % 7'h40);
+  assign _zz_io_readDataX2 = (io_readAddress % 3'b100);
   assign io_readDataX2 = bufferX2_spinal_port1;
-  assign _zz_io_readDataW2 = (io_readAddress % 7'h40);
+  assign _zz_io_readDataW2 = (io_readAddress % 3'b100);
   assign io_readDataW2 = bufferW2_spinal_port1;
   assign _zz_io_readDataY1 = (io_readAddressY % 4'b1000);
   assign io_readDataY1 = bufferY1_spinal_port1;
@@ -58199,12 +58375,12 @@ module PingPongBuffer (
   assign fsm_onEntry_WORKING = ((fsm_stateNext == fsm_2_WORKING) && (fsm_stateReg != fsm_2_WORKING));
   assign fsm_onEntry_LOAD = ((fsm_stateNext == fsm_2_LOAD) && (fsm_stateReg != fsm_2_LOAD));
   assign fsm_onEntry_DONE = ((fsm_stateNext == fsm_2_DONE) && (fsm_stateReg != fsm_2_DONE));
-  assign when_DataFSM_l149 = (_zz_when_DataFSM_l149 == 6'h3f);
+  assign when_DataFSM_l149 = (_zz_when_DataFSM_l149 == 2'b11);
   always @(posedge clk or posedge reset) begin
     if(reset) begin
       readTargetReg <= 1'b0;
       writeTargetReg <= 1'b0;
-      fsm_beatCounter_value <= 6'h0;
+      fsm_beatCounter_value <= 2'b00;
       fsm_stateReg <= fsm_2_BOOT;
     end else begin
       if(when_DataFSM_l103) begin
@@ -58222,6 +58398,14 @@ module PingPongBuffer (
 
 
 endmodule
+
+//InstrFetch_4 replaced by InstrFetch
+
+//InstrFetch_3 replaced by InstrFetch
+
+//InstrFetch_2 replaced by InstrFetch
+
+//InstrFetch_1 replaced by InstrFetch
 
 module InstrFetch (
   output reg           io_axiBus_aw_valid,

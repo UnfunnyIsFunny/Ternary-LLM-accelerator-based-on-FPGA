@@ -1,7 +1,7 @@
 package gemacc.src.sim.seq
  import spinal.core._
 trait SystemConfig{
-	val num_tests = 1
+	val num_tests = 4
 	val OPCODE_WIDTH = 8
 	val HBM_ADDR_WIDTH = 40
 	val ROW_IDX_WIDTH = 16
@@ -12,20 +12,20 @@ trait SystemConfig{
 	val K_TILE = 8
 	val N_TILE = 8
 	val M_TILE = 8
-	val NUM_PE = 8
-	val N = 128
-	val K = 128
-	val M = 128
+	val NUM_PE = 4
+	val N = 32
+	val K = 32
+	val M = 32
 	val streamWidth = 512
-	val numTiles = 64
+	val numTiles = 16
 	val bufSize = 4096
 	val XdataBits = 8
 	val WdataBits = 8
 	val guardBits = 4
 	val YdataBits = 16
 	val opcodeWidth = 4
-	val NUM_TILES = 64
-	val INST_COUNT = 10913
+	val NUM_TILES = 16
+	val INST_COUNT = 237
 	val BUS_WIDTH = 512
 	val LOAD_PP = 1
 	val STORE_PP = 2
@@ -54,7 +54,7 @@ trait SystemConfig{
 	val BEATS_PER_TILE_X = 1
 	val BEATS_PER_TILE_W = 1
 	val BEATS_PER_TILE_Y = 2
-	val NUM_TILES_Y = 8
+	val NUM_TILES_Y = 4
 }
 
 case class Decode(raw: Bits)(implicit cfg: SystemConfig) {
