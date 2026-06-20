@@ -1,0 +1,86 @@
+path: "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/gemmacc/src/"
+
+config:
+  num_tests: 4
+  OPCODE_WIDTH: 8    # python byte aligned
+  HBM_ADDR_WIDTH: 40 # HBM address is 48 bits, however the first 20 bits are always 0, meaning we truncate to 40 bits to have 128 bit instruction size
+  ROW_IDX_WIDTH: 16
+  ROW_TILE_WIDTH: 8
+  COL_IDX_WIDTH: 16
+  COL_TILE_WIDTH: 8
+  PE_ADDR_WIDTH: 32
+  K_TILE: 8
+  N_TILE: 8
+  M_TILE: 8
+  NUM_PE: 8
+  N: 128
+  K: 128
+  M: 128
+  addressWidth: 48
+
+  streamWidth: 512
+  numTiles: 64
+  bufSize: 4096
+  XdataBits: 8       # 8bit fp
+  WdataBits: 8       # ternary
+  guardBits: 4
+  YdataBits: 16
+  opcodeWidth: 4
+  NUM_TILES: 64     # FOR input matrices
+  INST_COUNT: 1000   # how many instructions we hold in the buffer
+  BUS_WIDTH: 512
+  LOAD_PP: 1
+  STORE_PP: 2
+  SEND_TO_PE: 3
+  SEND_TO_PE_COL: 4
+  SEND_TO_PE_ROW: 5
+  GET_FROM_PE: 6
+  SYNC_PE: 7
+  WAIT_FINISHED: 8
+  SEND_TO_ACC: 9
+  WAIT_ACC: 10
+  END: 11
+  CLEAR_PE: 12
+  SYNC_PE_ROW: 13
+  MUL: 1
+  X: 1
+  W: 2
+  PE_SINGLE: 1
+  PE_ROW: 2
+  PE_COL: 3
+  instr_size: 20000  # Number of instruction our buffer should fit. we define this statically for simplicity, and make it 0.32 mb
+
+# Top-level variables derived from config logic
+system_parameters:
+  UNROLL_FACTOR: 8
+  PE_COLS: 8       # Inherits from NUM_PE
+  PE_ROWS: 8         # Inherits from PE_COLS
+  PP_BASE_ADDR_W: 0
+  PP_BASE_ADDR_X: 0
+  PP_BASE_ADDR_Y: 0
+
+opcodes:
+  LOAD_PP: 1
+  STORE_PP: 2
+  SEND_TO_PE: 3
+  SEND_TO_PE_COL: 4
+  SEND_TO_PE_ROW: 5
+  GET_FROM_PE: 6
+  SYNC_PE: 7
+  WAIT_FINISHED: 8
+  SEND_TO_ACC: 9
+  WAIT_ACC: 10
+  END: 11            # add end instruction that leads back to idle state
+  CLEAR_PE: 12
+  SYNC_PE_ROW: 13
+  MUL: 1
+  X: 1
+  W: 2
+
+pe_opcodes:
+  MUL: 1
+
+mode_codes:
+  X: 1
+  W: 2
+  Y: 3

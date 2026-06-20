@@ -1,6 +1,6 @@
 // Generator : SpinalHDL v1.12.3    git head : 591e64062329e5e2e2b81f4d52422948053edb97
 // Component : TopLevel
-// Git hash  : 3740b3b3c936eb9668ea78cbebbdb2cf5aec23f6
+// Git hash  : ee81d8c0b03a8d1b8df620ad2be1981f9ebd38a0
 
 `timescale 1ns/1ps
 
@@ -211,8 +211,8 @@ module TopLevel (
   reg                 ppBuf_io_dataIn_valid;
   reg        [511:0]  ppBuf_io_dataIn_payload;
   reg                 ppBuf_io_readDone;
-  wire       [1:0]    ppBuf_io_writeAddress;
-  wire       [1:0]    ppBuf_io_readAddress;
+  wire       [5:0]    ppBuf_io_writeAddress;
+  wire       [5:0]    ppBuf_io_readAddress;
   wire       [7:0]    ppBuf_io_dataType;
   wire       [2:0]    ppBuf_io_readAddressY;
   wire                ppBuf_io_writeEnableY1;
@@ -9423,8 +9423,8 @@ module TopLevel (
   wire       [15:0]   pE_127_io_outputTile_7_5;
   wire       [15:0]   pE_127_io_outputTile_7_6;
   wire       [15:0]   pE_127_io_outputTile_7_7;
-  wire       [8:0]    _zz_instBuf_port;
-  wire       [8:0]    _zz_pc_valueNext;
+  wire       [5:0]    _zz_instBuf_port;
+  wire       [5:0]    _zz_pc_valueNext;
   wire       [0:0]    _zz_pc_valueNext_1;
   wire                _zz_instBuf_port_1;
   wire                _zz_rawInst;
@@ -12868,22 +12868,22 @@ module TopLevel (
   wire       [15:0]   _zz__zz_31_1;
   wire       [2:0]    _zz__zz_32;
   wire       [15:0]   _zz__zz_32_1;
-  reg                 _zz_when_TopLevel_l844;
-  reg                 _zz_when_TopLevel_l844_1;
-  reg                 _zz_when_TopLevel_l844_2;
-  reg                 _zz_when_TopLevel_l844_3;
-  reg                 _zz_when_TopLevel_l844_4;
-  reg                 _zz_when_TopLevel_l844_5;
-  reg                 _zz_when_TopLevel_l844_6;
-  reg                 _zz_when_TopLevel_l844_7;
-  reg                 _zz_when_TopLevel_l844_8;
+  reg                 _zz_when_TopLevel_l864;
+  reg                 _zz_when_TopLevel_l864_1;
+  reg                 _zz_when_TopLevel_l864_2;
+  reg                 _zz_when_TopLevel_l864_3;
+  reg                 _zz_when_TopLevel_l864_4;
+  reg                 _zz_when_TopLevel_l864_5;
+  reg                 _zz_when_TopLevel_l864_6;
+  reg                 _zz_when_TopLevel_l864_7;
+  reg                 _zz_when_TopLevel_l864_8;
   wire       [2:0]    _zz__zz_33;
   wire       [15:0]   _zz__zz_33_1;
-  reg                 _zz_when_TopLevel_l856;
-  wire       [2:0]    _zz_when_TopLevel_l856_1;
-  wire       [39:0]   _zz_when_TopLevel_l856_2;
+  reg                 _zz_when_TopLevel_l876;
+  wire       [2:0]    _zz_when_TopLevel_l876_1;
+  wire       [39:0]   _zz_when_TopLevel_l876_2;
   reg        [1023:0] resultReg;
-  wire       [1:0]    writeAddress;
+  wire       [5:0]    writeAddress;
   wire       [2:0]    writeAddressY;
   wire                ctrl_readErrorFlag;
   wire                ctrl_writeErrorFlag;
@@ -13069,6 +13069,8 @@ module TopLevel (
   reg                 activeFetchCmdFire;
   reg                 activeFetchRspValid;
   reg        [511:0]  activeFetchRspPayload;
+  reg                 bufferedFetchRspValid;
+  reg        [511:0]  bufferedFetchRspPayload;
   reg                 ap_start;
   reg                 ap_done;
   reg                 ap_idle;
@@ -13083,15 +13085,15 @@ module TopLevel (
   reg        [31:0]   instWriteAddr;
   reg                 pc_willIncrement;
   reg                 pc_willClear;
-  reg        [8:0]    pc_valueNext;
-  reg        [8:0]    pc_value;
+  reg        [5:0]    pc_valueNext;
+  reg        [5:0]    pc_value;
   wire                pc_willOverflowIfInc;
   wire                pc_willOverflow;
   reg        [31:0]   cnt_instr_beats;
   reg        [1:0]    writeIdx;
   wire       [127:0]  rawInst;
   reg        [127:0]  currInst;
-  wire       [7:0]    switch_TopLevel_l622;
+  wire       [7:0]    switch_TopLevel_l630;
   wire       [31:0]   _zz_writeAddress;
   wire       [15:0]   _zz_hbmReadAddress;
   wire       [15:0]   _zz_hbmReadAddress_1;
@@ -13144,7 +13146,7 @@ module TopLevel (
   reg        [0:0]    cnt_BEATS_Y_value;
   wire                cnt_BEATS_Y_willOverflowIfInc;
   wire                cnt_BEATS_Y_willOverflow;
-  wire       [1:0]    cnt_buf;
+  wire       [5:0]    cnt_buf;
   wire                bufferDrained;
   reg                 firstRun;
   wire                dataStreamedToPE;
@@ -13154,7 +13156,7 @@ module TopLevel (
   reg        [1023:0] y_word;
   wire       [2:0]    target_row;
   wire       [2:0]    target_col;
-  wire                when_TopLevel_l308;
+  wire                when_TopLevel_l312;
   wire       [7:0]    x_flat_0;
   wire       [7:0]    x_flat_1;
   wire       [7:0]    x_flat_2;
@@ -14354,6 +14356,7 @@ module TopLevel (
   wire       [1023:0] array_outputs_7_5;
   wire       [1023:0] array_outputs_7_6;
   wire       [1023:0] array_outputs_7_7;
+  reg                 instrCmdSent;
   wire                fsm_wantExit;
   reg                 fsm_wantStart;
   wire                fsm_wantKill;
@@ -14401,25 +14404,24 @@ module TopLevel (
   wire       [1023:0] fsm_final_readback_bus;
   wire                isDraining;
   wire                writeEnableY;
-  wire                when_TopLevel_l932;
+  wire                when_TopLevel_l951;
   wire                io_fetchCmd_fire;
   wire                io_fetchCmd_fire_1;
   wire                io_fetchCmd_fire_2;
   wire                io_fetchCmd_fire_3;
   reg        [4:0]    fsm_stateReg;
   reg        [4:0]    fsm_stateNext;
-  wire                when_TopLevel_l562;
-  wire                when_TopLevel_l573;
-  wire                when_TopLevel_l592;
-  wire                when_TopLevel_l599;
+  wire                when_TopLevel_l567;
+  wire                when_TopLevel_l581;
+  wire                when_TopLevel_l602;
+  wire                when_TopLevel_l609;
   wire       [31:0]   _zz_activeFetchCmdValid;
   wire       [7:0]    _zz_3;
   wire       [63:0]   _zz_fsm_packVec_0;
-  wire                when_TopLevel_l726;
+  wire                when_TopLevel_l746;
   wire                io_storeCmd_fire;
-  wire                when_TopLevel_l780;
-  wire                when_TopLevel_l619;
-  wire                when_TopLevel_l791;
+  wire                when_TopLevel_l800;
+  wire                when_TopLevel_l811;
   wire       [7:0]    _zz_4;
   wire       [7:0]    _zz_5;
   wire                _zz_6;
@@ -14431,7 +14433,7 @@ module TopLevel (
   wire                _zz_12;
   wire                _zz_13;
   wire       [7:0]    _zz_14;
-  wire                when_TopLevel_l805;
+  wire                when_TopLevel_l825;
   wire       [7:0]    _zz_15;
   wire                _zz_16;
   wire                _zz_17;
@@ -14450,9 +14452,10 @@ module TopLevel (
   wire       [7:0]    _zz_30;
   wire       [7:0]    _zz_31;
   wire       [7:0]    _zz_32;
-  wire                when_TopLevel_l844;
+  wire                when_TopLevel_l864;
   wire       [7:0]    _zz_33;
-  wire                when_TopLevel_l856;
+  wire                when_TopLevel_l876;
+  wire                when_TopLevel_l702;
   wire                fsm_onExit_BOOT;
   wire                fsm_onExit_IDLE;
   wire                fsm_onExit_LOAD_INSTR;
@@ -14504,7 +14507,7 @@ module TopLevel (
   reg [119:0] fsm_stateNext_string;
   `endif
 
-  reg [127:0] instBuf [0:328];
+  reg [127:0] instBuf [0:46];
 
   assign _zz_when = _zz_14[0];
   assign _zz_when_1 = _zz_14[1];
@@ -14522,9 +14525,9 @@ module TopLevel (
   assign _zz_when_13 = _zz_24[5];
   assign _zz_when_14 = _zz_24[6];
   assign _zz_when_15 = _zz_24[7];
-  assign _zz_instBuf_port = instWriteAddr[8:0];
+  assign _zz_instBuf_port = instWriteAddr[5:0];
   assign _zz_pc_valueNext_1 = pc_willIncrement;
-  assign _zz_pc_valueNext = {8'd0, _zz_pc_valueNext_1};
+  assign _zz_pc_valueNext = {5'd0, _zz_pc_valueNext_1};
   assign _zz_writeAddress_1 = _zz_writeAddress;
   assign _zz_io_writeAddress = _zz_writeAddress;
   assign _zz_hbmReadAddress_2 = (_zz_hbmReadAddress_3 + _zz_hbmReadAddress_9);
@@ -14612,8 +14615,8 @@ module TopLevel (
   assign _zz__zz_32 = _zz__zz_32_1[2:0];
   assign _zz__zz_33_1 = _zz_hbmReadAddress;
   assign _zz__zz_33 = _zz__zz_33_1[2:0];
-  assign _zz_when_TopLevel_l856_2 = currInst[119 : 80];
-  assign _zz_when_TopLevel_l856_1 = _zz_when_TopLevel_l856_2[2:0];
+  assign _zz_when_TopLevel_l876_2 = currInst[119 : 80];
+  assign _zz_when_TopLevel_l876_1 = _zz_when_TopLevel_l876_2[2:0];
   assign _zz_rawInst = 1'b1;
   assign _zz_array_outputs_0_0 = pE_64_io_outputTile_7_4;
   assign _zz_array_outputs_0_0_1 = {pE_64_io_outputTile_7_3,{_zz_array_outputs_0_0_2,_zz_array_outputs_0_0_3}};
@@ -18246,8 +18249,8 @@ module TopLevel (
     .io_readDataW2     (ppBuf_io_readDataW2[511:0]    ), //o
     .io_readDataY1     (ppBuf_io_readDataY1[1023:0]   ), //o
     .io_readDataY2     (ppBuf_io_readDataY2[1023:0]   ), //o
-    .io_writeAddress   (ppBuf_io_writeAddress[1:0]    ), //i
-    .io_readAddress    (ppBuf_io_readAddress[1:0]     ), //i
+    .io_writeAddress   (ppBuf_io_writeAddress[5:0]    ), //i
+    .io_readAddress    (ppBuf_io_readAddress[5:0]     ), //i
     .io_dataType       (ppBuf_io_dataType[7:0]        ), //i
     .io_readAddressY   (ppBuf_io_readAddressY[2:0]    ), //i
     .io_writeAddressY  (writeAddressY[2:0]            ), //i
@@ -39691,112 +39694,112 @@ module TopLevel (
 
   always @(*) begin
     case(target_col)
-      3'b000 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_1;
-      3'b001 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_2;
-      3'b010 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_3;
-      3'b011 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_4;
-      3'b100 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_5;
-      3'b101 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_6;
-      3'b110 : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_7;
-      default : _zz_when_TopLevel_l844 = _zz_when_TopLevel_l844_8;
+      3'b000 : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_1;
+      3'b001 : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_2;
+      3'b010 : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_3;
+      3'b011 : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_4;
+      3'b100 : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_5;
+      3'b101 : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_6;
+      3'b110 : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_7;
+      default : _zz_when_TopLevel_l864 = _zz_when_TopLevel_l864_8;
     endcase
   end
 
   always @(*) begin
     case(target_row)
       3'b000 : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_0_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_0_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_0_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_0_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_0_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_0_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_0_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_0_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_0_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_0_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_0_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_0_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_0_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_0_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_0_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_0_7;
       end
       3'b001 : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_1_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_1_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_1_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_1_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_1_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_1_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_1_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_1_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_1_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_1_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_1_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_1_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_1_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_1_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_1_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_1_7;
       end
       3'b010 : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_2_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_2_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_2_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_2_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_2_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_2_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_2_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_2_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_2_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_2_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_2_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_2_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_2_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_2_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_2_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_2_7;
       end
       3'b011 : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_3_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_3_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_3_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_3_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_3_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_3_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_3_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_3_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_3_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_3_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_3_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_3_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_3_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_3_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_3_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_3_7;
       end
       3'b100 : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_4_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_4_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_4_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_4_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_4_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_4_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_4_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_4_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_4_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_4_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_4_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_4_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_4_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_4_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_4_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_4_7;
       end
       3'b101 : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_5_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_5_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_5_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_5_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_5_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_5_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_5_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_5_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_5_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_5_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_5_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_5_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_5_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_5_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_5_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_5_7;
       end
       3'b110 : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_6_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_6_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_6_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_6_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_6_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_6_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_6_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_6_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_6_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_6_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_6_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_6_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_6_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_6_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_6_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_6_7;
       end
       default : begin
-        _zz_when_TopLevel_l844_1 = array_computeDone_7_0;
-        _zz_when_TopLevel_l844_2 = array_computeDone_7_1;
-        _zz_when_TopLevel_l844_3 = array_computeDone_7_2;
-        _zz_when_TopLevel_l844_4 = array_computeDone_7_3;
-        _zz_when_TopLevel_l844_5 = array_computeDone_7_4;
-        _zz_when_TopLevel_l844_6 = array_computeDone_7_5;
-        _zz_when_TopLevel_l844_7 = array_computeDone_7_6;
-        _zz_when_TopLevel_l844_8 = array_computeDone_7_7;
+        _zz_when_TopLevel_l864_1 = array_computeDone_7_0;
+        _zz_when_TopLevel_l864_2 = array_computeDone_7_1;
+        _zz_when_TopLevel_l864_3 = array_computeDone_7_2;
+        _zz_when_TopLevel_l864_4 = array_computeDone_7_3;
+        _zz_when_TopLevel_l864_5 = array_computeDone_7_4;
+        _zz_when_TopLevel_l864_6 = array_computeDone_7_5;
+        _zz_when_TopLevel_l864_7 = array_computeDone_7_6;
+        _zz_when_TopLevel_l864_8 = array_computeDone_7_7;
       end
     endcase
   end
 
   always @(*) begin
-    case(_zz_when_TopLevel_l856_1)
-      3'b000 : _zz_when_TopLevel_l856 = pipelined_accum_done_0;
-      3'b001 : _zz_when_TopLevel_l856 = pipelined_accum_done_1;
-      3'b010 : _zz_when_TopLevel_l856 = pipelined_accum_done_2;
-      3'b011 : _zz_when_TopLevel_l856 = pipelined_accum_done_3;
-      3'b100 : _zz_when_TopLevel_l856 = pipelined_accum_done_4;
-      3'b101 : _zz_when_TopLevel_l856 = pipelined_accum_done_5;
-      3'b110 : _zz_when_TopLevel_l856 = pipelined_accum_done_6;
-      default : _zz_when_TopLevel_l856 = pipelined_accum_done_7;
+    case(_zz_when_TopLevel_l876_1)
+      3'b000 : _zz_when_TopLevel_l876 = pipelined_accum_done_0;
+      3'b001 : _zz_when_TopLevel_l876 = pipelined_accum_done_1;
+      3'b010 : _zz_when_TopLevel_l876 = pipelined_accum_done_2;
+      3'b011 : _zz_when_TopLevel_l876 = pipelined_accum_done_3;
+      3'b100 : _zz_when_TopLevel_l876 = pipelined_accum_done_4;
+      3'b101 : _zz_when_TopLevel_l876 = pipelined_accum_done_5;
+      3'b110 : _zz_when_TopLevel_l876 = pipelined_accum_done_6;
+      default : _zz_when_TopLevel_l876 = pipelined_accum_done_7;
     endcase
   end
 
@@ -39966,7 +39969,7 @@ module TopLevel (
       fsm_WAIT_READ_INSTR : begin
       end
       fsm_WRITE_INSTR : begin
-        if(when_TopLevel_l592) begin
+        if(when_TopLevel_l602) begin
           instWriteEnable = 1'b1;
         end
       end
@@ -40103,7 +40106,7 @@ module TopLevel (
   assign axi_y_bready = fetch_y_io_axiBus_b_ready;
   always @(*) begin
     fetch_x0_io_fetchCmd_valid = 1'b0;
-    if(when_TopLevel_l932) begin
+    if(when_TopLevel_l951) begin
       fetch_x0_io_fetchCmd_valid = activeFetchCmdValid;
     end else begin
       if(use_x0) begin
@@ -40114,7 +40117,7 @@ module TopLevel (
 
   always @(*) begin
     fetch_x0_io_fetchCmd_payload = 48'h0;
-    if(when_TopLevel_l932) begin
+    if(when_TopLevel_l951) begin
       fetch_x0_io_fetchCmd_payload = activeFetchCmdPayload;
     end else begin
       if(use_x0) begin
@@ -40125,7 +40128,7 @@ module TopLevel (
 
   always @(*) begin
     fetch_x1_io_fetchCmd_valid = 1'b0;
-    if(!when_TopLevel_l932) begin
+    if(!when_TopLevel_l951) begin
       if(!use_x0) begin
         if(use_x1) begin
           fetch_x1_io_fetchCmd_valid = activeFetchCmdValid;
@@ -40136,7 +40139,7 @@ module TopLevel (
 
   always @(*) begin
     fetch_x1_io_fetchCmd_payload = 48'h0;
-    if(!when_TopLevel_l932) begin
+    if(!when_TopLevel_l951) begin
       if(!use_x0) begin
         if(use_x1) begin
           fetch_x1_io_fetchCmd_payload = activeFetchCmdPayload;
@@ -40147,7 +40150,7 @@ module TopLevel (
 
   always @(*) begin
     fetch_w0_io_fetchCmd_valid = 1'b0;
-    if(!when_TopLevel_l932) begin
+    if(!when_TopLevel_l951) begin
       if(!use_x0) begin
         if(!use_x1) begin
           if(use_w0) begin
@@ -40160,7 +40163,7 @@ module TopLevel (
 
   always @(*) begin
     fetch_w0_io_fetchCmd_payload = 48'h0;
-    if(!when_TopLevel_l932) begin
+    if(!when_TopLevel_l951) begin
       if(!use_x0) begin
         if(!use_x1) begin
           if(use_w0) begin
@@ -40173,7 +40176,7 @@ module TopLevel (
 
   always @(*) begin
     fetch_w1_io_fetchCmd_valid = 1'b0;
-    if(!when_TopLevel_l932) begin
+    if(!when_TopLevel_l951) begin
       if(!use_x0) begin
         if(!use_x1) begin
           if(!use_w0) begin
@@ -40186,7 +40189,7 @@ module TopLevel (
 
   always @(*) begin
     fetch_w1_io_fetchCmd_payload = 48'h0;
-    if(!when_TopLevel_l932) begin
+    if(!when_TopLevel_l951) begin
       if(!use_x0) begin
         if(!use_x1) begin
           if(!use_w0) begin
@@ -40415,8 +40418,8 @@ module TopLevel (
       fsm_IDLE : begin
       end
       fsm_LOAD_INSTR : begin
-        if(when_TopLevel_l573) begin
-          activeFetchCmdValid = 1'b1;
+        if(when_TopLevel_l581) begin
+          activeFetchCmdValid = (! instrCmdSent);
         end
       end
       fsm_WAIT_READ_INSTR : begin
@@ -40471,7 +40474,7 @@ module TopLevel (
       fsm_IDLE : begin
       end
       fsm_LOAD_INSTR : begin
-        if(when_TopLevel_l573) begin
+        if(when_TopLevel_l581) begin
           activeFetchCmdPayload = (hbmInstrAddress + _zz_activeFetchCmdPayload);
         end
       end
@@ -40523,7 +40526,7 @@ module TopLevel (
 
   always @(*) begin
     activeFetchCmdFire = 1'b0;
-    if(when_TopLevel_l932) begin
+    if(when_TopLevel_l951) begin
       activeFetchCmdFire = io_fetchCmd_fire;
     end else begin
       if(use_x0) begin
@@ -40544,7 +40547,7 @@ module TopLevel (
 
   always @(*) begin
     activeFetchRspValid = 1'b0;
-    if(when_TopLevel_l932) begin
+    if(when_TopLevel_l951) begin
       activeFetchRspValid = fetch_x0_io_fetchRsp_valid;
     end else begin
       if(use_x0) begin
@@ -40565,7 +40568,7 @@ module TopLevel (
 
   always @(*) begin
     activeFetchRspPayload = 512'h0;
-    if(when_TopLevel_l932) begin
+    if(when_TopLevel_l951) begin
       activeFetchRspPayload = fetch_x0_io_fetchRsp_payload;
     end else begin
       if(use_x0) begin
@@ -40666,9 +40669,6 @@ module TopLevel (
       fsm_WAIT_FETCH : begin
       end
       fsm_DECODE : begin
-        if(when_TopLevel_l619) begin
-          pc_willIncrement = 1'b1;
-        end
       end
       fsm_DISTRIBUTE : begin
       end
@@ -40689,6 +40689,9 @@ module TopLevel (
       fsm_READ_CAPTURE : begin
       end
       fsm_NEXT_1 : begin
+        if(when_TopLevel_l702) begin
+          pc_willIncrement = 1'b1;
+        end
       end
       fsm_DONE : begin
       end
@@ -40750,27 +40753,27 @@ module TopLevel (
     endcase
   end
 
-  assign pc_willOverflowIfInc = (pc_value == 9'h148);
+  assign pc_willOverflowIfInc = (pc_value == 6'h2e);
   assign pc_willOverflow = (pc_willOverflowIfInc && pc_willIncrement);
   always @(*) begin
     if(pc_willOverflow) begin
-      pc_valueNext = 9'h0;
+      pc_valueNext = 6'h0;
     end else begin
       pc_valueNext = (pc_value + _zz_pc_valueNext);
     end
     if(pc_willClear) begin
-      pc_valueNext = 9'h0;
+      pc_valueNext = 6'h0;
     end
   end
 
   assign rawInst = instBuf_spinal_port1;
-  assign switch_TopLevel_l622 = currInst[127 : 120];
+  assign switch_TopLevel_l630 = currInst[127 : 120];
   assign _zz_writeAddress = currInst[79 : 48];
   assign _zz_hbmReadAddress = currInst[47 : 32];
   assign _zz_hbmReadAddress_1 = currInst[31 : 16];
   assign matrixType = currInst[15 : 8];
-  assign writeAddress = _zz_writeAddress_1[1:0];
-  assign ppBuf_io_writeAddress = _zz_io_writeAddress[1:0];
+  assign writeAddress = _zz_writeAddress_1[5:0];
+  assign ppBuf_io_writeAddress = _zz_io_writeAddress[5:0];
   assign ppBuf_io_dataType = matrixType;
   assign isX = (matrixType == 8'h01);
   assign use_x0 = (isX && (_zz_hbmReadAddress < 16'h0004));
@@ -41001,8 +41004,8 @@ module TopLevel (
     end
   end
 
-  assign cnt_buf = 2'b00;
-  assign bufferDrained = (cnt_buf == 2'b11);
+  assign cnt_buf = 6'h0;
+  assign bufferDrained = (cnt_buf == 6'h3f);
   assign dataStreamedToPE = 1'b0;
   assign dataWasReady = 1'b0;
   assign readTarget = ppBuf_io_readTarget;
@@ -41020,7 +41023,7 @@ module TopLevel (
       end
       fsm_LOAD : begin
         ppBuf_io_dataIn_valid = 1'b0;
-        if(when_TopLevel_l726) begin
+        if(when_TopLevel_l746) begin
           ppBuf_io_dataIn_valid = 1'b1;
         end
       end
@@ -41063,13 +41066,13 @@ module TopLevel (
     endcase
   end
 
-  assign ppBuf_io_readAddress = _zz_io_readAddress[1:0];
+  assign ppBuf_io_readAddress = _zz_io_readAddress[5:0];
   assign ppBuf_io_readAddressY = _zz_io_readAddressY[2:0];
   assign target_row = _zz_target_row[2:0];
   assign target_col = _zz_target_col[2:0];
-  assign when_TopLevel_l308 = (! readTarget);
+  assign when_TopLevel_l312 = (! readTarget);
   always @(*) begin
-    if(when_TopLevel_l308) begin
+    if(when_TopLevel_l312) begin
       w_word = ppBuf_io_readDataW1;
     end else begin
       w_word = ppBuf_io_readDataW2;
@@ -41077,7 +41080,7 @@ module TopLevel (
   end
 
   always @(*) begin
-    if(when_TopLevel_l308) begin
+    if(when_TopLevel_l312) begin
       x_word = ppBuf_io_readDataX1;
     end else begin
       x_word = ppBuf_io_readDataX2;
@@ -41085,7 +41088,7 @@ module TopLevel (
   end
 
   always @(*) begin
-    if(when_TopLevel_l308) begin
+    if(when_TopLevel_l312) begin
       y_word = ppBuf_io_readDataY1;
     end else begin
       y_word = ppBuf_io_readDataY2;
@@ -41376,7 +41379,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[0]) begin
@@ -41439,7 +41442,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[1]) begin
@@ -41502,7 +41505,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[2]) begin
@@ -41565,7 +41568,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[3]) begin
@@ -41628,7 +41631,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[4]) begin
@@ -41691,7 +41694,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[5]) begin
@@ -41754,7 +41757,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[6]) begin
@@ -41817,7 +41820,7 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(when_TopLevel_l791) begin
+        if(when_TopLevel_l811) begin
           case(pe_send_mode)
             2'b11 : begin
               if(_zz_4[7]) begin
@@ -41880,8 +41883,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -41947,8 +41950,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -42014,8 +42017,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -42081,8 +42084,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -42148,8 +42151,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -42215,8 +42218,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -42282,8 +42285,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -42349,8 +42352,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -42416,8 +42419,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -42483,8 +42486,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -42550,8 +42553,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -42617,8 +42620,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -42684,8 +42687,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -42751,8 +42754,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -42818,8 +42821,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -42885,8 +42888,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -42952,8 +42955,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -43019,8 +43022,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -43086,8 +43089,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -43153,8 +43156,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -43220,8 +43223,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -43287,8 +43290,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -43354,8 +43357,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -43421,8 +43424,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -43488,8 +43491,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -43555,8 +43558,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -43622,8 +43625,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -43689,8 +43692,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -43756,8 +43759,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -43823,8 +43826,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -43890,8 +43893,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -43957,8 +43960,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -44024,8 +44027,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -44091,8 +44094,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -44158,8 +44161,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -44225,8 +44228,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -44292,8 +44295,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -44359,8 +44362,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -44426,8 +44429,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -44493,8 +44496,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -44560,8 +44563,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -44627,8 +44630,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -44694,8 +44697,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -44761,8 +44764,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -44828,8 +44831,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -44895,8 +44898,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -44962,8 +44965,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -45029,8 +45032,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -45096,8 +45099,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -45163,8 +45166,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -45230,8 +45233,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -45297,8 +45300,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -45364,8 +45367,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -45431,8 +45434,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -45498,8 +45501,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -45565,8 +45568,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -45632,8 +45635,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when) begin
@@ -45699,8 +45702,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_1) begin
@@ -45766,8 +45769,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_2) begin
@@ -45833,8 +45836,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_3) begin
@@ -45900,8 +45903,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_4) begin
@@ -45967,8 +45970,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_5) begin
@@ -46034,8 +46037,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_6) begin
@@ -46101,8 +46104,8 @@ module TopLevel (
       fsm_DISTRIBUTE : begin
       end
       fsm_WAIT_DISTRIBUTE : begin
-        if(!when_TopLevel_l791) begin
-          if(when_TopLevel_l805) begin
+        if(!when_TopLevel_l811) begin
+          if(when_TopLevel_l825) begin
             case(pe_send_mode)
               2'b01 : begin
                 if(_zz_when_7) begin
@@ -55095,7 +55098,7 @@ module TopLevel (
     case(fsm_stateReg)
       fsm_IDLE : begin
         if(ap_start) begin
-          if(when_TopLevel_l562) begin
+          if(when_TopLevel_l567) begin
             fsm_stateNext = fsm_FETCH;
           end else begin
             fsm_stateNext = fsm_LOAD_INSTR;
@@ -55103,7 +55106,7 @@ module TopLevel (
         end
       end
       fsm_LOAD_INSTR : begin
-        if(when_TopLevel_l573) begin
+        if(when_TopLevel_l581) begin
           if(activeFetchRspValid) begin
             fsm_stateNext = fsm_WAIT_READ_INSTR;
           end
@@ -55115,23 +55118,23 @@ module TopLevel (
         fsm_stateNext = fsm_WRITE_INSTR;
       end
       fsm_WRITE_INSTR : begin
-        if(when_TopLevel_l599) begin
+        if(when_TopLevel_l609) begin
           fsm_stateNext = fsm_LOAD_INSTR;
         end
       end
       fsm_LOAD : begin
-        if(when_TopLevel_l726) begin
+        if(when_TopLevel_l746) begin
           if(ppBuf_io_dataIn_ready) begin
-            fsm_stateNext = fsm_FETCH;
+            fsm_stateNext = fsm_NEXT_1;
           end
         end
       end
       fsm_CLEAR : begin
-        fsm_stateNext = fsm_FETCH;
+        fsm_stateNext = fsm_NEXT_1;
       end
       fsm_STORE : begin
-        if(when_TopLevel_l780) begin
-          fsm_stateNext = fsm_FETCH;
+        if(when_TopLevel_l800) begin
+          fsm_stateNext = fsm_NEXT_1;
         end
       end
       fsm_START : begin
@@ -55143,8 +55146,9 @@ module TopLevel (
         fsm_stateNext = fsm_DECODE;
       end
       fsm_DECODE : begin
-        case(switch_TopLevel_l622)
+        case(switch_TopLevel_l630)
           8'h0 : begin
+            fsm_stateNext = fsm_NEXT_1;
           end
           8'h01 : begin
             fsm_stateNext = fsm_LOAD;
@@ -55193,34 +55197,39 @@ module TopLevel (
         fsm_stateNext = fsm_WAIT_DISTRIBUTE;
       end
       fsm_WAIT_DISTRIBUTE : begin
-        fsm_stateNext = fsm_FETCH;
+        fsm_stateNext = fsm_NEXT_1;
       end
       fsm_SYNC_PE : begin
-        fsm_stateNext = fsm_FETCH;
+        fsm_stateNext = fsm_NEXT_1;
       end
       fsm_SYNC_PE_ROW : begin
-        fsm_stateNext = fsm_FETCH;
+        fsm_stateNext = fsm_NEXT_1;
       end
       fsm_WAIT_PE : begin
-        if(when_TopLevel_l844) begin
-          fsm_stateNext = fsm_FETCH;
+        if(when_TopLevel_l864) begin
+          fsm_stateNext = fsm_NEXT_1;
         end
       end
       fsm_START_ACCUM : begin
-        fsm_stateNext = fsm_FETCH;
+        fsm_stateNext = fsm_NEXT_1;
       end
       fsm_WAIT_ACCUM : begin
-        if(when_TopLevel_l856) begin
-          fsm_stateNext = fsm_FETCH;
+        if(when_TopLevel_l876) begin
+          fsm_stateNext = fsm_NEXT_1;
         end
       end
       fsm_READ_REQUEST : begin
         fsm_stateNext = fsm_READ_CAPTURE;
       end
       fsm_READ_CAPTURE : begin
-        fsm_stateNext = fsm_FETCH;
+        fsm_stateNext = fsm_NEXT_1;
       end
       fsm_NEXT_1 : begin
+        if(when_TopLevel_l702) begin
+          fsm_stateNext = fsm_FETCH;
+        end else begin
+          fsm_stateNext = fsm_DONE;
+        end
       end
       fsm_DONE : begin
         fsm_stateNext = fsm_IDLE;
@@ -55236,18 +55245,17 @@ module TopLevel (
     end
   end
 
-  assign when_TopLevel_l562 = (! firstRun);
-  assign when_TopLevel_l573 = (cnt_instr_beats < 32'h00000053);
-  assign when_TopLevel_l592 = (instWriteAddr < 32'h00000149);
-  assign when_TopLevel_l599 = (writeIdx == 2'b11);
+  assign when_TopLevel_l567 = (! firstRun);
+  assign when_TopLevel_l581 = (cnt_instr_beats < 32'h0000000c);
+  assign when_TopLevel_l602 = (instWriteAddr < 32'h0000002f);
+  assign when_TopLevel_l609 = (writeIdx == 2'b11);
   assign _zz_activeFetchCmdValid = (isX ? 32'h00000008 : 32'h00000008);
   assign _zz_3 = ({7'd0,1'b1} <<< _zz__zz_3);
-  assign _zz_fsm_packVec_0 = activeFetchRspPayload[63 : 0];
-  assign when_TopLevel_l726 = (cnt_load_rsps == _zz_activeFetchCmdValid);
+  assign _zz_fsm_packVec_0 = bufferedFetchRspPayload[63 : 0];
+  assign when_TopLevel_l746 = (cnt_load_rsps == _zz_activeFetchCmdValid);
   assign io_storeCmd_fire = (fetch_y_io_storeCmd_valid && fetch_y_io_storeCmd_ready);
-  assign when_TopLevel_l780 = (fsm_cnt_store_rsps_value == 4'b1000);
-  assign when_TopLevel_l619 = (pc_value != 9'h148);
-  assign when_TopLevel_l791 = (matrixType == 8'h01);
+  assign when_TopLevel_l800 = (fsm_cnt_store_rsps_value == 4'b1000);
+  assign when_TopLevel_l811 = (matrixType == 8'h01);
   assign _zz_4 = ({7'd0,1'b1} <<< _zz__zz_4);
   assign _zz_5 = ({7'd0,1'b1} <<< _zz__zz_5);
   assign _zz_6 = _zz_5[0];
@@ -55259,7 +55267,7 @@ module TopLevel (
   assign _zz_12 = _zz_5[6];
   assign _zz_13 = _zz_5[7];
   assign _zz_14 = ({7'd0,1'b1} <<< _zz__zz_14);
-  assign when_TopLevel_l805 = (matrixType == 8'h02);
+  assign when_TopLevel_l825 = (matrixType == 8'h02);
   assign _zz_15 = ({7'd0,1'b1} <<< _zz__zz_15);
   assign _zz_16 = _zz_15[0];
   assign _zz_17 = _zz_15[1];
@@ -55278,9 +55286,10 @@ module TopLevel (
   assign _zz_30 = ({7'd0,1'b1} <<< _zz__zz_30);
   assign _zz_31 = ({7'd0,1'b1} <<< _zz__zz_31);
   assign _zz_32 = ({7'd0,1'b1} <<< _zz__zz_32);
-  assign when_TopLevel_l844 = _zz_when_TopLevel_l844;
+  assign when_TopLevel_l864 = _zz_when_TopLevel_l864;
   assign _zz_33 = ({7'd0,1'b1} <<< _zz__zz_33);
-  assign when_TopLevel_l856 = _zz_when_TopLevel_l856;
+  assign when_TopLevel_l876 = _zz_when_TopLevel_l876;
+  assign when_TopLevel_l702 = (pc_value != 6'h2e);
   assign fsm_onExit_BOOT = ((fsm_stateNext != fsm_BOOT) && (fsm_stateReg == fsm_BOOT));
   assign fsm_onExit_IDLE = ((fsm_stateNext != fsm_IDLE) && (fsm_stateReg == fsm_IDLE));
   assign fsm_onExit_LOAD_INSTR = ((fsm_stateNext != fsm_LOAD_INSTR) && (fsm_stateReg == fsm_LOAD_INSTR));
@@ -55327,13 +55336,14 @@ module TopLevel (
   assign fsm_onEntry_READ_CAPTURE = ((fsm_stateNext == fsm_READ_CAPTURE) && (fsm_stateReg != fsm_READ_CAPTURE));
   assign fsm_onEntry_NEXT_1 = ((fsm_stateNext == fsm_NEXT_1) && (fsm_stateReg != fsm_NEXT_1));
   assign fsm_onEntry_DONE = ((fsm_stateNext == fsm_DONE) && (fsm_stateReg != fsm_DONE));
-  assign when_TopLevel_l932 = (fsm_stateReg == fsm_LOAD_INSTR);
+  assign when_TopLevel_l951 = (fsm_stateReg == fsm_LOAD_INSTR);
   always @(posedge clk or posedge reset) begin
     if(reset) begin
       ctrl_writeJoinEvent_translated_haltWhen_rValid <= 1'b0;
       io_s_axi_control_ar_rValid <= 1'b0;
+      bufferedFetchRspValid <= 1'b0;
       instWriteAddr <= 32'h0;
-      pc_value <= 9'h0;
+      pc_value <= 6'h0;
       cnt_instr_beats <= 32'h0;
       writeIdx <= 2'b00;
       hbmBaseAddressX_reg <= 48'h0;
@@ -55426,6 +55436,7 @@ module TopLevel (
       cnt_load_cmds <= 32'h0;
       cnt_load_rsps <= 32'h0;
       pe_send_mode <= 2'b01;
+      instrCmdSent <= 1'b0;
       fsm_cnt_store_cmds_value <= 4'b0000;
       fsm_cnt_store_rsps_value <= 4'b0000;
       fsm_stateReg <= fsm_BOOT;
@@ -55442,6 +55453,7 @@ module TopLevel (
       if(ctrl_readDataStage_fire) begin
         io_s_axi_control_ar_rValid <= 1'b0;
       end
+      bufferedFetchRspValid <= activeFetchRspValid;
       pc_value <= pc_valueNext;
       hbmBaseAddressX_reg <= hbmBaseAddressX_64[47:0];
       hbmBaseAddressW_reg <= hbmBaseAddressW_64[47:0];
@@ -55575,13 +55587,16 @@ module TopLevel (
       case(fsm_stateReg)
         fsm_IDLE : begin
           if(ap_start) begin
-            if(!when_TopLevel_l562) begin
+            if(!when_TopLevel_l567) begin
               firstRun <= 1'b0;
             end
           end
         end
         fsm_LOAD_INSTR : begin
-          if(when_TopLevel_l573) begin
+          if(when_TopLevel_l581) begin
+            if(activeFetchCmdFire) begin
+              instrCmdSent <= 1'b1;
+            end
             if(activeFetchRspValid) begin
               writeIdx <= 2'b00;
             end
@@ -55590,11 +55605,11 @@ module TopLevel (
         fsm_WAIT_READ_INSTR : begin
         end
         fsm_WRITE_INSTR : begin
-          if(when_TopLevel_l592) begin
+          if(when_TopLevel_l602) begin
             instWriteAddr <= (instWriteAddr + 32'h00000001);
           end
           writeIdx <= (writeIdx + 2'b01);
-          if(when_TopLevel_l599) begin
+          if(when_TopLevel_l609) begin
             cnt_instr_beats <= (cnt_instr_beats + 32'h00000001);
           end
         end
@@ -55602,7 +55617,7 @@ module TopLevel (
           if(activeFetchCmdFire) begin
             cnt_load_cmds <= (cnt_load_cmds + 32'h00000001);
           end
-          if(activeFetchRspValid) begin
+          if(bufferedFetchRspValid) begin
             cnt_load_rsps <= (cnt_load_rsps + 32'h00000001);
           end
         end
@@ -55617,7 +55632,7 @@ module TopLevel (
         fsm_WAIT_FETCH : begin
         end
         fsm_DECODE : begin
-          case(switch_TopLevel_l622)
+          case(switch_TopLevel_l630)
             8'h0 : begin
             end
             8'h01 : begin
@@ -55678,6 +55693,9 @@ module TopLevel (
         default : begin
         end
       endcase
+      if(fsm_onEntry_LOAD_INSTR) begin
+        instrCmdSent <= 1'b0;
+      end
       if(fsm_onEntry_LOAD) begin
         cnt_load_cmds <= 32'h0;
         cnt_load_rsps <= 32'h0;
@@ -55693,6 +55711,7 @@ module TopLevel (
       io_s_axi_control_ar_rData_addr <= s_axi_control_araddr;
       io_s_axi_control_ar_rData_prot <= s_axi_control_arprot;
     end
+    bufferedFetchRspPayload <= activeFetchRspPayload;
     currInst <= rawInst;
     hbmInstrAddress <= hbmInstrAddress_64[47:0];
     w_tile_tree_0_0_0 <= w_flat_0;
@@ -56231,7 +56250,7 @@ module TopLevel (
       fsm_IDLE : begin
       end
       fsm_LOAD_INSTR : begin
-        if(when_TopLevel_l573) begin
+        if(when_TopLevel_l581) begin
           if(activeFetchRspValid) begin
             axiReadData <= activeFetchRspPayload;
           end
@@ -56242,7 +56261,7 @@ module TopLevel (
       fsm_WRITE_INSTR : begin
       end
       fsm_LOAD : begin
-        if(activeFetchRspValid) begin
+        if(bufferedFetchRspValid) begin
           if(_zz_3[0]) begin
             fsm_packVec_0 <= _zz_fsm_packVec_0;
           end
@@ -56774,22 +56793,22 @@ module PE (
 
   wire       [2:0]    _zz_k_cnt_valueNext;
   wire       [0:0]    _zz_k_cnt_valueNext_1;
-  reg        [7:0]    _zz__zz_computedTile_0_0;
-  reg        [7:0]    _zz__zz_computedTile_0_0_1;
-  reg        [7:0]    _zz__zz_computedTile_0_1;
-  reg        [7:0]    _zz__zz_computedTile_0_2;
-  reg        [7:0]    _zz__zz_computedTile_0_3;
-  reg        [7:0]    _zz__zz_computedTile_0_4;
-  reg        [7:0]    _zz__zz_computedTile_0_5;
-  reg        [7:0]    _zz__zz_computedTile_0_6;
-  reg        [7:0]    _zz__zz_computedTile_0_7;
-  reg        [7:0]    _zz__zz_computedTile_1_0;
-  reg        [7:0]    _zz__zz_computedTile_2_0;
-  reg        [7:0]    _zz__zz_computedTile_3_0;
-  reg        [7:0]    _zz__zz_computedTile_4_0;
-  reg        [7:0]    _zz__zz_computedTile_5_0;
-  reg        [7:0]    _zz__zz_computedTile_6_0;
-  reg        [7:0]    _zz__zz_computedTile_7_0;
+  reg        [7:0]    _zz__zz_x_selected_0;
+  reg        [7:0]    _zz__zz_x_selected_1;
+  reg        [7:0]    _zz__zz_x_selected_2;
+  reg        [7:0]    _zz__zz_x_selected_3;
+  reg        [7:0]    _zz__zz_x_selected_4;
+  reg        [7:0]    _zz__zz_x_selected_5;
+  reg        [7:0]    _zz__zz_x_selected_6;
+  reg        [7:0]    _zz__zz_x_selected_7;
+  reg        [7:0]    _zz__zz_w_selected_0;
+  reg        [7:0]    _zz__zz_w_selected_1;
+  reg        [7:0]    _zz__zz_w_selected_2;
+  reg        [7:0]    _zz__zz_w_selected_3;
+  reg        [7:0]    _zz__zz_w_selected_4;
+  reg        [7:0]    _zz__zz_w_selected_5;
+  reg        [7:0]    _zz__zz_w_selected_6;
+  reg        [7:0]    _zz__zz_w_selected_7;
   reg        [15:0]   computedTile_0_0;
   reg        [15:0]   computedTile_0_1;
   reg        [15:0]   computedTile_0_2;
@@ -57056,234 +57075,256 @@ module PE (
   wire                k_cnt_willOverflowIfInc;
   wire                k_cnt_willOverflow;
   reg                 isComputing;
-  wire       [7:0]    _zz_computedTile_0_0;
-  wire       [7:0]    _zz_computedTile_0_0_1;
-  wire       [7:0]    _zz_computedTile_0_1;
-  wire       [7:0]    _zz_computedTile_0_2;
-  wire       [7:0]    _zz_computedTile_0_3;
-  wire       [7:0]    _zz_computedTile_0_4;
-  wire       [7:0]    _zz_computedTile_0_5;
-  wire       [7:0]    _zz_computedTile_0_6;
-  wire       [7:0]    _zz_computedTile_0_7;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_0_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_1_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_2_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_3_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_4_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_5_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_6_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_0_7_1;
-  wire       [7:0]    _zz_computedTile_1_0;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_0_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_3;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_4;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_5;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_6;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_1_7;
-  wire       [7:0]    _zz_computedTile_2_0;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_0_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_3;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_4;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_5;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_6;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_2_7;
-  wire       [7:0]    _zz_computedTile_3_0;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_0_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_3;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_4;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_5;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_6;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_3_7;
-  wire       [7:0]    _zz_computedTile_4_0;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_0_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_3;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_4;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_5;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_6;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_4_7;
-  wire       [7:0]    _zz_computedTile_5_0;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_0_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_3;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_4;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_5;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_6;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_5_7;
-  wire       [7:0]    _zz_computedTile_6_0;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_0_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_3;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_4;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_5;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_6;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_6_7;
-  wire       [7:0]    _zz_computedTile_7_0;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_0_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_1;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_2;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_3;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_4;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_5;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_6;
-  (* use_dsp = "yes" *) wire       [15:0]   _zz_computedTile_7_7;
+  wire       [7:0]    x_selected_0;
+  wire       [7:0]    x_selected_1;
+  wire       [7:0]    x_selected_2;
+  wire       [7:0]    x_selected_3;
+  wire       [7:0]    x_selected_4;
+  wire       [7:0]    x_selected_5;
+  wire       [7:0]    x_selected_6;
+  wire       [7:0]    x_selected_7;
+  wire       [7:0]    w_selected_0;
+  wire       [7:0]    w_selected_1;
+  wire       [7:0]    w_selected_2;
+  wire       [7:0]    w_selected_3;
+  wire       [7:0]    w_selected_4;
+  wire       [7:0]    w_selected_5;
+  wire       [7:0]    w_selected_6;
+  wire       [7:0]    w_selected_7;
+  reg        [7:0]    _zz_x_selected_0;
+  reg        [7:0]    _zz_x_selected_1;
+  reg        [7:0]    _zz_x_selected_2;
+  reg        [7:0]    _zz_x_selected_3;
+  reg        [7:0]    _zz_x_selected_4;
+  reg        [7:0]    _zz_x_selected_5;
+  reg        [7:0]    _zz_x_selected_6;
+  reg        [7:0]    _zz_x_selected_7;
+  reg        [7:0]    _zz_w_selected_0;
+  reg        [7:0]    _zz_w_selected_1;
+  reg        [7:0]    _zz_w_selected_2;
+  reg        [7:0]    _zz_w_selected_3;
+  reg        [7:0]    _zz_w_selected_4;
+  reg        [7:0]    _zz_w_selected_5;
+  reg        [7:0]    _zz_w_selected_6;
+  reg        [7:0]    _zz_w_selected_7;
+  reg                 math_valid_stage1;
+  reg                 math_valid_stage2;
+  reg                 is_first_k_stage1;
+  reg                 is_first_k_stage2;
+  reg                 is_last_k_stage1;
+  reg                 is_last_k_stage2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_0_7;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_1_7;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_2_7;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_3_7;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_4_7;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_5_7;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_6_7;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_0;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_1;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_2;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_3;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_4;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_5;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_6;
+  (* use_dsp = "yes" *) reg        [15:0]   _zz_computedTile_7_7;
 
   assign _zz_k_cnt_valueNext_1 = k_cnt_willIncrement;
   assign _zz_k_cnt_valueNext = {2'd0, _zz_k_cnt_valueNext_1};
   always @(*) begin
     case(k_cnt_value)
       3'b000 : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_0;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_0_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_0_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_0_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_0_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_0_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_0_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_0_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_0_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_0;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_0;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_0;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_0;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_0;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_0;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_0;
+        _zz__zz_x_selected_0 = x_tile_reg_0_0;
+        _zz__zz_x_selected_1 = x_tile_reg_1_0;
+        _zz__zz_x_selected_2 = x_tile_reg_2_0;
+        _zz__zz_x_selected_3 = x_tile_reg_3_0;
+        _zz__zz_x_selected_4 = x_tile_reg_4_0;
+        _zz__zz_x_selected_5 = x_tile_reg_5_0;
+        _zz__zz_x_selected_6 = x_tile_reg_6_0;
+        _zz__zz_x_selected_7 = x_tile_reg_7_0;
+        _zz__zz_w_selected_0 = w_tile_reg_0_0;
+        _zz__zz_w_selected_1 = w_tile_reg_0_1;
+        _zz__zz_w_selected_2 = w_tile_reg_0_2;
+        _zz__zz_w_selected_3 = w_tile_reg_0_3;
+        _zz__zz_w_selected_4 = w_tile_reg_0_4;
+        _zz__zz_w_selected_5 = w_tile_reg_0_5;
+        _zz__zz_w_selected_6 = w_tile_reg_0_6;
+        _zz__zz_w_selected_7 = w_tile_reg_0_7;
       end
       3'b001 : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_1;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_1_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_1_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_1_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_1_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_1_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_1_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_1_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_1_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_1;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_1;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_1;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_1;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_1;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_1;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_1;
+        _zz__zz_x_selected_0 = x_tile_reg_0_1;
+        _zz__zz_x_selected_1 = x_tile_reg_1_1;
+        _zz__zz_x_selected_2 = x_tile_reg_2_1;
+        _zz__zz_x_selected_3 = x_tile_reg_3_1;
+        _zz__zz_x_selected_4 = x_tile_reg_4_1;
+        _zz__zz_x_selected_5 = x_tile_reg_5_1;
+        _zz__zz_x_selected_6 = x_tile_reg_6_1;
+        _zz__zz_x_selected_7 = x_tile_reg_7_1;
+        _zz__zz_w_selected_0 = w_tile_reg_1_0;
+        _zz__zz_w_selected_1 = w_tile_reg_1_1;
+        _zz__zz_w_selected_2 = w_tile_reg_1_2;
+        _zz__zz_w_selected_3 = w_tile_reg_1_3;
+        _zz__zz_w_selected_4 = w_tile_reg_1_4;
+        _zz__zz_w_selected_5 = w_tile_reg_1_5;
+        _zz__zz_w_selected_6 = w_tile_reg_1_6;
+        _zz__zz_w_selected_7 = w_tile_reg_1_7;
       end
       3'b010 : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_2;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_2_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_2_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_2_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_2_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_2_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_2_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_2_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_2_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_2;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_2;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_2;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_2;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_2;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_2;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_2;
+        _zz__zz_x_selected_0 = x_tile_reg_0_2;
+        _zz__zz_x_selected_1 = x_tile_reg_1_2;
+        _zz__zz_x_selected_2 = x_tile_reg_2_2;
+        _zz__zz_x_selected_3 = x_tile_reg_3_2;
+        _zz__zz_x_selected_4 = x_tile_reg_4_2;
+        _zz__zz_x_selected_5 = x_tile_reg_5_2;
+        _zz__zz_x_selected_6 = x_tile_reg_6_2;
+        _zz__zz_x_selected_7 = x_tile_reg_7_2;
+        _zz__zz_w_selected_0 = w_tile_reg_2_0;
+        _zz__zz_w_selected_1 = w_tile_reg_2_1;
+        _zz__zz_w_selected_2 = w_tile_reg_2_2;
+        _zz__zz_w_selected_3 = w_tile_reg_2_3;
+        _zz__zz_w_selected_4 = w_tile_reg_2_4;
+        _zz__zz_w_selected_5 = w_tile_reg_2_5;
+        _zz__zz_w_selected_6 = w_tile_reg_2_6;
+        _zz__zz_w_selected_7 = w_tile_reg_2_7;
       end
       3'b011 : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_3;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_3_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_3_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_3_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_3_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_3_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_3_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_3_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_3_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_3;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_3;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_3;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_3;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_3;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_3;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_3;
+        _zz__zz_x_selected_0 = x_tile_reg_0_3;
+        _zz__zz_x_selected_1 = x_tile_reg_1_3;
+        _zz__zz_x_selected_2 = x_tile_reg_2_3;
+        _zz__zz_x_selected_3 = x_tile_reg_3_3;
+        _zz__zz_x_selected_4 = x_tile_reg_4_3;
+        _zz__zz_x_selected_5 = x_tile_reg_5_3;
+        _zz__zz_x_selected_6 = x_tile_reg_6_3;
+        _zz__zz_x_selected_7 = x_tile_reg_7_3;
+        _zz__zz_w_selected_0 = w_tile_reg_3_0;
+        _zz__zz_w_selected_1 = w_tile_reg_3_1;
+        _zz__zz_w_selected_2 = w_tile_reg_3_2;
+        _zz__zz_w_selected_3 = w_tile_reg_3_3;
+        _zz__zz_w_selected_4 = w_tile_reg_3_4;
+        _zz__zz_w_selected_5 = w_tile_reg_3_5;
+        _zz__zz_w_selected_6 = w_tile_reg_3_6;
+        _zz__zz_w_selected_7 = w_tile_reg_3_7;
       end
       3'b100 : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_4;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_4_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_4_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_4_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_4_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_4_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_4_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_4_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_4_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_4;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_4;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_4;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_4;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_4;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_4;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_4;
+        _zz__zz_x_selected_0 = x_tile_reg_0_4;
+        _zz__zz_x_selected_1 = x_tile_reg_1_4;
+        _zz__zz_x_selected_2 = x_tile_reg_2_4;
+        _zz__zz_x_selected_3 = x_tile_reg_3_4;
+        _zz__zz_x_selected_4 = x_tile_reg_4_4;
+        _zz__zz_x_selected_5 = x_tile_reg_5_4;
+        _zz__zz_x_selected_6 = x_tile_reg_6_4;
+        _zz__zz_x_selected_7 = x_tile_reg_7_4;
+        _zz__zz_w_selected_0 = w_tile_reg_4_0;
+        _zz__zz_w_selected_1 = w_tile_reg_4_1;
+        _zz__zz_w_selected_2 = w_tile_reg_4_2;
+        _zz__zz_w_selected_3 = w_tile_reg_4_3;
+        _zz__zz_w_selected_4 = w_tile_reg_4_4;
+        _zz__zz_w_selected_5 = w_tile_reg_4_5;
+        _zz__zz_w_selected_6 = w_tile_reg_4_6;
+        _zz__zz_w_selected_7 = w_tile_reg_4_7;
       end
       3'b101 : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_5;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_5_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_5_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_5_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_5_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_5_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_5_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_5_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_5_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_5;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_5;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_5;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_5;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_5;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_5;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_5;
+        _zz__zz_x_selected_0 = x_tile_reg_0_5;
+        _zz__zz_x_selected_1 = x_tile_reg_1_5;
+        _zz__zz_x_selected_2 = x_tile_reg_2_5;
+        _zz__zz_x_selected_3 = x_tile_reg_3_5;
+        _zz__zz_x_selected_4 = x_tile_reg_4_5;
+        _zz__zz_x_selected_5 = x_tile_reg_5_5;
+        _zz__zz_x_selected_6 = x_tile_reg_6_5;
+        _zz__zz_x_selected_7 = x_tile_reg_7_5;
+        _zz__zz_w_selected_0 = w_tile_reg_5_0;
+        _zz__zz_w_selected_1 = w_tile_reg_5_1;
+        _zz__zz_w_selected_2 = w_tile_reg_5_2;
+        _zz__zz_w_selected_3 = w_tile_reg_5_3;
+        _zz__zz_w_selected_4 = w_tile_reg_5_4;
+        _zz__zz_w_selected_5 = w_tile_reg_5_5;
+        _zz__zz_w_selected_6 = w_tile_reg_5_6;
+        _zz__zz_w_selected_7 = w_tile_reg_5_7;
       end
       3'b110 : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_6;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_6_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_6_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_6_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_6_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_6_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_6_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_6_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_6_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_6;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_6;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_6;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_6;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_6;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_6;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_6;
+        _zz__zz_x_selected_0 = x_tile_reg_0_6;
+        _zz__zz_x_selected_1 = x_tile_reg_1_6;
+        _zz__zz_x_selected_2 = x_tile_reg_2_6;
+        _zz__zz_x_selected_3 = x_tile_reg_3_6;
+        _zz__zz_x_selected_4 = x_tile_reg_4_6;
+        _zz__zz_x_selected_5 = x_tile_reg_5_6;
+        _zz__zz_x_selected_6 = x_tile_reg_6_6;
+        _zz__zz_x_selected_7 = x_tile_reg_7_6;
+        _zz__zz_w_selected_0 = w_tile_reg_6_0;
+        _zz__zz_w_selected_1 = w_tile_reg_6_1;
+        _zz__zz_w_selected_2 = w_tile_reg_6_2;
+        _zz__zz_w_selected_3 = w_tile_reg_6_3;
+        _zz__zz_w_selected_4 = w_tile_reg_6_4;
+        _zz__zz_w_selected_5 = w_tile_reg_6_5;
+        _zz__zz_w_selected_6 = w_tile_reg_6_6;
+        _zz__zz_w_selected_7 = w_tile_reg_6_7;
       end
       default : begin
-        _zz__zz_computedTile_0_0 = x_tile_reg_0_7;
-        _zz__zz_computedTile_0_0_1 = w_tile_reg_7_0;
-        _zz__zz_computedTile_0_1 = w_tile_reg_7_1;
-        _zz__zz_computedTile_0_2 = w_tile_reg_7_2;
-        _zz__zz_computedTile_0_3 = w_tile_reg_7_3;
-        _zz__zz_computedTile_0_4 = w_tile_reg_7_4;
-        _zz__zz_computedTile_0_5 = w_tile_reg_7_5;
-        _zz__zz_computedTile_0_6 = w_tile_reg_7_6;
-        _zz__zz_computedTile_0_7 = w_tile_reg_7_7;
-        _zz__zz_computedTile_1_0 = x_tile_reg_1_7;
-        _zz__zz_computedTile_2_0 = x_tile_reg_2_7;
-        _zz__zz_computedTile_3_0 = x_tile_reg_3_7;
-        _zz__zz_computedTile_4_0 = x_tile_reg_4_7;
-        _zz__zz_computedTile_5_0 = x_tile_reg_5_7;
-        _zz__zz_computedTile_6_0 = x_tile_reg_6_7;
-        _zz__zz_computedTile_7_0 = x_tile_reg_7_7;
+        _zz__zz_x_selected_0 = x_tile_reg_0_7;
+        _zz__zz_x_selected_1 = x_tile_reg_1_7;
+        _zz__zz_x_selected_2 = x_tile_reg_2_7;
+        _zz__zz_x_selected_3 = x_tile_reg_3_7;
+        _zz__zz_x_selected_4 = x_tile_reg_4_7;
+        _zz__zz_x_selected_5 = x_tile_reg_5_7;
+        _zz__zz_x_selected_6 = x_tile_reg_6_7;
+        _zz__zz_x_selected_7 = x_tile_reg_7_7;
+        _zz__zz_w_selected_0 = w_tile_reg_7_0;
+        _zz__zz_w_selected_1 = w_tile_reg_7_1;
+        _zz__zz_w_selected_2 = w_tile_reg_7_2;
+        _zz__zz_w_selected_3 = w_tile_reg_7_3;
+        _zz__zz_w_selected_4 = w_tile_reg_7_4;
+        _zz__zz_w_selected_5 = w_tile_reg_7_5;
+        _zz__zz_w_selected_6 = w_tile_reg_7_6;
+        _zz__zz_w_selected_7 = w_tile_reg_7_7;
       end
     endcase
   end
@@ -57456,86 +57497,22 @@ module PE (
     end
   end
 
-  assign _zz_computedTile_0_0 = _zz__zz_computedTile_0_0;
-  assign _zz_computedTile_0_0_1 = _zz__zz_computedTile_0_0_1;
-  assign _zz_computedTile_0_1 = _zz__zz_computedTile_0_1;
-  assign _zz_computedTile_0_2 = _zz__zz_computedTile_0_2;
-  assign _zz_computedTile_0_3 = _zz__zz_computedTile_0_3;
-  assign _zz_computedTile_0_4 = _zz__zz_computedTile_0_4;
-  assign _zz_computedTile_0_5 = _zz__zz_computedTile_0_5;
-  assign _zz_computedTile_0_6 = _zz__zz_computedTile_0_6;
-  assign _zz_computedTile_0_7 = _zz__zz_computedTile_0_7;
-  assign _zz_computedTile_0_0_2 = (_zz_computedTile_0_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_0_1_1 = (_zz_computedTile_0_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_0_2_1 = (_zz_computedTile_0_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_0_3_1 = (_zz_computedTile_0_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_0_4_1 = (_zz_computedTile_0_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_0_5_1 = (_zz_computedTile_0_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_0_6_1 = (_zz_computedTile_0_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_0_7_1 = (_zz_computedTile_0_0 * _zz_computedTile_0_7);
-  assign _zz_computedTile_1_0 = _zz__zz_computedTile_1_0;
-  assign _zz_computedTile_1_0_1 = (_zz_computedTile_1_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_1_1 = (_zz_computedTile_1_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_1_2 = (_zz_computedTile_1_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_1_3 = (_zz_computedTile_1_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_1_4 = (_zz_computedTile_1_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_1_5 = (_zz_computedTile_1_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_1_6 = (_zz_computedTile_1_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_1_7 = (_zz_computedTile_1_0 * _zz_computedTile_0_7);
-  assign _zz_computedTile_2_0 = _zz__zz_computedTile_2_0;
-  assign _zz_computedTile_2_0_1 = (_zz_computedTile_2_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_2_1 = (_zz_computedTile_2_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_2_2 = (_zz_computedTile_2_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_2_3 = (_zz_computedTile_2_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_2_4 = (_zz_computedTile_2_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_2_5 = (_zz_computedTile_2_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_2_6 = (_zz_computedTile_2_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_2_7 = (_zz_computedTile_2_0 * _zz_computedTile_0_7);
-  assign _zz_computedTile_3_0 = _zz__zz_computedTile_3_0;
-  assign _zz_computedTile_3_0_1 = (_zz_computedTile_3_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_3_1 = (_zz_computedTile_3_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_3_2 = (_zz_computedTile_3_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_3_3 = (_zz_computedTile_3_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_3_4 = (_zz_computedTile_3_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_3_5 = (_zz_computedTile_3_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_3_6 = (_zz_computedTile_3_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_3_7 = (_zz_computedTile_3_0 * _zz_computedTile_0_7);
-  assign _zz_computedTile_4_0 = _zz__zz_computedTile_4_0;
-  assign _zz_computedTile_4_0_1 = (_zz_computedTile_4_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_4_1 = (_zz_computedTile_4_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_4_2 = (_zz_computedTile_4_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_4_3 = (_zz_computedTile_4_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_4_4 = (_zz_computedTile_4_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_4_5 = (_zz_computedTile_4_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_4_6 = (_zz_computedTile_4_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_4_7 = (_zz_computedTile_4_0 * _zz_computedTile_0_7);
-  assign _zz_computedTile_5_0 = _zz__zz_computedTile_5_0;
-  assign _zz_computedTile_5_0_1 = (_zz_computedTile_5_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_5_1 = (_zz_computedTile_5_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_5_2 = (_zz_computedTile_5_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_5_3 = (_zz_computedTile_5_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_5_4 = (_zz_computedTile_5_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_5_5 = (_zz_computedTile_5_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_5_6 = (_zz_computedTile_5_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_5_7 = (_zz_computedTile_5_0 * _zz_computedTile_0_7);
-  assign _zz_computedTile_6_0 = _zz__zz_computedTile_6_0;
-  assign _zz_computedTile_6_0_1 = (_zz_computedTile_6_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_6_1 = (_zz_computedTile_6_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_6_2 = (_zz_computedTile_6_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_6_3 = (_zz_computedTile_6_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_6_4 = (_zz_computedTile_6_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_6_5 = (_zz_computedTile_6_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_6_6 = (_zz_computedTile_6_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_6_7 = (_zz_computedTile_6_0 * _zz_computedTile_0_7);
-  assign _zz_computedTile_7_0 = _zz__zz_computedTile_7_0;
-  assign _zz_computedTile_7_0_1 = (_zz_computedTile_7_0 * _zz_computedTile_0_0_1);
-  assign _zz_computedTile_7_1 = (_zz_computedTile_7_0 * _zz_computedTile_0_1);
-  assign _zz_computedTile_7_2 = (_zz_computedTile_7_0 * _zz_computedTile_0_2);
-  assign _zz_computedTile_7_3 = (_zz_computedTile_7_0 * _zz_computedTile_0_3);
-  assign _zz_computedTile_7_4 = (_zz_computedTile_7_0 * _zz_computedTile_0_4);
-  assign _zz_computedTile_7_5 = (_zz_computedTile_7_0 * _zz_computedTile_0_5);
-  assign _zz_computedTile_7_6 = (_zz_computedTile_7_0 * _zz_computedTile_0_6);
-  assign _zz_computedTile_7_7 = (_zz_computedTile_7_0 * _zz_computedTile_0_7);
+  assign x_selected_0 = _zz_x_selected_0;
+  assign x_selected_1 = _zz_x_selected_1;
+  assign x_selected_2 = _zz_x_selected_2;
+  assign x_selected_3 = _zz_x_selected_3;
+  assign x_selected_4 = _zz_x_selected_4;
+  assign x_selected_5 = _zz_x_selected_5;
+  assign x_selected_6 = _zz_x_selected_6;
+  assign x_selected_7 = _zz_x_selected_7;
+  assign w_selected_0 = _zz_w_selected_0;
+  assign w_selected_1 = _zz_w_selected_1;
+  assign w_selected_2 = _zz_w_selected_2;
+  assign w_selected_3 = _zz_w_selected_3;
+  assign w_selected_4 = _zz_w_selected_4;
+  assign w_selected_5 = _zz_w_selected_5;
+  assign w_selected_6 = _zz_w_selected_6;
+  assign w_selected_7 = _zz_w_selected_7;
   always @(posedge clk or posedge reset) begin
     if(reset) begin
       computeDone <= 1'b0;
@@ -57543,6 +57520,12 @@ module PE (
       io_streamX_regNext <= 1'b0;
       k_cnt_value <= 3'b000;
       isComputing <= 1'b0;
+      math_valid_stage1 <= 1'b0;
+      math_valid_stage2 <= 1'b0;
+      is_first_k_stage1 <= 1'b0;
+      is_first_k_stage2 <= 1'b0;
+      is_last_k_stage1 <= 1'b0;
+      is_last_k_stage2 <= 1'b0;
     end else begin
       io_streamX_regNext <= io_streamX;
       if(io_streamX) begin
@@ -57571,8 +57554,16 @@ module PE (
       if(isComputing) begin
         if(k_cnt_willOverflowIfInc) begin
           isComputing <= 1'b0;
-          computeDone <= 1'b1;
         end
+      end
+      math_valid_stage1 <= isComputing;
+      math_valid_stage2 <= math_valid_stage1;
+      is_first_k_stage1 <= (isComputing && (k_cnt_value == 3'b000));
+      is_first_k_stage2 <= is_first_k_stage1;
+      is_last_k_stage1 <= (isComputing && k_cnt_willOverflowIfInc);
+      is_last_k_stage2 <= is_last_k_stage1;
+      if(is_last_k_stage2) begin
+        computeDone <= 1'b1;
       end
     end
   end
@@ -57842,70 +57833,276 @@ module PE (
       computedTile_7_6 <= 16'h0;
       computedTile_7_7 <= 16'h0;
     end
-    if(isComputing) begin
-      computedTile_0_0 <= (computedTile_0_0 + _zz_computedTile_0_0_2);
-      computedTile_0_1 <= (computedTile_0_1 + _zz_computedTile_0_1_1);
-      computedTile_0_2 <= (computedTile_0_2 + _zz_computedTile_0_2_1);
-      computedTile_0_3 <= (computedTile_0_3 + _zz_computedTile_0_3_1);
-      computedTile_0_4 <= (computedTile_0_4 + _zz_computedTile_0_4_1);
-      computedTile_0_5 <= (computedTile_0_5 + _zz_computedTile_0_5_1);
-      computedTile_0_6 <= (computedTile_0_6 + _zz_computedTile_0_6_1);
-      computedTile_0_7 <= (computedTile_0_7 + _zz_computedTile_0_7_1);
-      computedTile_1_0 <= (computedTile_1_0 + _zz_computedTile_1_0_1);
+    _zz_x_selected_0 <= (isComputing ? _zz__zz_x_selected_0 : 8'h0);
+    _zz_x_selected_1 <= (isComputing ? _zz__zz_x_selected_1 : 8'h0);
+    _zz_x_selected_2 <= (isComputing ? _zz__zz_x_selected_2 : 8'h0);
+    _zz_x_selected_3 <= (isComputing ? _zz__zz_x_selected_3 : 8'h0);
+    _zz_x_selected_4 <= (isComputing ? _zz__zz_x_selected_4 : 8'h0);
+    _zz_x_selected_5 <= (isComputing ? _zz__zz_x_selected_5 : 8'h0);
+    _zz_x_selected_6 <= (isComputing ? _zz__zz_x_selected_6 : 8'h0);
+    _zz_x_selected_7 <= (isComputing ? _zz__zz_x_selected_7 : 8'h0);
+    _zz_w_selected_0 <= (isComputing ? _zz__zz_w_selected_0 : 8'h0);
+    _zz_w_selected_1 <= (isComputing ? _zz__zz_w_selected_1 : 8'h0);
+    _zz_w_selected_2 <= (isComputing ? _zz__zz_w_selected_2 : 8'h0);
+    _zz_w_selected_3 <= (isComputing ? _zz__zz_w_selected_3 : 8'h0);
+    _zz_w_selected_4 <= (isComputing ? _zz__zz_w_selected_4 : 8'h0);
+    _zz_w_selected_5 <= (isComputing ? _zz__zz_w_selected_5 : 8'h0);
+    _zz_w_selected_6 <= (isComputing ? _zz__zz_w_selected_6 : 8'h0);
+    _zz_w_selected_7 <= (isComputing ? _zz__zz_w_selected_7 : 8'h0);
+    _zz_computedTile_0_0 <= (x_selected_0 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_0_0 <= (computedTile_0_0 + _zz_computedTile_0_0);
+    end
+    _zz_computedTile_0_1 <= (x_selected_0 * w_selected_1);
+    if(math_valid_stage2) begin
+      computedTile_0_1 <= (computedTile_0_1 + _zz_computedTile_0_1);
+    end
+    _zz_computedTile_0_2 <= (x_selected_0 * w_selected_2);
+    if(math_valid_stage2) begin
+      computedTile_0_2 <= (computedTile_0_2 + _zz_computedTile_0_2);
+    end
+    _zz_computedTile_0_3 <= (x_selected_0 * w_selected_3);
+    if(math_valid_stage2) begin
+      computedTile_0_3 <= (computedTile_0_3 + _zz_computedTile_0_3);
+    end
+    _zz_computedTile_0_4 <= (x_selected_0 * w_selected_4);
+    if(math_valid_stage2) begin
+      computedTile_0_4 <= (computedTile_0_4 + _zz_computedTile_0_4);
+    end
+    _zz_computedTile_0_5 <= (x_selected_0 * w_selected_5);
+    if(math_valid_stage2) begin
+      computedTile_0_5 <= (computedTile_0_5 + _zz_computedTile_0_5);
+    end
+    _zz_computedTile_0_6 <= (x_selected_0 * w_selected_6);
+    if(math_valid_stage2) begin
+      computedTile_0_6 <= (computedTile_0_6 + _zz_computedTile_0_6);
+    end
+    _zz_computedTile_0_7 <= (x_selected_0 * w_selected_7);
+    if(math_valid_stage2) begin
+      computedTile_0_7 <= (computedTile_0_7 + _zz_computedTile_0_7);
+    end
+    _zz_computedTile_1_0 <= (x_selected_1 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_1_0 <= (computedTile_1_0 + _zz_computedTile_1_0);
+    end
+    _zz_computedTile_1_1 <= (x_selected_1 * w_selected_1);
+    if(math_valid_stage2) begin
       computedTile_1_1 <= (computedTile_1_1 + _zz_computedTile_1_1);
+    end
+    _zz_computedTile_1_2 <= (x_selected_1 * w_selected_2);
+    if(math_valid_stage2) begin
       computedTile_1_2 <= (computedTile_1_2 + _zz_computedTile_1_2);
+    end
+    _zz_computedTile_1_3 <= (x_selected_1 * w_selected_3);
+    if(math_valid_stage2) begin
       computedTile_1_3 <= (computedTile_1_3 + _zz_computedTile_1_3);
+    end
+    _zz_computedTile_1_4 <= (x_selected_1 * w_selected_4);
+    if(math_valid_stage2) begin
       computedTile_1_4 <= (computedTile_1_4 + _zz_computedTile_1_4);
+    end
+    _zz_computedTile_1_5 <= (x_selected_1 * w_selected_5);
+    if(math_valid_stage2) begin
       computedTile_1_5 <= (computedTile_1_5 + _zz_computedTile_1_5);
+    end
+    _zz_computedTile_1_6 <= (x_selected_1 * w_selected_6);
+    if(math_valid_stage2) begin
       computedTile_1_6 <= (computedTile_1_6 + _zz_computedTile_1_6);
+    end
+    _zz_computedTile_1_7 <= (x_selected_1 * w_selected_7);
+    if(math_valid_stage2) begin
       computedTile_1_7 <= (computedTile_1_7 + _zz_computedTile_1_7);
-      computedTile_2_0 <= (computedTile_2_0 + _zz_computedTile_2_0_1);
+    end
+    _zz_computedTile_2_0 <= (x_selected_2 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_2_0 <= (computedTile_2_0 + _zz_computedTile_2_0);
+    end
+    _zz_computedTile_2_1 <= (x_selected_2 * w_selected_1);
+    if(math_valid_stage2) begin
       computedTile_2_1 <= (computedTile_2_1 + _zz_computedTile_2_1);
+    end
+    _zz_computedTile_2_2 <= (x_selected_2 * w_selected_2);
+    if(math_valid_stage2) begin
       computedTile_2_2 <= (computedTile_2_2 + _zz_computedTile_2_2);
+    end
+    _zz_computedTile_2_3 <= (x_selected_2 * w_selected_3);
+    if(math_valid_stage2) begin
       computedTile_2_3 <= (computedTile_2_3 + _zz_computedTile_2_3);
+    end
+    _zz_computedTile_2_4 <= (x_selected_2 * w_selected_4);
+    if(math_valid_stage2) begin
       computedTile_2_4 <= (computedTile_2_4 + _zz_computedTile_2_4);
+    end
+    _zz_computedTile_2_5 <= (x_selected_2 * w_selected_5);
+    if(math_valid_stage2) begin
       computedTile_2_5 <= (computedTile_2_5 + _zz_computedTile_2_5);
+    end
+    _zz_computedTile_2_6 <= (x_selected_2 * w_selected_6);
+    if(math_valid_stage2) begin
       computedTile_2_6 <= (computedTile_2_6 + _zz_computedTile_2_6);
+    end
+    _zz_computedTile_2_7 <= (x_selected_2 * w_selected_7);
+    if(math_valid_stage2) begin
       computedTile_2_7 <= (computedTile_2_7 + _zz_computedTile_2_7);
-      computedTile_3_0 <= (computedTile_3_0 + _zz_computedTile_3_0_1);
+    end
+    _zz_computedTile_3_0 <= (x_selected_3 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_3_0 <= (computedTile_3_0 + _zz_computedTile_3_0);
+    end
+    _zz_computedTile_3_1 <= (x_selected_3 * w_selected_1);
+    if(math_valid_stage2) begin
       computedTile_3_1 <= (computedTile_3_1 + _zz_computedTile_3_1);
+    end
+    _zz_computedTile_3_2 <= (x_selected_3 * w_selected_2);
+    if(math_valid_stage2) begin
       computedTile_3_2 <= (computedTile_3_2 + _zz_computedTile_3_2);
+    end
+    _zz_computedTile_3_3 <= (x_selected_3 * w_selected_3);
+    if(math_valid_stage2) begin
       computedTile_3_3 <= (computedTile_3_3 + _zz_computedTile_3_3);
+    end
+    _zz_computedTile_3_4 <= (x_selected_3 * w_selected_4);
+    if(math_valid_stage2) begin
       computedTile_3_4 <= (computedTile_3_4 + _zz_computedTile_3_4);
+    end
+    _zz_computedTile_3_5 <= (x_selected_3 * w_selected_5);
+    if(math_valid_stage2) begin
       computedTile_3_5 <= (computedTile_3_5 + _zz_computedTile_3_5);
+    end
+    _zz_computedTile_3_6 <= (x_selected_3 * w_selected_6);
+    if(math_valid_stage2) begin
       computedTile_3_6 <= (computedTile_3_6 + _zz_computedTile_3_6);
+    end
+    _zz_computedTile_3_7 <= (x_selected_3 * w_selected_7);
+    if(math_valid_stage2) begin
       computedTile_3_7 <= (computedTile_3_7 + _zz_computedTile_3_7);
-      computedTile_4_0 <= (computedTile_4_0 + _zz_computedTile_4_0_1);
+    end
+    _zz_computedTile_4_0 <= (x_selected_4 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_4_0 <= (computedTile_4_0 + _zz_computedTile_4_0);
+    end
+    _zz_computedTile_4_1 <= (x_selected_4 * w_selected_1);
+    if(math_valid_stage2) begin
       computedTile_4_1 <= (computedTile_4_1 + _zz_computedTile_4_1);
+    end
+    _zz_computedTile_4_2 <= (x_selected_4 * w_selected_2);
+    if(math_valid_stage2) begin
       computedTile_4_2 <= (computedTile_4_2 + _zz_computedTile_4_2);
+    end
+    _zz_computedTile_4_3 <= (x_selected_4 * w_selected_3);
+    if(math_valid_stage2) begin
       computedTile_4_3 <= (computedTile_4_3 + _zz_computedTile_4_3);
+    end
+    _zz_computedTile_4_4 <= (x_selected_4 * w_selected_4);
+    if(math_valid_stage2) begin
       computedTile_4_4 <= (computedTile_4_4 + _zz_computedTile_4_4);
+    end
+    _zz_computedTile_4_5 <= (x_selected_4 * w_selected_5);
+    if(math_valid_stage2) begin
       computedTile_4_5 <= (computedTile_4_5 + _zz_computedTile_4_5);
+    end
+    _zz_computedTile_4_6 <= (x_selected_4 * w_selected_6);
+    if(math_valid_stage2) begin
       computedTile_4_6 <= (computedTile_4_6 + _zz_computedTile_4_6);
+    end
+    _zz_computedTile_4_7 <= (x_selected_4 * w_selected_7);
+    if(math_valid_stage2) begin
       computedTile_4_7 <= (computedTile_4_7 + _zz_computedTile_4_7);
-      computedTile_5_0 <= (computedTile_5_0 + _zz_computedTile_5_0_1);
+    end
+    _zz_computedTile_5_0 <= (x_selected_5 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_5_0 <= (computedTile_5_0 + _zz_computedTile_5_0);
+    end
+    _zz_computedTile_5_1 <= (x_selected_5 * w_selected_1);
+    if(math_valid_stage2) begin
       computedTile_5_1 <= (computedTile_5_1 + _zz_computedTile_5_1);
+    end
+    _zz_computedTile_5_2 <= (x_selected_5 * w_selected_2);
+    if(math_valid_stage2) begin
       computedTile_5_2 <= (computedTile_5_2 + _zz_computedTile_5_2);
+    end
+    _zz_computedTile_5_3 <= (x_selected_5 * w_selected_3);
+    if(math_valid_stage2) begin
       computedTile_5_3 <= (computedTile_5_3 + _zz_computedTile_5_3);
+    end
+    _zz_computedTile_5_4 <= (x_selected_5 * w_selected_4);
+    if(math_valid_stage2) begin
       computedTile_5_4 <= (computedTile_5_4 + _zz_computedTile_5_4);
+    end
+    _zz_computedTile_5_5 <= (x_selected_5 * w_selected_5);
+    if(math_valid_stage2) begin
       computedTile_5_5 <= (computedTile_5_5 + _zz_computedTile_5_5);
+    end
+    _zz_computedTile_5_6 <= (x_selected_5 * w_selected_6);
+    if(math_valid_stage2) begin
       computedTile_5_6 <= (computedTile_5_6 + _zz_computedTile_5_6);
+    end
+    _zz_computedTile_5_7 <= (x_selected_5 * w_selected_7);
+    if(math_valid_stage2) begin
       computedTile_5_7 <= (computedTile_5_7 + _zz_computedTile_5_7);
-      computedTile_6_0 <= (computedTile_6_0 + _zz_computedTile_6_0_1);
+    end
+    _zz_computedTile_6_0 <= (x_selected_6 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_6_0 <= (computedTile_6_0 + _zz_computedTile_6_0);
+    end
+    _zz_computedTile_6_1 <= (x_selected_6 * w_selected_1);
+    if(math_valid_stage2) begin
       computedTile_6_1 <= (computedTile_6_1 + _zz_computedTile_6_1);
+    end
+    _zz_computedTile_6_2 <= (x_selected_6 * w_selected_2);
+    if(math_valid_stage2) begin
       computedTile_6_2 <= (computedTile_6_2 + _zz_computedTile_6_2);
+    end
+    _zz_computedTile_6_3 <= (x_selected_6 * w_selected_3);
+    if(math_valid_stage2) begin
       computedTile_6_3 <= (computedTile_6_3 + _zz_computedTile_6_3);
+    end
+    _zz_computedTile_6_4 <= (x_selected_6 * w_selected_4);
+    if(math_valid_stage2) begin
       computedTile_6_4 <= (computedTile_6_4 + _zz_computedTile_6_4);
+    end
+    _zz_computedTile_6_5 <= (x_selected_6 * w_selected_5);
+    if(math_valid_stage2) begin
       computedTile_6_5 <= (computedTile_6_5 + _zz_computedTile_6_5);
+    end
+    _zz_computedTile_6_6 <= (x_selected_6 * w_selected_6);
+    if(math_valid_stage2) begin
       computedTile_6_6 <= (computedTile_6_6 + _zz_computedTile_6_6);
+    end
+    _zz_computedTile_6_7 <= (x_selected_6 * w_selected_7);
+    if(math_valid_stage2) begin
       computedTile_6_7 <= (computedTile_6_7 + _zz_computedTile_6_7);
-      computedTile_7_0 <= (computedTile_7_0 + _zz_computedTile_7_0_1);
+    end
+    _zz_computedTile_7_0 <= (x_selected_7 * w_selected_0);
+    if(math_valid_stage2) begin
+      computedTile_7_0 <= (computedTile_7_0 + _zz_computedTile_7_0);
+    end
+    _zz_computedTile_7_1 <= (x_selected_7 * w_selected_1);
+    if(math_valid_stage2) begin
       computedTile_7_1 <= (computedTile_7_1 + _zz_computedTile_7_1);
+    end
+    _zz_computedTile_7_2 <= (x_selected_7 * w_selected_2);
+    if(math_valid_stage2) begin
       computedTile_7_2 <= (computedTile_7_2 + _zz_computedTile_7_2);
+    end
+    _zz_computedTile_7_3 <= (x_selected_7 * w_selected_3);
+    if(math_valid_stage2) begin
       computedTile_7_3 <= (computedTile_7_3 + _zz_computedTile_7_3);
+    end
+    _zz_computedTile_7_4 <= (x_selected_7 * w_selected_4);
+    if(math_valid_stage2) begin
       computedTile_7_4 <= (computedTile_7_4 + _zz_computedTile_7_4);
+    end
+    _zz_computedTile_7_5 <= (x_selected_7 * w_selected_5);
+    if(math_valid_stage2) begin
       computedTile_7_5 <= (computedTile_7_5 + _zz_computedTile_7_5);
+    end
+    _zz_computedTile_7_6 <= (x_selected_7 * w_selected_6);
+    if(math_valid_stage2) begin
       computedTile_7_6 <= (computedTile_7_6 + _zz_computedTile_7_6);
+    end
+    _zz_computedTile_7_7 <= (x_selected_7 * w_selected_7);
+    if(math_valid_stage2) begin
       computedTile_7_7 <= (computedTile_7_7 + _zz_computedTile_7_7);
     end
   end
@@ -57929,8 +58126,8 @@ module PingPongBuffer (
   output wire [511:0]  io_readDataW2,
   output wire [1023:0] io_readDataY1,
   output wire [1023:0] io_readDataY2,
-  input  wire [1:0]    io_writeAddress,
-  input  wire [1:0]    io_readAddress,
+  input  wire [5:0]    io_writeAddress,
+  input  wire [5:0]    io_readAddress,
   input  wire [7:0]    io_dataType,
   input  wire [2:0]    io_readAddressY,
   input  wire [2:0]    io_writeAddressY,
@@ -57952,11 +58149,11 @@ module PingPongBuffer (
   reg        [511:0]  bufferX2_spinal_port1;
   reg        [511:0]  bufferW2_spinal_port1;
   reg        [1023:0] bufferY2_spinal_port1;
-  wire       [1:0]    _zz_bufferX1_port;
-  wire       [1:0]    _zz_bufferW1_port;
-  wire       [1:0]    _zz_bufferX2_port;
-  wire       [1:0]    _zz_bufferW2_port;
-  wire       [1:0]    _zz_fsm_beatCounter_valueNext;
+  wire       [5:0]    _zz_bufferX1_port;
+  wire       [5:0]    _zz_bufferW1_port;
+  wire       [5:0]    _zz_bufferX2_port;
+  wire       [5:0]    _zz_bufferW2_port;
+  wire       [5:0]    _zz_fsm_beatCounter_valueNext;
   wire       [0:0]    _zz_fsm_beatCounter_valueNext_1;
   wire                _zz_bufferX1_port_1;
   wire                _zz_io_readDataX1_1;
@@ -57970,9 +58167,9 @@ module PingPongBuffer (
   wire                _zz_io_readDataY1_1;
   wire                _zz_bufferY2_port;
   wire                _zz_io_readDataY2_1;
-  wire       [1:0]    _zz_when_DataFSM_l149;
-  wire       [1:0]    readAddress;
-  wire       [1:0]    readAddressY;
+  wire       [5:0]    _zz_when_DataFSM_l149;
+  wire       [5:0]    readAddress;
+  wire       [3:0]    readAddressY;
   reg                 writeEnableX1;
   reg                 writeEnableW1;
   reg                 writeEnableX2;
@@ -57987,14 +58184,14 @@ module PingPongBuffer (
   wire                fsm_wantKill;
   wire                fsm_beatCounter_willIncrement;
   wire                fsm_beatCounter_willClear;
-  reg        [1:0]    fsm_beatCounter_valueNext;
-  reg        [1:0]    fsm_beatCounter_value;
+  reg        [5:0]    fsm_beatCounter_valueNext;
+  reg        [5:0]    fsm_beatCounter_value;
   wire                fsm_beatCounter_willOverflowIfInc;
   wire                fsm_beatCounter_willOverflow;
-  wire       [1:0]    _zz_io_readDataX1;
-  wire       [1:0]    _zz_io_readDataW1;
-  wire       [1:0]    _zz_io_readDataX2;
-  wire       [1:0]    _zz_io_readDataW2;
+  wire       [5:0]    _zz_io_readDataX1;
+  wire       [5:0]    _zz_io_readDataW1;
+  wire       [5:0]    _zz_io_readDataX2;
+  wire       [5:0]    _zz_io_readDataW2;
   wire       [2:0]    _zz_io_readDataY1;
   wire       [2:0]    _zz_io_readDataY2;
   reg        [2:0]    fsm_stateReg;
@@ -58018,20 +58215,20 @@ module PingPongBuffer (
   reg [55:0] fsm_stateNext_string;
   `endif
 
-  reg [511:0] bufferX1 [0:3];
-  reg [511:0] bufferW1 [0:3];
+  reg [511:0] bufferX1 [0:63];
+  reg [511:0] bufferW1 [0:63];
   reg [1023:0] bufferY1 [0:7];
-  reg [511:0] bufferX2 [0:3];
-  reg [511:0] bufferW2 [0:3];
+  reg [511:0] bufferX2 [0:63];
+  reg [511:0] bufferW2 [0:63];
   reg [1023:0] bufferY2 [0:7];
 
-  assign _zz_bufferX1_port = (io_writeAddress % 3'b100);
-  assign _zz_bufferW1_port = (io_writeAddress % 3'b100);
-  assign _zz_bufferX2_port = (io_writeAddress % 3'b100);
-  assign _zz_bufferW2_port = (io_writeAddress % 3'b100);
+  assign _zz_bufferX1_port = (io_writeAddress % 7'h40);
+  assign _zz_bufferW1_port = (io_writeAddress % 7'h40);
+  assign _zz_bufferX2_port = (io_writeAddress % 7'h40);
+  assign _zz_bufferW2_port = (io_writeAddress % 7'h40);
   assign _zz_fsm_beatCounter_valueNext_1 = fsm_beatCounter_willIncrement;
-  assign _zz_fsm_beatCounter_valueNext = {1'd0, _zz_fsm_beatCounter_valueNext_1};
-  assign _zz_when_DataFSM_l149 = (io_writeAddress % 3'b100);
+  assign _zz_fsm_beatCounter_valueNext = {5'd0, _zz_fsm_beatCounter_valueNext_1};
+  assign _zz_when_DataFSM_l149 = (io_writeAddress % 7'h40);
   assign _zz_io_readDataX1_1 = 1'b1;
   assign _zz_io_readDataW1_1 = 1'b1;
   assign _zz_io_readDataY1_1 = 1'b1;
@@ -58167,7 +58364,7 @@ module PingPongBuffer (
     endcase
   end
 
-  assign readAddress = (io_readAddress % 3'b100);
+  assign readAddress = (io_readAddress % 7'h40);
   assign readAddressY = (io_writeAddress % 4'b1000);
   always @(*) begin
     writeEnableX1 = 1'b0;
@@ -58289,7 +58486,7 @@ module PingPongBuffer (
   assign io_writeTarget = writeTargetReg;
   assign slicedXData = io_dataIn_payload;
   assign slicedWData = io_dataIn_payload;
-  assign when_DataFSM_l103 = (io_readDone && (readAddress == 2'b11));
+  assign when_DataFSM_l103 = (io_readDone && (readAddress == 6'h3f));
   assign fsm_wantExit = 1'b0;
   always @(*) begin
     fsm_wantStart = 1'b0;
@@ -58311,22 +58508,22 @@ module PingPongBuffer (
   assign fsm_wantKill = 1'b0;
   assign fsm_beatCounter_willIncrement = 1'b0;
   assign fsm_beatCounter_willClear = 1'b0;
-  assign fsm_beatCounter_willOverflowIfInc = (fsm_beatCounter_value == 2'b11);
+  assign fsm_beatCounter_willOverflowIfInc = (fsm_beatCounter_value == 6'h3f);
   assign fsm_beatCounter_willOverflow = (fsm_beatCounter_willOverflowIfInc && fsm_beatCounter_willIncrement);
   always @(*) begin
     fsm_beatCounter_valueNext = (fsm_beatCounter_value + _zz_fsm_beatCounter_valueNext);
     if(fsm_beatCounter_willClear) begin
-      fsm_beatCounter_valueNext = 2'b00;
+      fsm_beatCounter_valueNext = 6'h0;
     end
   end
 
-  assign _zz_io_readDataX1 = (io_readAddress % 3'b100);
+  assign _zz_io_readDataX1 = (io_readAddress % 7'h40);
   assign io_readDataX1 = bufferX1_spinal_port1;
-  assign _zz_io_readDataW1 = (io_readAddress % 3'b100);
+  assign _zz_io_readDataW1 = (io_readAddress % 7'h40);
   assign io_readDataW1 = bufferW1_spinal_port1;
-  assign _zz_io_readDataX2 = (io_readAddress % 3'b100);
+  assign _zz_io_readDataX2 = (io_readAddress % 7'h40);
   assign io_readDataX2 = bufferX2_spinal_port1;
-  assign _zz_io_readDataW2 = (io_readAddress % 3'b100);
+  assign _zz_io_readDataW2 = (io_readAddress % 7'h40);
   assign io_readDataW2 = bufferW2_spinal_port1;
   assign _zz_io_readDataY1 = (io_readAddressY % 4'b1000);
   assign io_readDataY1 = bufferY1_spinal_port1;
@@ -58375,12 +58572,12 @@ module PingPongBuffer (
   assign fsm_onEntry_WORKING = ((fsm_stateNext == fsm_2_WORKING) && (fsm_stateReg != fsm_2_WORKING));
   assign fsm_onEntry_LOAD = ((fsm_stateNext == fsm_2_LOAD) && (fsm_stateReg != fsm_2_LOAD));
   assign fsm_onEntry_DONE = ((fsm_stateNext == fsm_2_DONE) && (fsm_stateReg != fsm_2_DONE));
-  assign when_DataFSM_l149 = (_zz_when_DataFSM_l149 == 2'b11);
+  assign when_DataFSM_l149 = (_zz_when_DataFSM_l149 == 6'h3f);
   always @(posedge clk or posedge reset) begin
     if(reset) begin
       readTargetReg <= 1'b0;
       writeTargetReg <= 1'b0;
-      fsm_beatCounter_value <= 2'b00;
+      fsm_beatCounter_value <= 6'h0;
       fsm_stateReg <= fsm_2_BOOT;
     end else begin
       if(when_DataFSM_l103) begin
