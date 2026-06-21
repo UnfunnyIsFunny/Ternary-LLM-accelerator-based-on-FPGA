@@ -24,9 +24,9 @@ Contains code which was written at some point in development, but has not use cu
 # Scripts
 
 ## run_gen.sh
-Can be run from the repo root with ´´´./run_gen.sh´´´. It reads the pre-config from ´tools/config/config.yaml´ and generates the scala config, which is then used to generate the Verilog output
+Can be run from the repo root with `./run_gen.sh`. It reads the pre-config from ***tools/config/config.yaml*** and generates the scala config, which is then used to generate the Verilog output
 containing all modules of the accelerator.
 
 ## run_sim.sh
-Can be run from the repo root with ´´´./run_sim.sh´´´. It reads the pre-config from ´tools/config/sim_config.yaml´ and generates the scala config, which is then used to simulate exactly ´num_tests´ iterations
-of the matrix multiplication defined in the actual Scala test bench (located in ´hw/spinal/gemmacc/src/TopLevel.scala´, class ´TopLevelTestbench´).
+Can be run from the repo root with `./run_sim.sh`. It reads the pre-config from ***tools/config/sim_config.yaml*** and generates the scala config, which is then used to simulate exactly ´num_tests´ iterations
+of the matrix multiplication defined in the actual Scala test bench (located in ***hw/spinal/gemmacc/src/TopLevel.scala***, class `TopLevelTestbench`).
