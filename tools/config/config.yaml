@@ -12,10 +12,10 @@ config:
   K_TILE: 8
   N_TILE: 8
   M_TILE: 8
-  NUM_PE: 2
-  N: 16
-  K: 16
-  M: 16
+  NUM_PE: 4
+  N: 128
+  K: 128
+  M: 128
   addressWidth: 48
 
   streamWidth: 512
@@ -41,6 +41,10 @@ config:
   END: 11
   CLEAR_PE: 12
   SYNC_PE_ROW: 13
+  ASSIGN: 14
+  ADD: 15
+  LOOP: 16
+  COPY: 17
   MUL: 1
   X: 1
   W: 2
@@ -51,9 +55,9 @@ config:
 
 # Top-level variables derived from config logic
 system_parameters:
-  UNROLL_FACTOR: 2
-  PE_COLS: 2       # Inherits from NUM_PE
-  PE_ROWS: 2         # Inherits from PE_COLS
+  UNROLL_FACTOR: 4
+  PE_COLS: 4       # Inherits from NUM_PE
+  PE_ROWS: 4         # Inherits from PE_COLS
   PP_BASE_ADDR_W: 0
   PP_BASE_ADDR_X: 0
   PP_BASE_ADDR_Y: 0
@@ -72,6 +76,11 @@ opcodes:
   END: 11            # add end instruction that leads back to idle state
   CLEAR_PE: 12
   SYNC_PE_ROW: 13
+  ASSIGN: 14
+  ADD: 15
+  LOOP: 16
+  COPY: 17
+
   MUL: 1
   X: 1
   W: 2

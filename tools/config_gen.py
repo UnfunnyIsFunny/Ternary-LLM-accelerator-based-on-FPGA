@@ -7,10 +7,10 @@ import yaml
 
 if __name__ == "__main__":
     if sys.argv[1] == 'sim':
-        with open("tools/sim_config.yaml", "r") as f:
+        with open("tools/config/sim_config.yaml", "r") as f:
             yaml_config = yaml.safe_load(f)
     else:
-        with open("tools/config.yaml", "r") as f:
+        with open("tools/config/config.yaml", "r") as f:
             yaml_config = yaml.safe_load(f)
     
 

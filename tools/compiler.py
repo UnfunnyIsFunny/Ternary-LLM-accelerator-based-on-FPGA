@@ -13,10 +13,10 @@ def bytes_to_bit(by, n):
 if __name__ == "__main__":
     """Configuration constants for gemacc simulation mapped from YAML."""
     if sys.argv[1] == 'sim':
-        with open("tools/sim_config.yaml", "r") as f:
+        with open("tools/config/sim_config.yaml", "r") as f:
             yaml_config = yaml.safe_load(f)
     else:
-        with open("tools/config.yaml", "r") as f:
+        with open("tools/config/config.yaml", "r") as f:
             yaml_config = yaml.safe_load(f)
 
     CONFIG = yaml_config["config"]
@@ -63,142 +63,100 @@ if __name__ == "__main__":
         HBM_BASE_ADDR_W = 0
         HBM_BASE_ADDR_Y = 0
 
+    instrs_txt = []    
+    M_TILES = M // M_TILE
+    N_TILES = N // N_TILE
+    K_TILES = K // K_TILE
+    
+    variable_name_to_index = {'V_M':0, 'C_M': 1, 'V_N': 2, 'C_N': 3, 'V_X_COL':4, 'V_W_COL':5, 'V_X_ROW':6, 'V_W_ROW' : 7, 'V_Y_COL': 8, 'V_Y_ROW': 9}
+    
+    instrs_txt.append(f"ASSIGN V_M 0") 
+    instrs_txt.append(f"ASSIGN C_M {M_TILES}")
+    instrs_txt.append("LABEL LOOP_M")
 
-    instrs_txt = []
-    # split matrices into tiles based on coordinates
-     # output stationary
-    # generate PE mapping for each tile
-    coords_x = {}
-    for i in range(0, M// M_TILE):
-        for j in range(0, K// K_TILE):
-            if i not in coords_x:
-                coords_x[i]=[]
-            coords_x[i].append((i, j)) 
+    n_iterations = N_TILES // UNROLL_FACTOR 
+    instrs_txt.append(f"ASSIGN V_N 0")
+    instrs_txt.append(f"ASSIGN C_N {n_iterations}")
+    instrs_txt.append("LABEL LOOP_N")
 
-    coords_w = {}
-    for j in range(0, N // N_TILE):
-        for i in range(0, K // K_TILE):
-            if j not in coords_w:
-                coords_w[j]=[]
-            coords_w[j].append((i, j)) 
-
-    coords_y = []
-    for i in range(0, M // M_TILE):
-        for j in range(0, N // N_TILE):
-            coords_y.append((i, j)) 
-    #print(coords_y)
-    for y_ptr in range(0, len(coords_y), UNROLL_FACTOR):
+    k_steps = list(range(0, K_TILES, UNROLL_FACTOR))
+    ping_write = False 
+    ping_read = True
+    
+    if k_steps:
+        first_k = k_steps[0]
+        for pe in range(UNROLL_FACTOR):
+            tile_addr_pp = PING_BASE_ADDR_X + pe
+            instrs_txt.append(f"ASSIGN V_X_COL {first_k + pe}")
+            instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_X} {tile_addr_pp} V_M V_X_COL X")
         
-        # 1. Pre-calculate valid 'u' blocks to avoid duplicating boundary 
-        # checks in both the Prologue and the Prefetch phases.
-        valid_u_blocks = []
-        for u in range(UNROLL_FACTOR):
-            if y_ptr + u >= len(coords_y):
-                break 
-            
-            current_row = coords_y[y_ptr + u][0]
-            current_col = coords_y[y_ptr + u][1]
-            valid_u_blocks.append({
-                'u': u,
-                'rows': coords_x[current_row],
-                'cols': coords_w[current_col]
-            })
+        for pe in range(UNROLL_FACTOR):
+            for u in range(UNROLL_FACTOR):
+                tile_addr_pp = PING_BASE_ADDR_W + (u * UNROLL_FACTOR) + pe
+                instrs_txt.append(f"ASSIGN V_W_ROW {first_k + pe}")
+                # USE COPY INSTEAD OF ASSIGN FOR VARIABLES
+                instrs_txt.append(f"COPY V_W_COL V_N")
+                if u > 0: 
+                    instrs_txt.append(f"ADD V_W_COL {u}")
+                instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_W} {tile_addr_pp} V_W_ROW V_W_COL W")
 
-        k_steps = list(range(0, K // K_TILE, UNROLL_FACTOR))
-
+    for i, current_k in enumerate(k_steps):
+        PP_BUF_BASE_ADDR_X_WRITE = PING_BASE_ADDR_X if ping_write else PONG_BASE_ADDR_X
+        PP_BUF_BASE_ADDR_W_WRITE = PING_BASE_ADDR_W if ping_write else PONG_BASE_ADDR_W
+        PP_BUF_BASE_ADDR_X_READ = PING_BASE_ADDR_X if ping_read else PONG_BASE_ADDR_X
+        PP_BUF_BASE_ADDR_W_READ = PING_BASE_ADDR_W if ping_read else PONG_BASE_ADDR_W
         
-        ping_write = False # START BY FILLING PING BUFFER
-        ping_read = True
-        # load first K 
-        if k_steps:
-            first_k = k_steps[0]
-            for block in valid_u_blocks:
-                u, rows, cols = block['u'], block['rows'], block['cols']
-                
-                # Load X first k
-                for pe in range(UNROLL_FACTOR):
-                    tile_addr_pp = PING_BASE_ADDR_X + pe
-                    if u == 0: 
-                        tile_addr_hbm = HBM_BASE_ADDR_X 
-                        load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {rows[first_k+pe][0]} {rows[first_k+pe][1]} X"
-                        instrs_txt.append(load_txt)
-                
-                # Load W first k
-                for pe in range(UNROLL_FACTOR):
-                    tile_addr_hbm = HBM_BASE_ADDR_W 
-                    tile_addr_pp = PING_BASE_ADDR_W + (u * UNROLL_FACTOR) + pe
-                    load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {cols[first_k+pe][0]} {cols[first_k+pe][1]} W"
-                    instrs_txt.append(load_txt)
+        for pe in range(UNROLL_FACTOR):
+            instrs_txt.append(f"SEND_TO_PE_COL {pe} X {PP_BUF_BASE_ADDR_X_READ + pe}")
+            for u in range(UNROLL_FACTOR):
+                instrs_txt.append(f"SEND_TO_PE {u} {pe} W {PP_BUF_BASE_ADDR_W_READ + (u * UNROLL_FACTOR) + pe}")
+        ping_read = not ping_read
+        
+        for row in range(PE_ROWS):
+            instrs_txt.append(f"SYNC_PE_ROW MUL {row}")
 
-        # DISTRIBUTE -> Compute -> Prefetch Next -> Wait
-        for i, current_k in enumerate(k_steps):
-            PP_BUF_BASE_ADDR_X_WRITE = PING_BASE_ADDR_X if ping_write else PONG_BASE_ADDR_X
-            PP_BUF_BASE_ADDR_W_WRITE = PING_BASE_ADDR_W if ping_write else PONG_BASE_ADDR_W
+        if i + 1 < len(k_steps):
+            next_k = k_steps[i + 1]
+            for pe in range(UNROLL_FACTOR):
+                tile_addr_pp = PP_BUF_BASE_ADDR_X_WRITE + pe
+                instrs_txt.append(f"ASSIGN V_X_COL {next_k + pe}")
+                instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_X} {tile_addr_pp} V_M V_X_COL X")
             
-            PP_BUF_BASE_ADDR_X_READ = PING_BASE_ADDR_X if ping_read else PONG_BASE_ADDR_X
-            PP_BUF_BASE_ADDR_W_READ = PING_BASE_ADDR_W if ping_read else PONG_BASE_ADDR_W
-            # DISTRIBUTE
-            for block in valid_u_blocks:
-                u = block['u']
-                for pe in range(UNROLL_FACTOR):
-                    tile_addr_pp_x = PP_BUF_BASE_ADDR_X_READ + pe
-                    if u == 0:
-                        send_txt = f"SEND_TO_PE_COL {pe} X {tile_addr_pp_x}"
-                        instrs_txt.append(send_txt)
-                        
-                    tile_addr_pp_w = PP_BUF_BASE_ADDR_W_READ + (u * UNROLL_FACTOR) + pe
-                    send_txt = f"SEND_TO_PE {u} {pe} W {tile_addr_pp_w}"
-                    instrs_txt.append(send_txt)
-            ping_read = not ping_read
-            # START COMPUTE
-            for row in range(PE_ROWS):
-                sync_txt = f"SYNC_PE_ROW MUL {row}"
-                instrs_txt.append(sync_txt)
-
-            # REFETCH NEXT BLOCK k+1
-            if i + 1 < len(k_steps):
-                next_k = k_steps[i + 1]
-                for block in valid_u_blocks:
-                    u, rows, cols = block['u'], block['rows'], block['cols']
-                    # Prefetch Next X 
-                    for pe in range(UNROLL_FACTOR):
-                        tile_addr_pp = PP_BUF_BASE_ADDR_X_WRITE + pe
-                        if u == 0: 
-                            tile_addr_hbm = HBM_BASE_ADDR_X 
-                            load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {rows[next_k+pe][0]} {rows[next_k+pe][1]} X"
-                            instrs_txt.append(load_txt)
+            for pe in range(UNROLL_FACTOR):
+                for u in range(UNROLL_FACTOR):
+                    tile_addr_pp = PP_BUF_BASE_ADDR_W_WRITE + (u * UNROLL_FACTOR) + pe
+                    instrs_txt.append(f"ASSIGN V_W_ROW {next_k + pe}")
+                    # USE COPY INSTEAD OF ASSIGN FOR VARIABLES
+                    instrs_txt.append(f"COPY V_W_COL V_N")
+                    if u > 0: 
+                        instrs_txt.append(f"ADD V_W_COL {u}")
+                    instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_W} {tile_addr_pp} V_W_ROW V_W_COL W")
                     
-                    # Prefetch Next W 
-                    for pe in range(UNROLL_FACTOR):
-                        tile_addr_hbm = HBM_BASE_ADDR_W 
-                        tile_addr_pp = PP_BUF_BASE_ADDR_W_WRITE + (u * UNROLL_FACTOR) + pe
-                        load_txt = f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {cols[next_k+pe][0]} {cols[next_k+pe][1]} W"
-                        instrs_txt.append(load_txt)
-            ping_write = not ping_write
-            # WAIT FOR COMPUTE
-            wait_txt = f"WAIT_FINISHED {PE_ROWS-1} {PE_COLS-1}"
-            instrs_txt.append(wait_txt)
-
-            # ACCUMULATE
-            for row in range(PE_ROWS):
-                acc_txt = f"SEND_TO_ACC {row}"
-                instrs_txt.append(acc_txt)
-            wait_txt = f"WAIT_ACC {PE_ROWS-1}"
-            instrs_txt.append(wait_txt)
+        ping_write = not ping_write
+        instrs_txt.append(f"WAIT_FINISHED {PE_ROWS-1} {PE_COLS-1}")
 
         for row in range(PE_ROWS):
-            tile_addr_hbm = HBM_BASE_ADDR_Y # + coords_y[y_ptr + u][0]*N*M_TILE + coords_y[y_ptr + u][1]*N_TILE
-            get_txt = f"GET_FROM_PE {row} {PE_COLS-1} {PP_BASE_ADDR_Y+row}"
-            
-            store_txt = f"STORE_PP {tile_addr_hbm} {PP_BASE_ADDR_Y+row} {coords_y[y_ptr + row][0]} {coords_y[y_ptr + row][1]} Y" 
-            instrs_txt.append(get_txt)
-            instrs_txt.append(store_txt)
-        clear_txt = "CLEAR_PE"
-        instrs_txt.append(clear_txt)
-    
-    instrs_txt.append('END') # signal end to global controller
-    # save instructions for debugging
-    with open("instructions.asm", "w+") as f:
+            instrs_txt.append(f"SEND_TO_ACC {row}")
+        instrs_txt.append(f"WAIT_ACC {PE_ROWS-1}")
+
+    for row in range(PE_ROWS):
+        instrs_txt.append(f"GET_FROM_PE {row} {PE_COLS-1} {PP_BASE_ADDR_Y+row}")
+        # USE COPY INSTEAD OF ASSIGN FOR VARIABLES
+        instrs_txt.append(f"COPY V_Y_COL V_N")
+        if row > 0:
+            instrs_txt.append(f"ADD V_Y_COL {row}")
+        
+        instrs_txt.append(f"STORE_PP {HBM_BASE_ADDR_Y} {PP_BASE_ADDR_Y+row} V_M V_Y_COL Y")
+        
+    instrs_txt.append("CLEAR_PE")
+    instrs_txt.append(f"ADD V_N {UNROLL_FACTOR}")
+    instrs_txt.append(f"LOOP LOOP_N C_N") 
+    instrs_txt.append(f"ADD V_M 1")
+    instrs_txt.append(f"LOOP LOOP_M C_M") 
+    instrs_txt.append("END")
+
+
+    with open("tools/output/instructions.asm", "w+") as f:
         
         for instr in instrs_txt:
             f.write(instr+"\n") 
@@ -206,126 +164,191 @@ if __name__ == "__main__":
     
     #with open("instructions.asm", "r") as f:
     # assemble instructions into machine code
-    machine_code = []
+    # -------------------------------------------------------------------
+    # PASS 1: Resolve Labels
+    # LABEL is a pseudo-instruction that doesn't consume hardware memory.
+    # We record the current Program Counter (PC) to jump back to later.
+    # -------------------------------------------------------------------
+    labels = {}
+    clean_instrs = []
+    pc = 0
     for instr in instrs_txt:
+        operands = instr.split(" ")
+        if operands[0] == "LABEL":
+            labels[operands[1]] = pc
+        else:
+            clean_instrs.append(instr)
+            pc += 1
+
+    # Helper function to handle both raw integers and variable names (e.g., "V_M", "C_N")
+    def parse_val(val_str):
+        try:
+            return int(val_str)
+        except ValueError:
+            return variable_name_to_index[val_str]
+
+    # -------------------------------------------------------------------
+    # PASS 2: Generate Machine Code
+    # -------------------------------------------------------------------
+    machine_code = []
+    for instr in clean_instrs:
         operands = instr.split(" ")
         op = operands[0]
         match op:
+            case "ASSIGN":
+                # ASSIGN <var_reg> <val>
+                instr_bytes = bytearray()
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                var_idx = parse_val(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                val = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
+                padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
+                instr_bytes += op_code + var_idx + val + padding
+                machine_code.append(instr_bytes)
+
+            case "ADD":
+                # ADD <var_reg> <val>
+                instr_bytes = bytearray()
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                var_idx = parse_val(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                val = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
+                padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
+                instr_bytes += op_code + var_idx + val + padding
+                machine_code.append(instr_bytes)
+            case "COPY":
+                # COPY <dest_var> <src_var>
+                instr_bytes = bytearray()
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                dest_idx = parse_val(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                src_idx  = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
+                padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
+                instr_bytes += op_code + dest_idx + src_idx + padding
+                machine_code.append(instr_bytes)
+
+
+            case "LOOP":
+                # LOOP <label_id> <counter_reg>
+                instr_bytes = bytearray()
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                target_pc = labels[operands[1]].to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                counter_idx = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
+                padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
+                instr_bytes += op_code + target_pc + counter_idx + padding
+                machine_code.append(instr_bytes)
+
             case "LOAD_PP":
-                # f"LOAD_PP {tile_addr_hbm} {tile_addr_pp} {M} {K} {M_TILE} {K_TILE}"
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 tile_addr_hbm = (int(operands[1]) >> 8).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                m = int(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                k = int(operands[4]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                m = parse_val(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                k = parse_val(operands[4]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 m_tile = mode_codes[operands[5]].to_bytes(ROW_TILE_WIDTH//8, byteorder="big")
                 n_tile = int(0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
-                instr += op_code + tile_addr_hbm + tile_addr_pp + m + k + m_tile + n_tile
-                machine_code.append(instr)
+                instr_bytes += op_code + tile_addr_hbm + tile_addr_pp + m + k + m_tile + n_tile
+                machine_code.append(instr_bytes)
 
             case "STORE_PP" : 
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 tile_addr_hbm = (int(operands[1]) >> 8).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                m = int(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                k = int(operands[4]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                m = parse_val(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                k = parse_val(operands[4]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 m_tile = mode_codes[operands[5]].to_bytes(ROW_TILE_WIDTH//8, byteorder="big")
                 n_tile = int(0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
-                instr += op_code + tile_addr_hbm + tile_addr_pp + m + k + m_tile + n_tile
-                machine_code.append(instr)
+                instr_bytes += op_code + tile_addr_hbm + tile_addr_pp + m + k + m_tile + n_tile
+                machine_code.append(instr_bytes)
             
             case "SEND_TO_PE" : 
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                row_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                col_idx = int(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                col_idx = parse_val(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 mode = int(mode_codes[operands[3]]).to_bytes((ROW_TILE_WIDTH//8), byteorder = "big")
                 tile_addr_pp = int(operands[4]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + row_idx + col_idx +  mode  + (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + tile_addr_pp + row_idx + col_idx +  mode  + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "SEND_TO_PE_COL" :
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                col_idx = int(operands[1]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                col_idx = parse_val(operands[1]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 mode = int(mode_codes[operands[2]]).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + (0).to_bytes(ROW_IDX_WIDTH//8) + col_idx + mode +  (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + tile_addr_pp + (0).to_bytes(ROW_IDX_WIDTH//8, byteorder="big") + col_idx + mode +  (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "SEND_TO_PE_ROW":
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                row_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 mode = int(mode_codes[operands[2]]).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + row_idx + (0).to_bytes(COL_IDX_WIDTH//8) + mode +  (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + tile_addr_pp + row_idx + (0).to_bytes(COL_IDX_WIDTH//8, byteorder="big") + mode +  (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "GET_FROM_PE" : 
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                row_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                col_idx = int(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                col_idx = parse_val(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + tile_addr_pp + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + tile_addr_pp + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "SYNC_PE" :
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 sync_op = int(pe_opcodes[operands[1]]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
-                row_idx = int(operands[2]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                col_idx = int(operands[3]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
-                instr += op_code + sync_op + (0).to_bytes(PE_ADDR_WIDTH//8) + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                row_idx = parse_val(operands[2]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                col_idx = parse_val(operands[3]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                instr_bytes += op_code + sync_op + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "SYNC_PE_ROW":
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 sync_op = int(pe_opcodes[operands[1]]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
-                row_idx = int(operands[2]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                row_idx = parse_val(operands[2]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 col_idx = int(0).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
-                instr += op_code + sync_op + (0).to_bytes(PE_ADDR_WIDTH//8) + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                instr_bytes += op_code + sync_op + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "WAIT_FINISHED" : 
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                row_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                col_idx = int(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + (0).to_bytes(PE_ADDR_WIDTH//8) + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                col_idx = parse_val(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
+                instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "SEND_TO_ACC" : 
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                row_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + (0).to_bytes(PE_ADDR_WIDTH//8) + row_idx + (0).to_bytes(COL_IDX_WIDTH//8) + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + (0).to_bytes(COL_IDX_WIDTH//8, byteorder="big") + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
             
             case "WAIT_ACC" :
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                row_idx = int(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8) + (0).to_bytes(PE_ADDR_WIDTH//8) + row_idx + (0).to_bytes(COL_IDX_WIDTH//8) + (0).to_bytes(ROW_TILE_WIDTH//8) + (0).to_bytes(COL_TILE_WIDTH//8)
-                machine_code.append(instr)
+                row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
+                instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + (0).to_bytes(COL_IDX_WIDTH//8, byteorder="big") + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
+                machine_code.append(instr_bytes)
+
             case "CLEAR_PE":
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
-                machine_code.append(instr)
+                instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
+                machine_code.append(instr_bytes)
 
             case "END" : 
-                instr = bytearray()
+                instr_bytes = bytearray()
                 op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                instr += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
-                machine_code.append(instr)
+                instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
+                machine_code.append(instr_bytes)
 
     final_payload = b"".join(machine_code)
-    
     #Pad the file to match the AXI bus width (64 bytes), so the final instruction is always read and not turned into junk
     bytes_per_beat = CONFIG["BUS_WIDTH"] // 8
     remainder = len(final_payload) % bytes_per_beat
@@ -335,13 +358,13 @@ if __name__ == "__main__":
         final_payload += b'\x00' * padding_needed
 
     length = len(final_payload)
-    with open("instruction_count.bin", "w+") as f:
+    with open("tools/output/instruction_count.txt", "w+") as f:
         f.write(str(len(machine_code)))
     for code in machine_code:
         assert len(code) == 16, f"Machinecode length does not match. Expected: 128, Got: {len(code)}"
     #print("Payload length in bytes: ", length, f"{True if not length % 16 else False}")
     #//print("Expected payload length: ", len(machine_code)*16)
-    with open("output.bin", "wb") as f:
+    with open("tools/output/output.bin", "wb") as f:
         f.write(final_payload)
     ts2 = time.time()
     print(f"Finished. Compile time: {(ts2-ts1)*1000} ms.")

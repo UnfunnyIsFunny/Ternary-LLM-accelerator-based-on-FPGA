@@ -89,3 +89,50 @@ CoyoteAcceleratorTop inst_ternary_GEMM (
   .clk(aclk),
   .resetn(aresetn)
 );
+
+
+ila_0 inst_ila_test (
+    .clk(aclk),
+    .probe0(axi_ctrl.awvalid),           // 1 bit
+    .probe1(axi_ctrl.awready),           // 1 bit
+    .probe2(axi_ctrl.awaddr),            // 64 bits
+    .probe3(axi_ctrl.wvalid),            // 1 bit
+    .probe4(axi_ctrl.wready),            // 1 bit
+    .probe5(axi_ctrl.wdata),             // 64 bits
+
+    .probe6(sq_rd.valid),                // 1 bit
+    .probe7(sq_rd.ready),                // 1 bit
+    .probe8(sq_rd.req.vaddr),            // 48 bits (Coyote vaddr)
+    .probe9(sq_rd.req.len),              // 28 bits (Coyote len)
+    .probe10(cq_rd.valid),               // 1 bit
+    .probe11(cq_rd.ready),               // 1 bit
+
+    .probe12(sq_wr.valid),               // 1 bit
+    .probe13(sq_wr.ready),               // 1 bit
+    .probe14(sq_wr.req.vaddr),           // 48 bits
+    .probe15(sq_wr.req.len),             // 28 bits
+    .probe16(cq_wr.valid),               // 1 bit
+    .probe17(cq_wr.ready),               // 1 bit
+
+    .probe18(axis_card_recv.tdata),      // 512 bits
+    .probe19(axis_card_recv.tvalid),     // 1 bit
+    .probe20(axis_card_recv.tready),     // 1 bit
+    .probe21(axis_card_recv.tlast),      // 1 bit
+
+    .probe22(axis_card_send.tdata),      // 512 bits
+    .probe23(axis_card_send.tvalid),     // 1 bit
+    .probe24(axis_card_send.tready),     // 1 bit
+    .probe25(axis_card_send.tlast),      // 1 bit
+
+    .probe26(inst_ternary_GEMM.ap_start_pulse), // 1 bit
+    .probe27(inst_ternary_GEMM.fsm_stateReg),    // 5 bits (Your Enum width)
+    .probe28(inst_ternary_GEMM.reg_M),               // 64 bits
+    .probe29(inst_ternary_GEMM.reg_N),               // 64 bits
+    .probe30(inst_ternary_GEMM.reg_K),               // 64 bits
+
+    // --- New HBM Base Address Probes ---
+    .probe31(inst_ternary_GEMM.hbmBaseAddressX_reg), // 64 bits (or whatever your addressWidth is)
+    .probe32(inst_ternary_GEMM.hbmBaseAddressW_reg), // 64 bits
+    .probe33(inst_ternary_GEMM.hbmBaseAddressY_reg)  // 64 bits
+    );
+

@@ -12,21 +12,20 @@ config:
   K_TILE: 8
   N_TILE: 8
   M_TILE: 8
-  NUM_PE: 8
-  N: 128
-  K: 128
-  M: 128
+  NUM_PE: 2
+  N: 32
+  K: 32
+  M: 32
   addressWidth: 48
 
   streamWidth: 512
-  numTiles: 64
   bufSize: 4096
   XdataBits: 8       # 8bit fp
   WdataBits: 8       # ternary
   guardBits: 4
   YdataBits: 16
   opcodeWidth: 4
-  NUM_TILES: 64     # FOR input matrices
+  NUM_TILES: 4     # FOR input matrices
   INST_COUNT: 1000   # how many instructions we hold in the buffer
   BUS_WIDTH: 512
   LOAD_PP: 1
@@ -42,6 +41,10 @@ config:
   END: 11
   CLEAR_PE: 12
   SYNC_PE_ROW: 13
+  ASSIGN: 14
+  ADD: 15
+  LOOP: 16
+  COPY: 17
   MUL: 1
   X: 1
   W: 2
@@ -52,9 +55,9 @@ config:
 
 # Top-level variables derived from config logic
 system_parameters:
-  UNROLL_FACTOR: 8
-  PE_COLS: 8       # Inherits from NUM_PE
-  PE_ROWS: 8         # Inherits from PE_COLS
+  UNROLL_FACTOR: 2
+  PE_COLS: 2       # Inherits from NUM_PE
+  PE_ROWS: 2         # Inherits from PE_COLS
   PP_BASE_ADDR_W: 0
   PP_BASE_ADDR_X: 0
   PP_BASE_ADDR_Y: 0
@@ -73,6 +76,11 @@ opcodes:
   END: 11            # add end instruction that leads back to idle state
   CLEAR_PE: 12
   SYNC_PE_ROW: 13
+  ASSIGN: 14
+  ADD: 15
+  LOOP: 16
+  COPY: 17
+
   MUL: 1
   X: 1
   W: 2
