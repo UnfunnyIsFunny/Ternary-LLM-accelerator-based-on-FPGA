@@ -13,9 +13,9 @@ config:
   N_TILE: 8
   M_TILE: 8
   NUM_PE: 4
-  N: 128
-  K: 128
-  M: 128
+  N: 64
+  K: 64
+  M: 64
   addressWidth: 48
 
   streamWidth: 512
@@ -25,7 +25,7 @@ config:
   guardBits: 4
   YdataBits: 16
   opcodeWidth: 4
-  NUM_TILES: 4     # FOR input matrices
+  NUM_TILES: 16     # FOR input matrices
   INST_COUNT: 1000   # how many instructions we hold in the buffer
   BUS_WIDTH: 512
   LOAD_PP: 1

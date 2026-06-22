@@ -43,11 +43,11 @@ if __name__ == "__main__":
             useQos = false,
             useLen = true
         )"""
+    assert CONFIG["NUM_TILES"] == CONFIG["NUM_PE"]**2, "Error: NUM_TILES (number of tiles PP Buffer stores) should be at least the size of the whole PE grid."
 
-
-    with open("instruction_count.bin", "r") as f:
+    with open("tools/output/instruction_count.txt", "r") as f:
         num = f.read()
-        CONFIG['INST_COUNT'] = int(num)
+        CONFIG['INST_COUNT'] = 2048#int(num)
     
     config_txt = "package gemmacc.src\nimport spinal.core._\nimport spinal.lib.bus.amba4.axi._\n"
     config_txt += "trait SystemConfig{"

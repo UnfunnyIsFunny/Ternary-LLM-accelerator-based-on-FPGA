@@ -20,13 +20,13 @@ class TopLevelWithCoyote(conf: SystemConfig) extends Component {
   val tGEMM = new TopLevel(conf)
   val axiCoyote = new AxiCoyote(conf)
 
-  // 1. Connect Control
+  // Connect Control
   tGEMM.io.axi_ctrl <> io.axi_ctrl
 
-  // 2. Connect Memory
+  // Connect Memory
   axiCoyote.io.mem <> io.mem
 
-  // 3. Connect Internal Coyote Streams
+  // Connect Internal Coyote Streams
   tGEMM.io.sq_rd <> axiCoyote.io.sq_rd
   tGEMM.io.sq_wr <> axiCoyote.io.sq_wr
   tGEMM.io.cq_rd <> axiCoyote.io.cq_rd

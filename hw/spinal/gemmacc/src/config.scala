@@ -14,12 +14,11 @@ trait SystemConfig{
 	val N_TILE = 8
 	val M_TILE = 8
 	val NUM_PE = 4
-	val N = 128
-	val K = 128
-	val M = 128
+	val N = 32
+	val K = 32
+	val M = 32
 	val addressWidth = 48
 	val streamWidth = 512
-	val numTiles = 16
 	val bufSize = 4096
 	val XdataBits = 8
 	val WdataBits = 8
@@ -27,7 +26,7 @@ trait SystemConfig{
 	val YdataBits = 16
 	val opcodeWidth = 4
 	val NUM_TILES = 16
-	val INST_COUNT = 417
+	val INST_COUNT = 2048
 	val BUS_WIDTH = 512
 	val LOAD_PP = 1
 	val STORE_PP = 2

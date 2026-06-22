@@ -1,2 +1,2 @@
 #!/bin/sh
-python "/home/Chris/Documents/Bachelor Thesis/Custom_Code/tools/compiler.py" sim && python "/home/Chris/Documents/Bachelor Thesis/Custom_Code/tools/config_gen.py" sim && sbt "runMain gemmacc.src.TopLevelTestbench" 
+python "/home/Chris/Documents/Bachelor Thesis/Custom_Code/tools/compiler.py" sim && python "/home/Chris/Documents/Bachelor Thesis/Custom_Code/tools/config_gen.py" sim && sbt "runMain gemmacc.sim.TopLevelTestbench" 

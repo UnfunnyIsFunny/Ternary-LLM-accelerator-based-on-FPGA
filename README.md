@@ -28,5 +28,5 @@ Can be run from the repo root with `./run_gen.sh`. It reads the pre-config from 
 containing all modules of the accelerator.
 
 ## run_sim.sh
-Can be run from the repo root with `./run_sim.sh`. It reads the pre-config from ***tools/config/sim_config.yaml*** and generates the scala config, which is then used to simulate exactly ´num_tests´ iterations
+Can be run from the repo root with `./run_sim.sh`. It reads the pre-config from ***tools/config/sim_config.yaml*** and generates the scala config, which is then used to simulate exactly `num_tests` iterations
 of the matrix multiplication defined in the actual Scala test bench (located in ***hw/spinal/gemmacc/src/TopLevel.scala***, class `TopLevelTestbench`).

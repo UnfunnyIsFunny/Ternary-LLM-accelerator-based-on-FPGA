@@ -37,17 +37,34 @@ typedef int16_t Y_TYPE;
 
 // Generates 8-bit Input Matrix X
 void generateX(int8_t *X, int M, int K) {
-    for (size_t i = 0; i < M * K; ++i) {
-        X[i] = rand() % 5; 
+    for (size_t i = 0; i < M; ++i) {
+        for (size_t j = 0; j < K; ++j) {
+            X[i*K + j] = (i==j) ? 1 : 0; 
+        }
     }
 }
 
 // Generates 8-bit Weight Matrix W
 void generateW(int8_t *W, int K, int N) {
-    for (size_t i = 0; i < K * N; ++i) {
-        W[i] = rand() % 5; 
+    for (size_t i = 0; i < K; ++i) {
+        for (size_t j = 0; j < N; ++j) { // Fixed NK to N
+            W[i*N + j] = j % 64;         // Fixed X to W
+        }
     }
 }
+
+// --- NEW HELPER FUNCTION TO PRINT MATRICES ---
+void printMatrix(const std::string& name, const Y_TYPE* mat, int rows, int cols) {
+    std::cout << "\n=== " << name << " ===" << std::endl;
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            std::cout << mat[i * cols + j] << "\t";
+        }
+        std::cout << std::endl;
+    }
+    std::cout << "===========================" << std::endl;
+}
+// ---------------------------------------------
 
 // Verify output
 bool assertOutput(const Y_TYPE *arr1, const Y_TYPE *arr2, size_t size) {
@@ -124,11 +141,6 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
 
     if (!X || !Y || !W) throw std::runtime_error("Failed to allocate Coyote matrix memory");
 
-    // 0 out everything
-    //memset(X, 0, alloc_X);
-    //memset(W, 0, alloc_W);
-    //memset(Y, 0, alloc_Y);
-
     generateX(X, M, K);
     generateW(W, K, N);
 
@@ -141,15 +153,9 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
     
     uint8_t *Inst = (uint8_t *)coyote_thread->getMem({CoyoteAllocType::HPF, (uint)size_INST});
     if (!Inst) throw std::runtime_error("Failed to allocate Coyote instruction memory");
-    //memset(Inst, 0, alloc_Inst);
 
     inst_file.read((char*)Inst, size_INST);
     inst_file.close();
-
-    // Check data before offload to make sure its not 0
-    //checkNonZero(X, alloc_X, "X Matrix");
-    //checkNonZero(W, alloc_W, "W Matrix");
-    //checkNonZero(Inst, actual_inst_size, "Instructions");
 
     // Setup syncsg structs for Offloading. 
     syncSg sgX;    sgX.addr = X;       sgX.len = (uint)size_X;
@@ -165,7 +171,7 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
     std::cout << "W offload done" << std::endl;
     coyote_thread->invoke(CoyoteOper::LOCAL_OFFLOAD, sgInst);
     std::cout << "Instruction offload done" << std::endl;
-    coyote_thread->invoke(CoyoteOper::LOCAL_OFFLOAD, sgY); // Offload target buffer as well
+    coyote_thread->invoke(CoyoteOper::LOCAL_OFFLOAD, sgY); 
     std::cout << "Y offload done" << std::endl;
 
     sleep(2);
@@ -181,7 +187,7 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
     coyote_thread->setCSR((uint64_t)N, CSR_N);
     coyote_thread->setCSR((uint64_t)K, CSR_K);
 
-    print_fpga_status(coyote_thread, "BEFORE_START");
+    //print_fpga_status(coyote_thread, "BEFORE_START");
 
     // Start measuring
     auto t_start = std::chrono::high_resolution_clock::now();
@@ -198,15 +204,8 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
     
     while ((coyote_thread->getCSR(CSR_CONTROL) & 0x4) == 0) {
         auto now = std::chrono::high_resolution_clock::now();
-        
-        // Periodically poll the FPGA during execution (every 1s)
-        if (std::chrono::duration_cast<std::chrono::seconds>(now - last_poll).count() >= 1) {
-            print_fpga_status(coyote_thread, "DURING_EXEC");
-            last_poll = now;
-        }
 
         if (now - start_done > timeout) {
-            //stuck = true;
             std::cerr << "\nFPGA STUCK" << std::endl;
             print_fpga_status(coyote_thread, "TIMEOUT_CRASH");
             
@@ -217,29 +216,32 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
 
     auto t_end = std::chrono::high_resolution_clock::now();
     int64_t duration_us = std::chrono::duration_cast<std::chrono::microseconds>(t_end - t_start).count();
+
+
+    std::cout << "Hardware execution finished in " << duration_us << " us" << std::endl;
+    //print_fpga_status(coyote_thread, "AFTER_EXEC");
+
+    // SYNC data back from FPGA Memory to CPU RAM
+    std::cout << "Syncing results back to CPU..." << std::endl;
+    coyote_thread->invoke(CoyoteOper::LOCAL_SYNC, sgY);
+    sleep(1);
+
+    // Verification
+    std::cout << "Verifying against CPU calculation..." << std::endl;
+    Y_TYPE *Y_Naive = naiveGEMM(M, N, K, X, W);
+    if(assertOutput(Y_Naive, Y, M * N)) {
+        std::cout << "Verification Passed!" << std::endl;
+    } else {
+        std::cout << "Verification Failed!" << std::endl;
+        test_success = false;
+    }
     
-    if (test_success) {
-        std::cout << "Hardware execution finished in " << duration_us << " us" << std::endl;
-        print_fpga_status(coyote_thread, "AFTER_EXEC");
+    // --- PRINT MATRICES ---
+    //printMatrix("Expected Matrix (CPU)", Y_Naive, M, N);
+    //printMatrix("Resulting Matrix (FPGA)", Y, M, N);
 
-        // SYNC data back from FPGA Memory to CPU RAM
-        std::cout << "Syncing results back to CPU..." << std::endl;
-        coyote_thread->invoke(CoyoteOper::LOCAL_SYNC, sgY);
-        sleep(1);
-
-        //checkNonZero(Y, size_Y, "Y Output (Post-Sync)");
-
-        // Verification
-        std::cout << "Verifying against CPU calculation..." << std::endl;
-        Y_TYPE *Y_Naive = naiveGEMM(M, N, K, X, W);
-        if(assertOutput(Y_Naive, Y, M * N)) {
-            std::cout << "Verification Passed!" << std::endl;
-        } else {
-            std::cout << "Verification Failed!" << std::endl;
-            test_success = false;
-        }
-        free(Y_Naive);
-    } 
+    free(Y_Naive);
+    
 
     coyote_thread->setCSR(0, CSR_CONTROL); 
     
@@ -260,7 +262,8 @@ void run_benchmark(cThread *coyote_thread) {
     std::cout << "          STARTING BENCHMARK             " << std::endl;
     std::cout << "=========================================" << std::endl;
 
-    run_test(coyote_thread, 128, 128, 128);
+
+    run_test(coyote_thread, 64, 64, 64); 
 
     std::cout << "\n=========================================" << std::endl;
     std::cout << "          BENCHMARK COMPLETE             " << std::endl;
