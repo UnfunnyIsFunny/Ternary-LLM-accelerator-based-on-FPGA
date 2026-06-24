@@ -1,8 +1,8 @@
-package gemmacc.src
+package gemmacc
 import spinal.core._
 import spinal.lib.bus.amba4.axi._
 trait SystemConfig{
-	val num_tests = 4
+	val num_tests = 1
 	val OPCODE_WIDTH = 8
 	val HBM_ADDR_WIDTH = 40
 	val ROW_IDX_WIDTH = 16
@@ -14,38 +14,18 @@ trait SystemConfig{
 	val N_TILE = 8
 	val M_TILE = 8
 	val NUM_PE = 4
-	val N = 32
-	val K = 32
-	val M = 32
+	val N = 512
+	val K = 512
+	val M = 512
 	val addressWidth = 48
-	val streamWidth = 512
-	val bufSize = 4096
 	val XdataBits = 8
 	val WdataBits = 8
 	val guardBits = 4
 	val YdataBits = 16
 	val opcodeWidth = 4
 	val NUM_TILES = 16
-	val INST_COUNT = 2048
+	val INST_COUNT = 16384
 	val BUS_WIDTH = 512
-	val LOAD_PP = 1
-	val STORE_PP = 2
-	val SEND_TO_PE = 3
-	val SEND_TO_PE_COL = 4
-	val SEND_TO_PE_ROW = 5
-	val GET_FROM_PE = 6
-	val SYNC_PE = 7
-	val WAIT_FINISHED = 8
-	val SEND_TO_ACC = 9
-	val WAIT_ACC = 10
-	val END = 11
-	val CLEAR_PE = 12
-	val SYNC_PE_ROW = 13
-	val ASSIGN = 14
-	val ADD = 15
-	val LOOP = 16
-	val COPY = 17
-	val MUL = 1
 	val X = 1
 	val W = 2
 	val PE_SINGLE = 1
@@ -76,6 +56,35 @@ trait SystemConfig{
             useQos = false,
             useLen = true
         )
+}
+trait OpCodes{
+	val LOAD_PP = 1
+	val STORE_PP = 2
+	val SEND_TO_PE = 3
+	val SEND_TO_PE_COL = 4
+	val SEND_TO_PE_ROW = 5
+	val GET_FROM_PE = 6
+	val SYNC_PE = 7
+	val WAIT_FINISHED = 8
+	val SEND_TO_ACC = 9
+	val WAIT_ACC = 10
+	val END = 11
+	val CLEAR_PE = 12
+	val SYNC_PE_ROW = 13
+	val ASSIGN = 14
+	val ADD = 15
+	val LOOP = 16
+	val COPY = 17
+	val DISTRIBUTE_AND_SYNC_ALL = 18
+	val SEND_TO_ACC_ALL = 19
+	val WAIT_ACC_ALL = 20
+	val WAIT_FINISHED_ALL = 21
+	val MUL = 1
+	val X = 1
+	val W = 2
+}
+trait PeOpCodes{
+	val MUL = 1
 }
 
 case class Decode(raw: Bits)(implicit cfg: SystemConfig) {

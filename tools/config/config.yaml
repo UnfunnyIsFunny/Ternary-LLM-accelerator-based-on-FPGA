@@ -1,7 +1,7 @@
-path: "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/gemmacc/src/"
+path: "/home/Chris/Documents/Bachelor Thesis/Custom_Code/hw/spinal/gemmacc/"
 
 config:
-  num_tests: 4
+  num_tests: 1
   OPCODE_WIDTH: 8    # python byte aligned
   HBM_ADDR_WIDTH: 40 # HBM address is 48 bits, however the first 20 bits are always 0, meaning we truncate to 40 bits to have 128 bit instruction size
   ROW_IDX_WIDTH: 16
@@ -13,13 +13,11 @@ config:
   N_TILE: 8
   M_TILE: 8
   NUM_PE: 4
-  N: 64
-  K: 64
-  M: 64
+  N: 512
+  K: 512
+  M: 512
   addressWidth: 48
 
-  streamWidth: 512
-  bufSize: 4096
   XdataBits: 8       # 8bit fp
   WdataBits: 8       # ternary
   guardBits: 4
@@ -28,24 +26,6 @@ config:
   NUM_TILES: 16     # FOR input matrices
   INST_COUNT: 1000   # how many instructions we hold in the buffer
   BUS_WIDTH: 512
-  LOAD_PP: 1
-  STORE_PP: 2
-  SEND_TO_PE: 3
-  SEND_TO_PE_COL: 4
-  SEND_TO_PE_ROW: 5
-  GET_FROM_PE: 6
-  SYNC_PE: 7
-  WAIT_FINISHED: 8
-  SEND_TO_ACC: 9
-  WAIT_ACC: 10
-  END: 11
-  CLEAR_PE: 12
-  SYNC_PE_ROW: 13
-  ASSIGN: 14
-  ADD: 15
-  LOOP: 16
-  COPY: 17
-  MUL: 1
   X: 1
   W: 2
   PE_SINGLE: 1
@@ -80,7 +60,10 @@ opcodes:
   ADD: 15
   LOOP: 16
   COPY: 17
-
+  DISTRIBUTE_AND_SYNC_ALL: 18
+  SEND_TO_ACC_ALL: 19
+  WAIT_ACC_ALL: 20
+  WAIT_FINISHED_ALL: 21
   MUL: 1
   X: 1
   W: 2

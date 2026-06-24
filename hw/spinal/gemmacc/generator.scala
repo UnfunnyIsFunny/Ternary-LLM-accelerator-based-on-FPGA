@@ -20,12 +20,12 @@ object AcceleratorSpinalConfig extends SpinalConfig(
 object GenerateAccelerator {
   def main(args: Array[String]): Unit = {
     val sysConf = new SystemConfig {} 
-
+    val opcodes = new OpCodes{}
     println("Starting HDL Generation...")
 
     AcceleratorSpinalConfig.generateVerilog {
       // 1. GENERATE THE BARE TOPLEVEL FOR HARDWARE!
-      val top = new TopLevel(sysConf)
+      val top = new TopLevel(sysConf, opcodes)
       
       // 2. Keep the name matching what the SV wrapper expects
       top.setDefinitionName("CoyoteAcceleratorTop")

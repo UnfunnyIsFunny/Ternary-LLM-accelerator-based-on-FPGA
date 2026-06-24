@@ -1,5 +1,5 @@
 package gemmacc.coyote
-import gemmacc.src.SystemConfig
+import gemmacc.SystemConfig
 import spinal.core._
 import spinal.lib.bus.amba4.axi.Axi4
 import spinal.lib.{master, slave}

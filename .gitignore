@@ -45,3 +45,7 @@ bin/
 simWorkspace/
 tmp/
 null
+tools/output/
+./w_matrix.bin
+./w_matrix.bin
+

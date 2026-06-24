@@ -3,11 +3,11 @@ package gemmacc.src
 import spinal.core._
 import spinal.lib._
 import spinal.lib.fsm._
+import gemmacc.SystemConfig
 
 
 class PingPongBuffer(conf: SystemConfig) extends Component {
   
-  // 1. Import your tile dimensions
   val M_TILE = conf.M_TILE
   val K_TILE = conf.K_TILE
   val N_TILE = conf.N_TILE
@@ -16,8 +16,7 @@ class PingPongBuffer(conf: SystemConfig) extends Component {
   val xTileWidth = conf.X_TILE_SIZE
   val wTileWidth = conf.W_TILE_SIZE
   val yTileWidth = M_TILE * N_TILE * conf.YdataBits //(Params.XdataBits + Params.WdataBits + log2Up(Params.K)+Params.guardBits)
-// 32 bit accumulator width to protect from overflows
-  val streamWidth = conf.streamWidth 
+  val streamWidth = conf.BUS_WIDTH 
   val numTiles = conf.NUM_TILES 
 
   val io = new Bundle {

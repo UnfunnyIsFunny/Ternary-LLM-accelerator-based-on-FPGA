@@ -17,6 +17,9 @@ if __name__ == "__main__":
 
     CONFIG = yaml_config["config"]
     PATH = yaml_config["path"]
+    OP_CODES = yaml_config["opcodes"]
+    PE_OP_CODES = yaml_config["pe_opcodes"]
+
     #compile to instructions
     #CONFIG["YdataBits"] = CONFIG["XdataBits"] + CONFIG["WdataBits"]
     CONFIG['INST_WIDTH'] = CONFIG['OPCODE_WIDTH'] + CONFIG['HBM_ADDR_WIDTH'] + CONFIG['PE_ADDR_WIDTH'] + CONFIG['ROW_IDX_WIDTH'] + CONFIG['COL_IDX_WIDTH'] + CONFIG['ROW_TILE_WIDTH'] + CONFIG['COL_TILE_WIDTH']
@@ -43,15 +46,30 @@ if __name__ == "__main__":
             useQos = false,
             useLen = true
         )"""
-    assert CONFIG["NUM_TILES"] == CONFIG["NUM_PE"]**2, "Error: NUM_TILES (number of tiles PP Buffer stores) should be at least the size of the whole PE grid."
+    assert CONFIG["NUM_TILES"] >= CONFIG["NUM_PE"]**2, "Error: NUM_TILES (number of tiles PP Buffer stores) should be at least the size of the whole PE grid."
 
     with open("tools/output/instruction_count.txt", "r") as f:
         num = f.read()
-        CONFIG['INST_COUNT'] = 2048#int(num)
+        CONFIG['INST_COUNT'] = 16384#int(num) # this should be large enough to hold most workloads 
     
-    config_txt = "package gemmacc.src\nimport spinal.core._\nimport spinal.lib.bus.amba4.axi._\n"
+    config_txt = "package gemmacc\nimport spinal.core._\nimport spinal.lib.bus.amba4.axi._\n"
     config_txt += "trait SystemConfig{"
     for key, value in CONFIG.items():
+        if isinstance(value, str):
+            config_txt += f"\n\tval {key} = {value}"
+        else:
+            config_txt += f"\n\tval {key} = {value}"
+    config_txt += "\n}\n"
+    config_txt += "trait OpCodes{"
+    for key, value in OP_CODES.items():
+        if isinstance(value, str):
+            config_txt += f"\n\tval {key} = {value}"
+        else:
+            config_txt += f"\n\tval {key} = {value}"
+    config_txt += "\n}\n"
+
+    config_txt += "trait PeOpCodes{"
+    for key, value in PE_OP_CODES.items():
         if isinstance(value, str):
             config_txt += f"\n\tval {key} = {value}"
         else:

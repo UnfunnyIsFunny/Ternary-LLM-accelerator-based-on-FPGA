@@ -2,6 +2,8 @@ package gemmacc.src
 import gemmacc.src.PingPongBuffer
 import gemmacc.src.PE
 
+
+
 import spinal.core._
 import spinal.lib._
 import spinal.lib.fsm._
@@ -10,6 +12,7 @@ import scala.util.control.Breaks._
 import scala.util.Random
 import java.io.PrintWriter
 import java.io.File
+import gemmacc.SystemConfig
 
 case class TileInputType() extends Bundle{
     val X = Bool()  // Input matrix

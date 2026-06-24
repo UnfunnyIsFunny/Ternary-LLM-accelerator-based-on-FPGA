@@ -1,4 +1,4 @@
-package gemmacc.src
+package gemmacc.sim
 
 // it's a very simple model, should be improved
 

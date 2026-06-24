@@ -3,6 +3,7 @@ import spinal.core._
 import spinal.lib._
 import spinal.lib.fsm._
 import spinal.core.sim._
+import gemmacc.SystemConfig
 
 
 class PE(isAccumulator: Boolean = false, inputWidthX: Int = 8, inputWidthW: Int=8, accumWidth: Int = 32, conf: SystemConfig) extends Component {
