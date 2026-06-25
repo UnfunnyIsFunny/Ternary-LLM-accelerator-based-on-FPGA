@@ -66,6 +66,7 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
   }
 
   // AXI-Lite slave & ctrl registers
+  
   val ctrl = new AxiLite4SlaveFactory(io.axi_ctrl, useWriteStrobes = true)
   
   val ap_start = ctrl.createReadAndWrite(Bool(), address = 0x00, bitOffset = 0) init(False)
@@ -360,7 +361,26 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
   ppBuf.io.dataType      := Mux(dist_fsm_busy, dist_force_data_type, decodedInst.arg5.asUInt.resize(ppBuf.io.dataType.getWidth))
 
 
+  case class AxiPayload() extends Bundle {
+    val tdata = Bits(conf.BUS_WIDTH bits)
+    val tkeep = Bits(64 bits)
+    val tid   = UInt(6 bits)
+    val tlast = Bool()
+  }
 
+  val axiPayloadStream = Stream(AxiPayload())
+  // Timing fixes, this should only be applied to larger PE designs to reduce timing violations
+  val pipelinedStream = axiPayloadStream.halfPipe()
+  //val pipelinedStream  = axiPayloadStream.m2sPipe()
+
+  // 3. Permanently connect the pipeline output to the physical IO
+  io.axis_card_send.tvalid := pipelinedStream.valid
+  io.axis_card_send.tdata  := pipelinedStream.payload.tdata
+  io.axis_card_send.tkeep  := pipelinedStream.payload.tkeep
+  io.axis_card_send.tid    := pipelinedStream.payload.tid
+  io.axis_card_send.tlast  := pipelinedStream.payload.tlast
+  
+  pipelinedStream.ready    := io.axis_card_send.tready
   // Top FSM definition
   val fsm = new StateMachine {
     setEncoding(binarySequential)
@@ -373,11 +393,15 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
     io.sq_rd.payload.clearAll()
     io.sq_wr.valid            := False
     io.sq_wr.payload.clearAll()
-    io.axis_card_send.tdata   := 0
-    io.axis_card_send.tkeep   := 0
-    io.axis_card_send.tid     := 0
-    io.axis_card_send.tlast   := False
-    io.axis_card_send.tvalid  := False
+    
+    // REMOVE io.axis_card_send defaults!
+    // REPLACE WITH:
+    axiPayloadStream.valid    := False
+    axiPayloadStream.payload.tdata := 0
+    axiPayloadStream.payload.tkeep := 0
+    axiPayloadStream.payload.tid   := 0
+    axiPayloadStream.payload.tlast := False
+
     io.axis_card_recv.tready  := False
     io.cq_rd.ready            := True
     io.cq_wr.ready            := True
@@ -577,22 +601,25 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
       val totalBeats = U(BEATS_Y, 32 bits)
       val isLastBeat = (cnt_store_beats.value === (totalBeats - 1))
 
-      io.axis_card_send.tvalid := aw_fired && !w_fired
-      io.axis_card_send.tlast  := isLastBeat 
-      io.axis_card_send.tid    := 0
-      io.axis_card_send.tkeep.setAll()
-
       val storeChunks = resultReg.subdivideIn(conf.BUS_WIDTH bits)
       val safe_idx = Mux(w_fired, U(0), cnt_store_beats.value).resized
-      io.axis_card_send.tdata := storeChunks(safe_idx)
+      
+      // Drive the INPUT of the pipeline
+      axiPayloadStream.valid         := aw_fired && !w_fired
+      axiPayloadStream.payload.tdata := storeChunks(safe_idx)
+      axiPayloadStream.payload.tkeep.setAll()
+      axiPayloadStream.payload.tid   := 0
+      axiPayloadStream.payload.tlast := isLastBeat
 
-      when(io.axis_card_send.tready && io.axis_card_send.tvalid) {
+      // Advance FSM based on the input stream's ready signal
+      when(axiPayloadStream.ready && axiPayloadStream.valid) {
         cnt_store_beats.increment()
         when(isLastBeat) {
           w_fired := True
         }
       }
 
+      // Wait for the memory controller to acknowledge the physical write
       when(w_fired && cq_fired) { 
          goto(NEXT) 
       }
@@ -700,7 +727,7 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
   ap_idle := fsm.isActive(fsm.IDLE) 
 
   // Debug & ILA Signals
-/* 
+ 
   val debug_pc          = ctrl.createReadOnly(UInt(32 bits), address = 0x48)
   val debug_instr_beats = ctrl.createReadOnly(UInt(32 bits), address = 0x50)
   val debug_load_cmds   = ctrl.createReadOnly(UInt(32 bits), address = 0x58)
@@ -713,7 +740,7 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
   debug_load_cmds   := cnt_load_beats.value.resized  // Re-mapped to observe beat counter
   debug_load_rsps   := cnt_store_beats.value.resized // Re-mapped to observe beat counter
   debug_fsm_state   := 0 // Default fallback */
-
+  
   // ILA DEBUG SIGNALS
 /*   io.ap_start := ap_start
   io.ap_done := ap_done
@@ -729,7 +756,7 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
   io.hbmInstrAddress     := hbmInstrAddress
  */
   // SOFTWARE DEBUG
-/*   when(fsm.isActive(fsm.IDLE)){                  debug_fsm_state := 1
+   when(fsm.isActive(fsm.IDLE)){                  debug_fsm_state := 1
   } elsewhen(fsm.isActive(fsm.LOAD_INSTR)){      debug_fsm_state := 2
   } elsewhen(fsm.isActive(fsm.WAIT_READ_INSTR)){ debug_fsm_state := 3
   } elsewhen(fsm.isActive(fsm.WRITE_INSTR)){     debug_fsm_state := 3
@@ -753,5 +780,5 @@ class TopLevel(conf: SystemConfig, opcodes: OpCodes) extends Component {
   } elsewhen(fsm.isActive(fsm.EXEC_ASSIGN)){     debug_fsm_state := 21
   } elsewhen(fsm.isActive(fsm.EXEC_ADD)){        debug_fsm_state := 22
   } elsewhen(fsm.isActive(fsm.EXEC_LOOP)){       debug_fsm_state := 23
-  } */
+  } 
 }

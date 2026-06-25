@@ -12,7 +12,7 @@ config:
   K_TILE: 8
   N_TILE: 8
   M_TILE: 8
-  NUM_PE: 4
+  NUM_PE: 8
   N: 512
   K: 512
   M: 512
@@ -23,7 +23,7 @@ config:
   guardBits: 4
   YdataBits: 16
   opcodeWidth: 4
-  NUM_TILES: 16     # FOR input matrices
+  NUM_TILES: 64     # FOR input matrices
   INST_COUNT: 1000   # how many instructions we hold in the buffer
   BUS_WIDTH: 512
   X: 1
@@ -35,9 +35,9 @@ config:
 
 # Top-level variables derived from config logic
 system_parameters:
-  UNROLL_FACTOR: 4
-  PE_COLS: 4       # Inherits from NUM_PE
-  PE_ROWS: 4         # Inherits from PE_COLS
+  UNROLL_FACTOR: 8
+  PE_COLS: 8       # Inherits from NUM_PE
+  PE_ROWS: 8         # Inherits from PE_COLS
   PP_BASE_ADDR_W: 0
   PP_BASE_ADDR_X: 0
   PP_BASE_ADDR_Y: 0

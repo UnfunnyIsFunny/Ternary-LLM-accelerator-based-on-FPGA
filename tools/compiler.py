@@ -20,9 +20,9 @@ if __name__ == "__main__":
             yaml_config = yaml.safe_load(f)
 
     CONFIG = yaml_config["config"]
-    #opcodes = yaml_config["opcodes"]
-    #pe_opcodes = yaml_config["pe_opcodes"]
-    #mode_codes = yaml_config["mode_codes"]
+    opcodes = yaml_config["opcodes"]
+    pe_opcodes = yaml_config["pe_opcodes"]
+    mode_codes = yaml_config["mode_codes"]
 
     OPCODE_WIDTH = CONFIG["OPCODE_WIDTH"]
     HBM_ADDR_WIDTH = CONFIG["HBM_ADDR_WIDTH"]
@@ -198,7 +198,7 @@ if __name__ == "__main__":
             case "ASSIGN":
                 # ASSIGN <var_reg> <val>
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 var_idx = parse_val(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 val = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
@@ -208,7 +208,7 @@ if __name__ == "__main__":
             case "ADD":
                 # ADD <var_reg> <val>
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 var_idx = parse_val(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 val = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
@@ -217,7 +217,7 @@ if __name__ == "__main__":
             case "COPY":
                 # COPY <dest_var> <src_var>
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 dest_idx = parse_val(operands[1]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 src_idx  = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
@@ -228,7 +228,7 @@ if __name__ == "__main__":
             case "LOOP":
                 # LOOP <label_id> <counter_reg>
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 target_pc = labels[operands[1]].to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 counter_idx = parse_val(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH)//8, byteorder="big")
@@ -237,7 +237,7 @@ if __name__ == "__main__":
 
             case "LOAD_PP":
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 tile_addr_hbm = (int(operands[1]) >> 8).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 m = parse_val(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
@@ -249,7 +249,7 @@ if __name__ == "__main__":
 
             case "STORE_PP" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 tile_addr_hbm = (int(operands[1]) >> 8).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[2]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
                 m = parse_val(operands[3]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
@@ -261,7 +261,7 @@ if __name__ == "__main__":
             
             case "SEND_TO_PE" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 col_idx = parse_val(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 mode = int(mode_codes[operands[3]]).to_bytes((ROW_TILE_WIDTH//8), byteorder = "big")
@@ -271,7 +271,7 @@ if __name__ == "__main__":
             
             case "SEND_TO_PE_COL" :
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 col_idx = parse_val(operands[1]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 mode = int(mode_codes[operands[2]]).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
@@ -280,7 +280,7 @@ if __name__ == "__main__":
             
             case "SEND_TO_PE_ROW":
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 mode = int(mode_codes[operands[2]]).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
@@ -289,7 +289,7 @@ if __name__ == "__main__":
             
             case "GET_FROM_PE" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 col_idx = parse_val(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 tile_addr_pp = int(operands[3]).to_bytes(PE_ADDR_WIDTH//8, byteorder="big")
@@ -298,8 +298,8 @@ if __name__ == "__main__":
             
             case "SYNC_PE" :
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                sync_op = int(pe_CONFIG[operands[1]]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                sync_op = int(pe_opcodes[operands[1]]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[2]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 col_idx = parse_val(operands[3]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + sync_op + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
@@ -307,8 +307,8 @@ if __name__ == "__main__":
             
             case "SYNC_PE_ROW":
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                sync_op = int(pe_CONFIG[operands[1]]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                sync_op = int(pe_opcodes[operands[1]]).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[2]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 col_idx = int(0).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + sync_op + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
@@ -316,7 +316,7 @@ if __name__ == "__main__":
             
             case "WAIT_FINISHED" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 col_idx = parse_val(operands[2]).to_bytes(COL_IDX_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + col_idx + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
@@ -324,52 +324,52 @@ if __name__ == "__main__":
 
             case "WAIT_FINISHED_ALL":
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
                 machine_code.append(instr_bytes)
             
             case "SEND_TO_ACC" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + (0).to_bytes(COL_IDX_WIDTH//8, byteorder="big") + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 machine_code.append(instr_bytes)
             
             case "SEND_TO_ACC_ALL" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
                 machine_code.append(instr_bytes)
             
                 
             case "DISTRIBUTE_AND_SYNC_ALL" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
                 machine_code.append(instr_bytes)
 
             case "WAIT_ACC" :
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 row_idx = parse_val(operands[1]).to_bytes(ROW_IDX_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes(HBM_ADDR_WIDTH//8, byteorder="big") + (0).to_bytes(PE_ADDR_WIDTH//8, byteorder="big") + row_idx + (0).to_bytes(COL_IDX_WIDTH//8, byteorder="big") + (0).to_bytes(ROW_TILE_WIDTH//8, byteorder="big") + (0).to_bytes(COL_TILE_WIDTH//8, byteorder="big")
                 machine_code.append(instr_bytes)
 
             case "WAIT_ACC_ALL":
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
                 machine_code.append(instr_bytes)
 
             case "CLEAR_PE":
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
                 machine_code.append(instr_bytes)
 
             case "END" : 
                 instr_bytes = bytearray()
-                op_code = CONFIG[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
                 instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
                 machine_code.append(instr_bytes)
 

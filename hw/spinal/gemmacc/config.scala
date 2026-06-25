@@ -13,7 +13,7 @@ trait SystemConfig{
 	val K_TILE = 8
 	val N_TILE = 8
 	val M_TILE = 8
-	val NUM_PE = 4
+	val NUM_PE = 8
 	val N = 512
 	val K = 512
 	val M = 512
@@ -23,7 +23,7 @@ trait SystemConfig{
 	val guardBits = 4
 	val YdataBits = 16
 	val opcodeWidth = 4
-	val NUM_TILES = 16
+	val NUM_TILES = 64
 	val INST_COUNT = 16384
 	val BUS_WIDTH = 512
 	val X = 1
@@ -39,7 +39,7 @@ trait SystemConfig{
 	val BEATS_PER_TILE_X = 1
 	val BEATS_PER_TILE_W = 1
 	val BEATS_PER_TILE_Y = 2
-	val NUM_TILES_Y = 4
+	val NUM_TILES_Y = 8
 	val AXI_DATA_SIZE = log2Up(512/8)
 	val BYTES_PER_BEAT = 64
 	val axiConfig = Axi4Config(

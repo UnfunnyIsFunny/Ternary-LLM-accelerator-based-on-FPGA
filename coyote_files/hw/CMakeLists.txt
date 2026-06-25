@@ -30,7 +30,7 @@ set(ACLK_F 200 CACHE STRING "System clock frequency")
 # Target network clock crossing, if EN_NCLK=1
 
 # Enable clock domain crossing for the user logic  CACHE STRING "User clock crossing (300 MHz by default)"
-set(EN_UCLK 0)
+set(EN_UCLK 1)
 
 # Target user logic clock crossing, if EN_UCLK=1
 set(UCLK_F 200)

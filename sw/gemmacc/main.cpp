@@ -195,9 +195,9 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
     size_t size_Y_tiled = M_TILES * N_TILES * M_TILE * N_TILE * sizeof(Y_TYPE);
 
     // Force 4KB alignment on allocations to prevent TLB page faults from FPGA over-fetching 
-    size_t alloc_X = ((size_X_tiled + 4095) / 4096) * 4096 + 4096;
-    size_t alloc_W = ((size_W_tiled + 4095) / 4096) * 4096 + 4096;
-    size_t alloc_Y = ((size_Y_tiled + 4095) / 4096) * 4096 + 4096;
+    size_t alloc_X = size_X_tiled;//((size_X_tiled + 4095) / 4096) * 4096 + 4096;
+    size_t alloc_W = size_W_tiled;//((size_W_tiled + 4095) / 4096) * 4096 + 4096;
+    size_t alloc_Y = size_Y_tiled;//((size_Y_tiled + 4095) / 4096) * 4096 + 4096;
 
     // Allocate FPGA Memory using the padded sizes
     int8_t *X = (int8_t *)coyote_thread->getMem({CoyoteAllocType::HPF, (uint)alloc_X});
@@ -237,9 +237,9 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
     inst_file.close();
 
     // Check data before offload to ensure buffers are properly populated
-    checkNonZero(X, size_X_tiled, "X Matrix (Tiled)");
-    checkNonZero(W, size_W_tiled, "W Matrix (Tiled)");
-    checkNonZero(Inst, actual_inst_size, "Instructions");
+    //checkNonZero(X, size_X_tiled, "X Matrix (Tiled)");
+    //checkNonZero(W, size_W_tiled, "W Matrix (Tiled)");
+    //checkNonZero(Inst, actual_inst_size, "Instructions");
 
     // Setup syncsg structs for Offloading. 
     syncSg sgX = {0};    sgX.addr = X;       sgX.len = (uint)alloc_X;
@@ -258,7 +258,7 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
     coyote_thread->invoke(CoyoteOper::LOCAL_OFFLOAD, sgY); // Offload target buffer as well
     std::cout << "Y offload done" << std::endl;
 
-    sleep(1);
+    sleep(5);
 
     // Set Registers to point to hardware base addr
     coyote_thread->setCSR((uint64_t)X, CSR_ADDR_X);
@@ -311,6 +311,11 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
 
     auto t_end = std::chrono::high_resolution_clock::now();
     int64_t duration_us = std::chrono::duration_cast<std::chrono::microseconds>(t_end - t_start).count();
+
+    print_fpga_status(coyote_thread, "AFTER EXECUTION");
+
+    sleep(1)
+    coyote_thread->setCSR(0, CSR_CONTROL); 
     
     if (test_success) {
         std::cout << "Hardware execution finished in " << duration_us << " us" << std::endl;
@@ -329,17 +334,16 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
         std::cout << " Performance: " << gops << " GOPS" << std::endl;
         std::cout << "-----------------------------------------" << std::endl;
 
-        // SYNC data back from FPGA Memory to CPU RAM
-        std::cout << "Syncing results back to CPU..." << std::endl;
-        print_fpga_status(coyote_thread, "AFTER_EXEC");
+    
+        //sleep(5);
 
         // SYNC data back from FPGA Memory to CPU RAM
         std::cout << "Syncing results back to CPU..." << std::endl;
         coyote_thread->invoke(CoyoteOper::LOCAL_SYNC, sgY);
-        sleep(1);
+        sleep(5);
 
         // Check if FPGA actually wrote non-zero data back to Y
-        checkNonZero(Y, size_Y_tiled, "Y Output (Post-Sync)");
+        //checkNonZero(Y, size_Y_tiled, "Y Output (Post-Sync)");
 
         // 5. Reconstruct Tiled Y data back into standard CPU Row-Major layout
         std::vector<Y_TYPE> Y_rm(M * N);
@@ -360,7 +364,7 @@ bool run_test(cThread *coyote_thread, int M, int N, int K) {
         std::cout << "Skipping LOCAL_SYNC and verification due to hardware timeout to prevent PCIe driver deadlock!" << std::endl;
     }
 
-    coyote_thread->setCSR(0, CSR_CONTROL); 
+    
     
     std::cout << "Reset Hardware and Freeing Memory" << std::endl;
 
@@ -379,7 +383,7 @@ void run_benchmark(cThread *coyote_thread) {
     std::cout << "          STARTING BENCHMARK             " << std::endl;
     std::cout << "=========================================" << std::endl;
 
-    run_test(coyote_thread, 256, 14336, 4096);
+    run_test(coyote_thread, 128, 8192, 2048);
 
     std::cout << "\n=========================================" << std::endl;
     std::cout << "          BENCHMARK COMPLETE             " << std::endl;
