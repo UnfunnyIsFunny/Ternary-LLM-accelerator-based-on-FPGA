@@ -85,7 +85,9 @@ CoyoteAcceleratorTop inst_ternary_GEMM (
   .io_axis_card_send_tid(axis_card_send[0].tid),
   .io_axis_card_send_tlast(axis_card_send[0].tlast),
   .io_axis_card_send_tvalid(axis_card_send[0].tvalid),
-  .io_axis_card_send_tready(axis_card_send[0].tready)
+  .io_axis_card_send_tready(axis_card_send[0].tready),
+  .clk(aclk),
+  .resetn(aresetn)
 );
 
 

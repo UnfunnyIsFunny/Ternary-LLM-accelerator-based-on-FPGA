@@ -7,7 +7,7 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${CYT_DIR}/cmake)
 find_package(CoyoteHW REQUIRED)
 
 project(perf_GEMM)
-message("*** GEMMM [Hardware Build] and 4 AXI Cards ***")
+message("*** GEMMM [Hardware Build] and 1 AXI CARD ***")
 
 # set FPGA - Shien
 set(FDEV_NAME "u55c")
@@ -23,7 +23,7 @@ set(EN_ACLK 1)
 
 
 # Default system clock
-set(ACLK_F 200 CACHE STRING "System clock frequency")
+set(ACLK_F 250 CACHE STRING "System clock frequency")
 
 # Enable clock domain crossing for the network stack
 
@@ -33,13 +33,13 @@ set(ACLK_F 200 CACHE STRING "System clock frequency")
 set(EN_UCLK 1)
 
 # Target user logic clock crossing, if EN_UCLK=1
-set(UCLK_F 200)
+set(UCLK_F 250)
 
 # Static layer clock frequency; only applicable to Versal devices,
 # since it can be dynamically generated from the CIPS
 # On UltraScale+ devices, it is always 250 MHz
 # For PCIe Gen4x16 or Gen5x8, it's recommended to set it and ACLK_F to 400 MHz
-set(SCLK_F 200 CACHE STRING "Static layer clock frequency")
+set(SCLK_F 250 CACHE STRING "Static layer clock frequency")
 
 
 validation_checks_hw()

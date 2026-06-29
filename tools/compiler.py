@@ -48,9 +48,10 @@ if __name__ == "__main__":
 
     PING_BASE_ADDR_W = sys_params["PP_BASE_ADDR_W"]
     PP_BASE_ADDR_Y = sys_params["PP_BASE_ADDR_Y"]
-
+    
     PONG_BASE_ADDR_X = PING_BASE_ADDR_X + UNROLL_FACTOR*UNROLL_FACTOR
     PONG_BASE_ADDR_W = PING_BASE_ADDR_W + UNROLL_FACTOR*UNROLL_FACTOR
+
     ts1 = time.time()
     CONFIG['INST_WIDTH'] = CONFIG['OPCODE_WIDTH'] + CONFIG['HBM_ADDR_WIDTH'] + CONFIG['PE_ADDR_WIDTH'] + CONFIG['ROW_IDX_WIDTH'] + CONFIG['COL_IDX_WIDTH'] + CONFIG['ROW_TILE_WIDTH'] + CONFIG['COL_TILE_WIDTH']
 
@@ -85,21 +86,27 @@ if __name__ == "__main__":
     
     if k_steps:
         first_k = k_steps[0]
+        # Load X Matrix
         for pe in range(UNROLL_FACTOR):
             tile_addr_pp = PING_BASE_ADDR_X + pe
             instrs_txt.append(f"ASSIGN V_X_COL {first_k + pe}")
             instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_X} {tile_addr_pp} V_M V_X_COL X")
         
-        for pe in range(UNROLL_FACTOR):
-            for u in range(UNROLL_FACTOR):
+        # Load W Matrix: Swapped loops so addresses increment by 1
+        for u in range(UNROLL_FACTOR):       # 'u' is PE Row -> maps to Output Column (N)
+            for pe in range(UNROLL_FACTOR):  # 'pe' is PE Col -> maps to Summation Index (K)
                 tile_addr_pp = PING_BASE_ADDR_W + (u * UNROLL_FACTOR) + pe
+                
+                # PE Column (pe) maps to the K dimension
                 instrs_txt.append(f"ASSIGN V_W_ROW {first_k + pe}")
-                # USE COPY INSTEAD OF ASSIGN FOR VARIABLES
+                
+                # PE Row (u) maps to the N dimension
                 instrs_txt.append(f"COPY V_W_COL V_N")
                 if u > 0: 
                     instrs_txt.append(f"ADD V_W_COL {u}")
+                    
                 instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_W} {tile_addr_pp} V_W_ROW V_W_COL W")
-
+        
     for i, current_k in enumerate(k_steps):
         PP_BUF_BASE_ADDR_X_WRITE = PING_BASE_ADDR_X if ping_write else PONG_BASE_ADDR_X
         PP_BUF_BASE_ADDR_W_WRITE = PING_BASE_ADDR_W if ping_write else PONG_BASE_ADDR_W
@@ -114,7 +121,8 @@ if __name__ == "__main__":
         
         # for row in range(PE_ROWS):
         #     instrs_txt.append(f"SYNC_PE_ROW MUL {row}")
-        instrs_txt.append(f"DISTRIBUTE_AND_SYNC_ALL")
+        #instrs_txt.append(f"DISTRIBUTE_AND_SYNC_ALL")
+        instrs_txt.append(f"DISTRIBUTE_AND_SYNC_ALL {PP_BUF_BASE_ADDR_X_READ} {PP_BUF_BASE_ADDR_W_READ}")
 
         if i + 1 < len(k_steps):
             next_k = k_steps[i + 1]
@@ -123,14 +131,20 @@ if __name__ == "__main__":
                 instrs_txt.append(f"ASSIGN V_X_COL {next_k + pe}")
                 instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_X} {tile_addr_pp} V_M V_X_COL X")
             
-            for pe in range(UNROLL_FACTOR):
-                for u in range(UNROLL_FACTOR):
-                    tile_addr_pp = PP_BUF_BASE_ADDR_W_WRITE + (u * UNROLL_FACTOR) + pe
-                    instrs_txt.append(f"ASSIGN V_W_ROW {next_k + pe}")
-                    # USE COPY INSTEAD OF ASSIGN FOR VARIABLES
+            # Load W Matrix (Pong path): Swapped loops here too
+                # Load W Matrix: Swapped indices so W is correctly transposed for the systolic array
+            for u in range(UNROLL_FACTOR):       # 'u' is PE Row -> maps to Output Column (N)
+                for pe in range(UNROLL_FACTOR):  # 'pe' is PE Col -> maps to Summation Index (K)
+                    tile_addr_pp = PING_BASE_ADDR_W + (u * UNROLL_FACTOR) + pe
+                    
+                    # PE Column (pe) maps to the K dimension
+                    instrs_txt.append(f"ASSIGN V_W_ROW {first_k + pe}")
+                    
+                    # PE Row (u) maps to the N dimension
                     instrs_txt.append(f"COPY V_W_COL V_N")
                     if u > 0: 
                         instrs_txt.append(f"ADD V_W_COL {u}")
+                        
                     instrs_txt.append(f"LOAD_PP {HBM_BASE_ADDR_W} {tile_addr_pp} V_W_ROW V_W_COL W")
                     
         ping_write = not ping_write
@@ -342,10 +356,17 @@ if __name__ == "__main__":
                 machine_code.append(instr_bytes)
             
                 
-            case "DISTRIBUTE_AND_SYNC_ALL" : 
+            case "DISTRIBUTE_AND_SYNC_ALL":
                 instr_bytes = bytearray()
-                op_code = opcodes[op].to_bytes(OPCODE_WIDTH//8, byteorder="big")
-                instr_bytes += op_code + (0).to_bytes((CONFIG["INST_WIDTH"]-OPCODE_WIDTH)//8, byteorder="big")
+                op_code = opcodes[op].to_bytes(OPCODE_WIDTH // 8, byteorder="big")
+                
+                # Pack X into arg1 (HBM_ADDR_WIDTH) and W into arg2 (PE_ADDR_WIDTH) to match Decode logic
+                base_x = int(operands[1]).to_bytes(HBM_ADDR_WIDTH // 8, byteorder="big")
+                base_w = int(operands[2]).to_bytes(PE_ADDR_WIDTH // 8, byteorder="big")
+                
+                padding = (0).to_bytes((ROW_IDX_WIDTH + COL_IDX_WIDTH + ROW_TILE_WIDTH + COL_TILE_WIDTH) // 8, byteorder="big")
+                
+                instr_bytes += op_code + base_x + base_w + padding
                 machine_code.append(instr_bytes)
 
             case "WAIT_ACC" :

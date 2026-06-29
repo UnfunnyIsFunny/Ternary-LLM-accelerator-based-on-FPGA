@@ -20,7 +20,6 @@ object TopLevelTestbench{
   val venvPython = "/home/Chris/Documents/Bachelor Thesis/Custom_Code/venv/bin/python"
 
   // Safely parse positional arguments from run_sim.sh ($M $N $K)
-  // Fall back to default config sizes if run directly without arguments
   val arg_M = if(args.length >= 3) args(0).toInt else 32
   val arg_N = if(args.length >= 3) args(1).toInt else 32
   val arg_K = if(args.length >= 3) args(2).toInt else 32
@@ -33,14 +32,14 @@ object TopLevelTestbench{
   implicit val opcodes: OpCodes = new OpCodes{}
 
   SimConfig
-    .withVerilator                         // Ensure Verilator backend is explicitly selected
-    .addSimulatorFlag("--threads")         // 1. ENABLE MULTI-THREADING
-    .addSimulatorFlag("16")
+    .withVerilator
+    .addSimulatorFlag("--threads")
+    .addSimulatorFlag("12")
     .addSimulatorFlag("-O3")  
-    //.withFstWave 
+    .withFstWave 
     .withConfig(
      SpinalConfig(
-          verbose = false   // <-- Disable verbose HDL generation output
+          verbose = false
         )
     ).compile(new TopLevelWithCoyote(tconf, opcodes)).doSim { dut =>
 
@@ -101,7 +100,6 @@ object TopLevelTestbench{
     dut.clockDomain.forkStimulus(period = 5000) 
 
     val axiConfig = AxiMemorySimConfig(maxOutstandingReads = 128, maxOutstandingWrites = 128)
-    // Assuming TopLevel is wrapped appropriately or exposes io.mem for simulation
     val axiMem = AxiMemorySim(dut.io.mem, dut.clockDomain, axiConfig)
     axiMem.start()
 
@@ -110,12 +108,41 @@ object TopLevelTestbench{
     dut.io.axi_ctrl.ar.valid #= false
     dut.io.axi_ctrl.b.ready  #= false
     dut.io.axi_ctrl.r.ready  #= false
-    writeAxiLite(0x00, 0)  // ensure Ap_start is 0 
+    writeAxiLite(0x00, 0)
+
+    // Helper Class to pack quantized weights into single bytes 
+    class BitPacker(out: DataOutputStream) {
+      var currentByte = 0
+      var bitsFilled = 0
+
+      def write(value: Byte, bits: Int): Unit = {
+        if (bits >= 8) {
+          out.writeByte(value.toInt)
+        } else {
+          val mask = (1 << bits) - 1
+          currentByte = currentByte | ((value & mask) << bitsFilled)
+          bitsFilled += bits
+
+          if (bitsFilled >= 8) {
+            out.writeByte(currentByte)
+            currentByte = 0
+            bitsFilled = 0
+          }
+        }
+      }
+
+      def flush(): Unit = {
+        if (bitsFilled > 0) {
+          out.writeByte(currentByte)
+          currentByte = 0
+          bitsFilled = 0
+        }
+      }
+    }
 
     for(testIdx <- 0 until num_tests){
       dut.clockDomain.waitSampling(5)
 
-      // --- CRITICAL FIX: Extract Dimensions dynamically from SBT Args ---
       val MATRIX_SIZE_M = if(args.length >= 3) args(0).toInt else tconf.M
       val MATRIX_SIZE_N = if(args.length >= 3) args(1).toInt else tconf.N
       val MATRIX_SIZE_K = if(args.length >= 3) args(2).toInt else tconf.K
@@ -131,7 +158,7 @@ object TopLevelTestbench{
         if(m == k) matrixX(m)(k) = 1 else matrixX(m)(k) = 0
       }
       for(k <- 0 until MATRIX_SIZE_K; n <- 0 until MATRIX_SIZE_N) {
-        matrixW(k)(n) = (n).toByte
+        matrixW(k)(n) = (n% ((1<<tconf.WdataBits) -1)).toByte
       }
 
       val expectedMatrixY = Array.ofDim[Long](MATRIX_SIZE_M, MATRIX_SIZE_N)
@@ -146,7 +173,6 @@ object TopLevelTestbench{
       }
       
       val working_dir = "/home/Chris/Documents/Bachelor Thesis/Custom_Code/simWorkspace"
-      //println(s"--- Test $testIdx: Saving Test Matrices to Disk ---")
       writeMatrixToFile(s"$working_dir/x_matrix_$testIdx.txt", matrixX)
       writeMatrixToFile(s"$working_dir/w_matrix_$testIdx.txt", matrixW)
 
@@ -154,6 +180,7 @@ object TopLevelTestbench{
       val w_file = "w_matrix.bin"
 
       Using(new DataOutputStream(new BufferedOutputStream(new FileOutputStream(x_file)))) { out => 
+        val packer = new BitPacker(out)
         val M_TILES = math.ceil(MATRIX_SIZE_M.toDouble / M_TILE).toInt
         val K_TILES = math.ceil(MATRIX_SIZE_K.toDouble / K_TILE).toInt
         
@@ -162,17 +189,15 @@ object TopLevelTestbench{
             val global_m = m_tile * M_TILE + i
             val global_k = k_tile * K_TILE + j
             
-            // Pad with zeros if dimensions aren't perfectly divisible by tile size
             val v = if (global_m < MATRIX_SIZE_M && global_k < MATRIX_SIZE_K) matrixX(global_m)(global_k) else 0.toByte
-            out.writeByte(v) 
+            packer.write(v, tconf.XdataBits)
           }
         }
-      }.fold(
-        exception => println(s"Failed to write binary file: ${exception}"),
-        _ => {} //println(s"Matrix successfully saved to $x_file (Tiled Format)")
-      )
+        packer.flush()
+      }.fold(exception => println(s"Failed to write binary file: ${exception}"), _ => {})
       
       Using(new DataOutputStream(new BufferedOutputStream(new FileOutputStream(w_file)))) { out => 
+        val packer = new BitPacker(out)
         val K_TILES = math.ceil(MATRIX_SIZE_K.toDouble / K_TILE).toInt
         val N_TILES = math.ceil(MATRIX_SIZE_N.toDouble / N_TILE).toInt
         
@@ -182,13 +207,11 @@ object TopLevelTestbench{
             val global_n = n_tile * N_TILE + j
             
             val v = if (global_k < MATRIX_SIZE_K && global_n < MATRIX_SIZE_N) matrixW(global_k)(global_n) else 0.toByte
-            out.writeByte(v) 
+            packer.write(v, tconf.WdataBits)
           }
         }
-      }.fold(
-        exception => println(s"Failed to write binary file: ${exception}"),
-        _ => {} //println(s"Matrix successfully saved to $w_file (Tiled Format)")
-      )
+        packer.flush()
+      }.fold(exception => println(s"Failed to write binary file: ${exception}"), _ => {})
     
       axiMem.memory.loadBinary(address = CURRENT_ADDR, file = x_file)
 
@@ -201,25 +224,21 @@ object TopLevelTestbench{
       CURRENT_ADDR += 4194304
       val Y_BASE_ADDR = CURRENT_ADDR
       
-      //println("--- Configuring HBM Base Addresses via AXI-Lite ---")
       println(s"--- Configuring Matrix Dimensions: M=$MATRIX_SIZE_M, N=$MATRIX_SIZE_N, K=$MATRIX_SIZE_K ---")
       writeAxiLite(0x30, MATRIX_SIZE_M)
       writeAxiLite(0x38, MATRIX_SIZE_N)
       writeAxiLite(0x40, MATRIX_SIZE_K)
 
       if(testIdx == 0){
-        // Ensure space for Y matrix based on Tiled footprint
-        val y_padded_size = math.ceil(MATRIX_SIZE_M.toDouble/M_TILE).toInt * math.ceil(MATRIX_SIZE_N.toDouble/N_TILE).toInt * M_TILE * N_TILE * (tconf.YdataBits/8)
+        val total_y_bits = math.ceil(MATRIX_SIZE_M.toDouble/M_TILE).toInt * math.ceil(MATRIX_SIZE_N.toDouble/N_TILE).toInt * M_TILE * N_TILE * tconf.YdataBits
+        val y_padded_size = math.ceil(total_y_bits / 8.0).toInt
         CURRENT_ADDR += y_padded_size
         
         val INST_BASE_ADDR = CURRENT_ADDR
-        //println("Compiling instructions..")
         try {
-          // FIX: Pass BOTH the Base Addresses AND the M N K dimensions so sys.argv alignments match in Python
           val pythonOutput = Seq(venvPython, "/home/Chris/Documents/Bachelor Thesis/Custom_Code/tools/compiler.py", "sim",   
                                  tconf.M.toString, tconf.N.toString, tconf.K.toString).!!
           0
-          //println("Compiler finished.")
         } catch {
           case e: RuntimeException => println(s"Error running script: ${e.getMessage}")
         }
@@ -228,7 +247,7 @@ object TopLevelTestbench{
   
         val instr_file = new File("/home/Chris/Documents/Bachelor Thesis/Custom_Code/tools/output/output.bin")
         val instr_payload_size = instr_file.length()
-        writeAxiLite(0x70, instr_payload_size.toInt/(16)) // Optional if instr_size reg exist, divide by 16 to get instruction count
+        writeAxiLite(0x70, instr_payload_size.toInt/(16))
 
         CURRENT_ADDR = CURRENT_ADDR + instr_payload_size.toInt 
         writeAxiLite(0x28, INST_BASE_ADDR)
@@ -262,27 +281,48 @@ object TopLevelTestbench{
   
       dut.clockDomain.waitSampling(50)
       
-      val y_bytes = tconf.YdataBits / 8
       val M_TILES = math.ceil(MATRIX_SIZE_M.toDouble / M_TILE).toInt
       val N_TILES = math.ceil(MATRIX_SIZE_N.toDouble / N_TILE).toInt
       
       val actualMatrixY = Array.ofDim[Int](MATRIX_SIZE_M, MATRIX_SIZE_N)
+      
       var y_offset = 0
+      var currentByteY = 0
+      var bitsAvailableY = 0
 
       for (m_tile <- 0 until M_TILES; n_tile <- 0 until N_TILES) {
         for (i <- 0 until M_TILE; j <- 0 until N_TILE) {
           val global_m = m_tile * M_TILE + i
           val global_n = n_tile * N_TILE + j
           
-          val rawResult = axiMem.memory.readBigInt(Y_BASE_ADDR + y_offset, length = y_bytes)
-          
-          if (global_m < MATRIX_SIZE_M && global_n < MATRIX_SIZE_N) {
-            actualMatrixY(global_m)(global_n) = rawResult.toInt
+          val resultInt = if (tconf.YdataBits >= 8) {
+            val bytesToRead = tconf.YdataBits / 8
+            val rawResult = axiMem.memory.readBigInt(Y_BASE_ADDR + y_offset, length = bytesToRead)
+            y_offset += bytesToRead
+            rawResult.toInt
+          } else {
+            // Unpack multiple Y elements from a single byte
+            if (bitsAvailableY == 0) {
+              currentByteY = axiMem.memory.readBigInt(Y_BASE_ADDR + y_offset, length = 1).toInt
+              y_offset += 1
+              bitsAvailableY = 8
+            }
+            val mask = (1 << tconf.YdataBits) - 1
+            val extracted = currentByteY & mask
+            
+            // Shift down for the next sub-byte element
+            currentByteY = currentByteY >>> tconf.YdataBits
+            bitsAvailableY -= tconf.YdataBits
+            
+            // Handle negative values/sign-extension cleanly
+            val shift = 32 - tconf.YdataBits
+            (extracted << shift) >> shift 
           }
-          print(rawResult.toInt)
-          print(" ")
 
-          y_offset += y_bytes
+          if (global_m < MATRIX_SIZE_M && global_n < MATRIX_SIZE_N) {
+            actualMatrixY(global_m)(global_n) = resultInt
+          }
+          //print(resultInt + " ")
         }
         println()
       }

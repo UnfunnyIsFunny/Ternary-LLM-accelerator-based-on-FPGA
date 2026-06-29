@@ -46,7 +46,7 @@ if __name__ == "__main__":
             useQos = false,
             useLen = true
         )"""
-    assert CONFIG["NUM_TILES"] >= CONFIG["NUM_PE"]**2, "Error: NUM_TILES (number of tiles PP Buffer stores) should be at least the size of the whole PE grid."
+    assert CONFIG["NUM_TILES"] == CONFIG["NUM_PE"]**2, "Error: NUM_TILES (number of tiles PP Buffer stores) should be at least the size of the whole PE grid."
 
     with open("tools/output/instruction_count.txt", "r") as f:
         num = f.read()

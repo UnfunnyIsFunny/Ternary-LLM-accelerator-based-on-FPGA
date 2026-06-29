@@ -19,11 +19,11 @@ config:
   addressWidth: 48
 
   XdataBits: 8       # 8bit fp
-  WdataBits: 8       # ternary
+  WdataBits: 8      # ternary
   guardBits: 4
   YdataBits: 16
   opcodeWidth: 4
-  NUM_TILES: 64     # FOR input matrices
+  NUM_TILES: 64    # FOR input matrices
   INST_COUNT: 1000   # how many instructions we hold in the buffer
   BUS_WIDTH: 512
   X: 1

@@ -57,3 +57,4 @@ for res in "${results[@]}"; do
     echo " $res"
 done
 echo "========================================="
+curl -d "Simulation $M, $N, $K complete" https://ntfy.sh/cdociu_fpga_alerts_99
