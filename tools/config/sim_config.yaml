@@ -17,7 +17,7 @@ config:
   K: 512
   M: 512
   addressWidth: 48
-
+  NUM_CHANNELS: 4
   XdataBits: 8       # 8bit fp
   WdataBits: 8      # ternary
   guardBits: 4
@@ -64,6 +64,9 @@ opcodes:
   SEND_TO_ACC_ALL: 19
   WAIT_ACC_ALL: 20
   WAIT_FINISHED_ALL: 21
+  LOAD_TILES: 22
+
+
   MUL: 1
   X: 1
   W: 2

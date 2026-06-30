@@ -32,6 +32,6 @@ class TopLevelWithCoyote(conf: SystemConfig, opcodes: OpCodes) extends Component
   tGEMM.io.sq_wr <> axiCoyote.io.sq_wr
   tGEMM.io.cq_rd <> axiCoyote.io.cq_rd
   tGEMM.io.cq_wr <> axiCoyote.io.cq_wr
-  tGEMM.io.axis_card_recv <> axiCoyote.io.axis_card_recv
-  tGEMM.io.axis_card_send <> axiCoyote.io.axis_card_send
+  //tGEMM.io.axis_card_recv <> axiCoyote.io.axis_card_recv
+  //tGEMM.io.axis_card_send <> axiCoyote.io.axis_card_send
 }
