@@ -131,6 +131,9 @@ if __name__ == "__main__":
     
     # Readback
     for row in range(PE_ROWS):
+        #instrs_txt.append(f"GET_FROM_PE {PE_COLS-1} {row} {PP_BASE_ADDR_Y+row}")
+        instrs_txt.append(f"GET_FROM_PE {row} {PE_COLS-1} {PP_BASE_ADDR_Y+row}")
+        # dummy instruction
         instrs_txt.append(f"GET_FROM_PE {row} {PE_COLS-1} {PP_BASE_ADDR_Y+row}")
         instrs_txt.append(f"COPY V_Y_COL V_N")
         if row > 0:

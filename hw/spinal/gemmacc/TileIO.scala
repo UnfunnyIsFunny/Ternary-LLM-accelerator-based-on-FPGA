@@ -1,4 +1,4 @@
-package gemmacc.src
+package gemmacc
 import gemmacc.src.PingPongBuffer
 import gemmacc.src.PE
 
@@ -14,7 +14,7 @@ import java.io.PrintWriter
 import java.io.File
 import gemmacc.SystemConfig
 
-case class TileInputType() extends Bundle{
+/* case class TileInputType() extends Bundle{
     val X = Bool()  // Input matrix
     val W = Bool()  // Weight matrix
     val A = Bool()  // Possible for future extension, e.g., can be Intermediate Results
@@ -23,6 +23,16 @@ case class TileInputType() extends Bundle{
     // val Q = Bool()
     // val K = Bool()
     // val V = Bool()
+} */
+
+object TileInputType extends SpinalEnum(defaultEncoding=binarySequential) {
+    val X = newElement()   // DEFAULT. No Operation or Not specified (If the PE only has one function, use DEFAULT encoding = 0)
+    val W  = newElement() // Element-wise matrix addition
+    val A  = newElement() // matrix multiplication
+    val B  = newElement() // linear unit (SiLU or GeLU)
+    val ACC = newElement() // accumulation tile
+   
+    // Add your special operators here
 }
 
 object TileOperationType extends SpinalEnum(defaultEncoding=binarySequential) {
@@ -34,6 +44,8 @@ object TileOperationType extends SpinalEnum(defaultEncoding=binarySequential) {
     val NORM = newElement() // layer norm, RMS Norm
     val CONV = newElement() // convolution
     val SMAX = newElement() // soft-max
+    val ACC = newElement() // custom accumulate operation
+    val CLEAR = newElement() //clears PE
     // Add your special operators here
 }
 

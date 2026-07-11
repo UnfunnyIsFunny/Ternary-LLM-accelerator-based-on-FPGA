@@ -44,7 +44,7 @@ while [ "$#" -gt 0 ]; do
     if [ -n "$TIME_NS" ]; then
         results+=("M=$M, N=$N, K=$K | Execution Time: ${TIME_NS} ns")
     else
-        results+=("M=$M, N=$N, K=$K | FAILED (Time not found)")
+        results+=("M=$M, N=$N, K=$K | FAILED)")
     fi
 done
 

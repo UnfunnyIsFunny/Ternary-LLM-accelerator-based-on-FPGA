@@ -17,9 +17,9 @@ using namespace coyote;
 
 // Hardware Architecture Definitions
 #define M_TILE 8
-#define N_TILE 8
+#define N_TILE 32
 #define K_TILE 8
-#define UNROLL_FACTOR 8 // Equivalent to NUM_PE
+#define UNROLL_FACTOR 4 // Equivalent to NUM_PE
 
 // CSR Register Map
 #define CSR_CONTROL    0 // 0x00
@@ -44,11 +44,10 @@ typedef int16_t Y_TYPE;
 void generateX(int8_t *X, int M, int K) {
     for (size_t i = 0; i < M; ++i) {
         for (size_t j = 0; j < K; ++j) {
-            X[i*K + j] = (i==j) ? 1 : 0; 
+            X[i*K + j] = (i == j) ? 1 : 0; 
         }
     }
 }
-
 // Generates quantized W as input for fpga
 void generateW_quantized(uint8_t*W, uint8_t*compare_W, int K, int N, uint quantization) {
     if(quantization > 8){
@@ -130,9 +129,7 @@ void untile_matrix(const T* src, T* dst, int rows, int cols, int tile_rows, int 
     }
 }
 
-// -------------------------------------------------------------------------------
-// NEW MACRO-BLOCK TILER (Used for Parallel Multi-Channel W Loads)
-// -------------------------------------------------------------------------------
+// "macroblock" tile flattener, which flattens tiles perfectly for a square PE array
 void tile_matrix_quantized_macroblock(const uint8_t* src, uint8_t* dst, 
                                       int rows, int cols, 
                                       int tile_rows, int tile_cols, 
@@ -375,8 +372,7 @@ void run_benchmark(cThread *coyote_thread) {
     std::cout << "          STARTING BENCHMARKS            " << std::endl;
     std::cout << "=========================================" << std::endl;
 
-    std::cout << "\n>>> Executing Unquantized (8-Bit) Workload <<<" << std::endl;
-    run_test(coyote_thread, 128, 8192, 2048, 8);
+    run_test(coyote_thread, 128, 8192, 2048, 2);
     
     //std::cout << "\n>>> Executing Quantized (2-Bit) Workload <<<" << std::endl;
     //run_test(coyote_thread, 128, 8192, 2048, 2);

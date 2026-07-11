@@ -34,14 +34,14 @@ object TopLevelTestbench{
   SimConfig
     .withVerilator
     .addSimulatorFlag("--threads")
-    .addSimulatorFlag("12")
+    .addSimulatorFlag("8")
     .addSimulatorFlag("-O3")  
     .withFstWave 
     .withConfig(
      SpinalConfig(
           verbose = false
         )
-    ).compile(new TopLevelWithCoyote(tconf, opcodes)).doSim { dut =>
+    ).compile(new ToplevelSim(tconf, opcodes)).doSim { dut =>
 
     def writeAxiLite(addr: Long, data: Long): Unit = {
       val bus = dut.io.axi_ctrl
@@ -198,21 +198,36 @@ object TopLevelTestbench{
       
       Using(new DataOutputStream(new BufferedOutputStream(new FileOutputStream(w_file)))) { out => 
         val packer = new BitPacker(out)
-        val K_TILES = math.ceil(MATRIX_SIZE_K.toDouble / K_TILE).toInt
-        val N_TILES = math.ceil(MATRIX_SIZE_N.toDouble / N_TILE).toInt
         
-        for (k_tile <- 0 until K_TILES; n_tile <- 0 until N_TILES) {
-          for (i <- 0 until K_TILE; j <- 0 until N_TILE) {
-            val global_k = k_tile * K_TILE + i
-            val global_n = n_tile * N_TILE + j
-            
-            val v = if (global_k < MATRIX_SIZE_K && global_n < MATRIX_SIZE_N) matrixW(global_k)(global_n) else 0.toByte
-            packer.write(v, tconf.WdataBits)
+        val UNROLL_FACTOR = tconf.NUM_PE
+        val K_MACROS = math.ceil(MATRIX_SIZE_K.toDouble / (K_TILE * UNROLL_FACTOR)).toInt
+        val N_MACROS = math.ceil(MATRIX_SIZE_N.toDouble / (N_TILE * UNROLL_FACTOR)).toInt
+        
+        for (n_m <- 0 until N_MACROS) {
+          for (k_m <- 0 until K_MACROS) {
+            for (u <- 0 until UNROLL_FACTOR) {
+              for (pe <- 0 until UNROLL_FACTOR) {
+                for (i <- 0 until K_TILE) {
+                  for (j <- 0 until N_TILE) {
+                    
+                    val global_k = (k_m * UNROLL_FACTOR + pe) * K_TILE + i
+                    val global_n = (n_m * UNROLL_FACTOR + u) * N_TILE + j
+                    
+                    val v = if (global_k < MATRIX_SIZE_K && global_n < MATRIX_SIZE_N) {
+                      matrixW(global_k)(global_n) 
+                    } else {
+                      0.toByte
+                    }
+                    
+                    packer.write(v, tconf.WdataBits)
+                  }
+                }
+              }
+            }
           }
         }
         packer.flush()
       }.fold(exception => println(s"Failed to write binary file: ${exception}"), _ => {})
-    
       axiMem.memory.loadBinary(address = CURRENT_ADDR, file = x_file)
 
       val X_BASE_ADDR = CURRENT_ADDR
@@ -322,7 +337,6 @@ object TopLevelTestbench{
           if (global_m < MATRIX_SIZE_M && global_n < MATRIX_SIZE_N) {
             actualMatrixY(global_m)(global_n) = resultInt
           }
-          //print(resultInt + " ")
         }
         println()
       }
@@ -331,10 +345,13 @@ object TopLevelTestbench{
       for(i <- 0 until MATRIX_SIZE_M){
         for(j <- 0 until MATRIX_SIZE_N){
           val result = actualMatrixY(i)(j)
+          print(result + " ")
+
           if (result != expectedMatrixY(i)(j)) {
             errors += 1
           }
         }
+        println()
       }
       
       if (errors == 0) {

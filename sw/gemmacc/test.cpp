@@ -15,45 +15,41 @@
 #include <bitset>
 
 void generateW_quantized(uint8_t*W, uint8_t*compare_W, int K, int N, uint quantization) {
-    // generate quantized W as input for fpga
     if(quantization > 8){
-        std::cerr << "\n Quantization should be smaller than 8 bits, otherwise use generate W function.";
+        std::cerr << "\n Quantization should be <= 8 bits.";
     }
 
-    uint weights_per_byte = ((uint) sizeof(int8_t))*8 / quantization;
-    uint current_byte = 0;
-    uint8_t quant_max_int = ((1 << quantization) -1);
-    //std::cout << "\n Weights per byte:" << weights_per_byte;
+    uint weights_per_byte = 8 / quantization;
+    
+    // Safely cap at 127 for 8-bit to avoid signed overflow in CPU verification
+    uint8_t quant_max_int = (quantization == 8) ? 127 : ((1 << quantization) - 1);
+    
     for (size_t i = 0; i < K; ++i) {
         for (size_t j = 0; j < N; j++) {
-            compare_W[i*N + j] = j % quant_max_int;
-            }
-
+            compare_W[i*N + j] = j % (quant_max_int + 1);
         }
-    
+    }
 
     size_t rounded_total_bytes = (quantization*K*N+8-1) /8;
-    std::cout << "\nrounded_total_bytes: " << rounded_total_bytes << '\n';
     size_t col_idx = 0;
+    
     for(size_t byte = 0; byte < rounded_total_bytes; ++byte){
         uint8_t value = 0;
         for (size_t curr_weight = 0; curr_weight < weights_per_byte; ++curr_weight){
-            uint8_t curr_weight_value = (col_idx) % quant_max_int;  // values should be no larger than MAX_INT for our bitwidth.
+            uint8_t curr_weight_value = (col_idx) % (quant_max_int + 1); 
             col_idx = (col_idx + 1) % N;
-
             value |= (curr_weight_value << (curr_weight*quantization));
         }
         W[byte] = value;
-
     }
-
 } 
+
 
 int main(int argc, char *argv[]) {
 
-    size_t N = 16;
-    size_t K = 16;
-    uint quantization = 2;
+    size_t N = 32;
+    size_t K = 32;
+    uint quantization = 8;
 
     uint weights_per_byte = ((uint) sizeof(int8_t))*8 / quantization;
 

@@ -50,7 +50,7 @@ if __name__ == "__main__":
 
     with open("tools/output/instruction_count.txt", "r") as f:
         num = f.read()
-        CONFIG['INST_COUNT'] = 16384#int(num) # this should be large enough to hold most workloads 
+        CONFIG['INST_COUNT'] = 4096#int(num) # this should be large enough to hold most workloads 
     
     config_txt = "package gemmacc\nimport spinal.core._\nimport spinal.lib.bus.amba4.axi._\n"
     config_txt += "trait SystemConfig{"

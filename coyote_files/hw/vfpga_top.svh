@@ -86,6 +86,18 @@ CoyoteAcceleratorTop inst_ternary_GEMM (
   .io_axis_card_send_0_tlast(axis_card_send[0].tlast),
   .io_axis_card_send_0_tvalid(axis_card_send[0].tvalid),
   .io_axis_card_send_0_tready(axis_card_send[0].tready),
+  .io_axis_card_recv_1_tdata(axis_card_recv[1].tdata),
+  .io_axis_card_recv_1_tkeep(axis_card_recv[1].tkeep),
+  .io_axis_card_recv_1_tid(axis_card_recv[1].tid),
+  .io_axis_card_recv_1_tlast(axis_card_recv[1].tlast),
+  .io_axis_card_recv_1_tvalid(axis_card_recv[1].tvalid),
+  .io_axis_card_recv_1_tready(axis_card_recv[1].tready),
+  .io_axis_card_send_1_tdata(axis_card_send[1].tdata),
+  .io_axis_card_send_1_tkeep(axis_card_send[1].tkeep),
+  .io_axis_card_send_1_tid(axis_card_send[1].tid),
+  .io_axis_card_send_1_tlast(axis_card_send[1].tlast),
+  .io_axis_card_send_1_tvalid(axis_card_send[1].tvalid),
+  .io_axis_card_send_1_tready(axis_card_send[1].tready),
   .clk(aclk),
   .resetn(aresetn)
 );

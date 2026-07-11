@@ -12,18 +12,18 @@ config:
   K_TILE: 8
   N_TILE: 8
   M_TILE: 8
-  NUM_PE: 8
+  NUM_PE: 2
   N: 512
   K: 512
   M: 512
   addressWidth: 48
-  NUM_CHANNELS: 4
-  XdataBits: 8       # 8bit fp
-  WdataBits: 8      # ternary
+  NUM_CHANNELS: 1
+  XdataBits: 8       # 8/16bit fixed point,
+  WdataBits: 8      # ternary or 8bit
   guardBits: 4
   YdataBits: 16
   opcodeWidth: 4
-  NUM_TILES: 64    # FOR input matrices
+  NUM_TILES: 4     # FOR input matrices
   INST_COUNT: 1000   # how many instructions we hold in the buffer
   BUS_WIDTH: 512
   X: 1
@@ -35,9 +35,9 @@ config:
 
 # Top-level variables derived from config logic
 system_parameters:
-  UNROLL_FACTOR: 8
-  PE_COLS: 8       # Inherits from NUM_PE
-  PE_ROWS: 8         # Inherits from PE_COLS
+  UNROLL_FACTOR: 2
+  PE_COLS: 2       # Inherits from NUM_PE
+  PE_ROWS: 2         # Inherits from PE_COLS
   PP_BASE_ADDR_W: 0
   PP_BASE_ADDR_X: 0
   PP_BASE_ADDR_Y: 0
@@ -65,8 +65,6 @@ opcodes:
   WAIT_ACC_ALL: 20
   WAIT_FINISHED_ALL: 21
   LOAD_TILES: 22
-
-
   MUL: 1
   X: 1
   W: 2

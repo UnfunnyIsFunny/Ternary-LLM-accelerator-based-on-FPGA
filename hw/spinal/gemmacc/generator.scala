@@ -25,7 +25,7 @@ object GenerateAccelerator {
 
     AcceleratorSpinalConfig.generateVerilog {
       // 1. GENERATE THE BARE TOPLEVEL FOR HARDWARE!
-      val top = new TopLevel(sysConf, opcodes)
+      val top = new WrapGlobal(sysConf, opcodes)
       
       // 2. Keep the name matching what the SV wrapper expects
       top.setDefinitionName("CoyoteAcceleratorTop")

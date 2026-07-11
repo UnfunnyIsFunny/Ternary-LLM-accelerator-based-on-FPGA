@@ -24,7 +24,6 @@ package gemmacc.src
     val io = new Bundle {
       val dataIn = slave Stream(Bits(conf.X_TILE_SIZE bits)) 
       
-      // NEW: Parallel Multi-Channel Streams for W
       val dataInW = Vec(slave Stream(Bits(conf.W_TILE_SIZE bits)), numChannels)
       
       val start  = in Bool()
@@ -84,7 +83,7 @@ package gemmacc.src
 
     val slicedXData = io.dataIn.payload.resize(xTileWidth)
 
-    // X Buffer Writing (Standard Serial FSM)
+    // X Buffer Writing 
     bufferX1.write(address = (io.writeAddress % conf.NUM_PE).resized, data = slicedXData, enable = writeEnableX1)
     bufferX2.write(address = (io.writeAddress % conf.NUM_PE).resized, data = slicedXData, enable = writeEnableX2)
 
@@ -92,7 +91,7 @@ package gemmacc.src
       readTargetReg := !readTargetReg
     }
 
-    // FSM for legacy single-channel loading (Used exclusively for X matrix now)
+    // used only for X
     val fsm = new StateMachine {
       val IDLE   = new State with EntryPoint
       val WORKING = new State
@@ -127,12 +126,13 @@ package gemmacc.src
       }
     }
 
-    // ----------------------------------------------------
-    // NEW: W Buffer Banked Writing (Parallel Multi-Channel)
-    // ----------------------------------------------------
+
     
-    // Write pointers for each independent bank
+    // Write pointers for each bank
     val writePtrW = Vec(Reg(UInt(log2Up(wordsPerBank) bits)) init(0), numChannels)
+    
+    // Track when each  bank finishes 
+    val banksDone = Vec(RegInit(False), numChannels)
 
     for (i <- 0 until numChannels) {
       io.dataInW(i).ready := True
@@ -144,19 +144,21 @@ package gemmacc.src
           bufferW2(i).write(address = writePtrW(i), data = io.dataInW(i).payload)
         }
         writePtrW(i) := (writePtrW(i) + 1).resized
+        
+        // Flag this specific bank as complete
+        when(writePtrW(i) === wordsPerBank - 1) {
+          banksDone(i) := True
+        }
       }
     }
 
-    // Auto-Toggle Write Target:
-    // When the final bank (numChannels-1) finishes writing its final word, 
-    // the massive 64-tile parallel block is complete. Flip the buffer target automatically.
-    when(io.dataInW(numChannels - 1).fire && writePtrW(numChannels - 1) === wordsPerBank - 1) {
+    // Auto-Toggle Write Target Safely
+    // ONLY flip the ping-pong buffer when ALL banks are 100% finished
+    when(banksDone.reduce(_ && _)) {
       writeTargetReg := !writeTargetReg
+      banksDone.foreach(_ := False) // Reset flags 
     }
 
-    // ----------------------------------------------------
-    // Data Routing & Reads
-    // ----------------------------------------------------
     
     // X and Y Reads (Direct)
     io.readDataX1 := bufferX1.readSync((io.readAddress % conf.NUM_PE).resized)
@@ -166,15 +168,14 @@ package gemmacc.src
     io.readDataY2 := bufferY2.readSync((io.readAddressY % conf.NUM_TILES_Y).resized)
 
     // W Reads (Banked MUX)
-    // Interleave addressing: lowest bits select the bank, upper bits select the row inside the bank
-    val bankSelect = (io.readAddress % numChannels).resize(log2Up(numChannels) bits)
-    val wordAddr   = (io.readAddress / numChannels)
+    val bankSelect = (io.readAddress / wordsPerBank).resize(log2Up(numChannels) bits)
+    val wordAddr   = (io.readAddress % wordsPerBank).resized
     
     val readDataW1_banks = Vec(for(i <- 0 until numChannels) yield bufferW1(i).readSync(wordAddr.resized))
     val readDataW2_banks = Vec(for(i <- 0 until numChannels) yield bufferW2(i).readSync(wordAddr.resized))
 
-    // CRITICAL TIMING: readSync introduces a 1-cycle delay.
-    // The MUX select signal MUST be delayed by 1 cycle so it lines up with the data emerging from the BRAM.
+    // readSync introduces a 1-cycle delay
+    // The MUX select signal MUST be delayed by 1 cycle so it lines up
     val bankSelectReg = RegNext(bankSelect)
     
     io.readDataW1 := readDataW1_banks(bankSelectReg)
