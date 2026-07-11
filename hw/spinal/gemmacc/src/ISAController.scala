@@ -15,6 +15,12 @@ trait ISAController { this: GlobalController =>
                 EXEC_ASSIGN, EXEC_ADD, EXEC_LOOP, EXEC_COPY, WAIT_PE, WAIT_PE_ALL, READ_REQUEST, READ_CAPTURE,
                 WAIT_READ_CAPTURE, NEXT, DONE, WAIT_ACCUM_ALL = new State
 
+                /*   val IDLE   = new State with EntryPoint
+    val LOAD_INSTR, WAIT_READ_INSTR, WRITE_INSTR, LOAD, CLEAR, STORE, FETCH, WAIT_FETCH, DECODE, EXEC_ASSIGN, EXEC_ADD, EXEC_LOOP,
+        EXEC_COPY, DISTRIBUTE, WAIT_DISTRIBUTE, SYNC_PE, SYNC_PE_ROW, WAIT_PE,WAIT_PE_ALL, START_ACCUM, WAIT_ACCUM, READ_REQUEST, READ_CAPTURE, NEXT, DONE, DISTRIBUTE_ALL_SYNC, DISTRIBUTE_ALL, WAIT_ACCUM_ALL= new State
+   
+ */
+
             // Helper function to init Coyote DMA Request 
             def initReq(req: ReqT, opcode: UInt): Unit = {
             req.opcode := opcode 
@@ -156,6 +162,18 @@ trait ISAController { this: GlobalController =>
                 send_to_acc_cmd := True
                 goto(NEXT)
                 }
+                /*         is(opcodes.SEND_TO_PE)     { pe_send_mode := conf.PE_SINGLE; goto(DISTRIBUTE) }
+        is(opcodes.SEND_TO_PE_COL) { pe_send_mode := conf.PE_COL; goto(DISTRIBUTE) }
+        is(opcodes.SEND_TO_PE_ROW) { pe_send_mode := conf.PE_ROW; goto(DISTRIBUTE) }
+        is(opcodes.GET_FROM_PE)    { goto(READ_REQUEST) }
+        is(opcodes.SYNC_PE)        { goto(SYNC_PE) }
+        is(opcodes.SYNC_PE_ROW)    { goto(SYNC_PE_ROW) }
+        is(opcodes.WAIT_FINISHED)  { goto(WAIT_PE) }
+        is(opcodes.WAIT_FINISHED_ALL) {goto(WAIT_PE_ALL)}
+        is(opcodes.SEND_TO_ACC)    { goto(START_ACCUM) }
+        is(opcodes.WAIT_ACC)       { goto(WAIT_ACCUM) }
+        is(opcodes.WAIT_ACC_ALL)   { goto(WAIT_ACCUM_ALL)}
+ */
             }
             }
 
@@ -347,7 +365,91 @@ trait ISAController { this: GlobalController =>
             instWriteAddr := 0
             goto(IDLE)
             }
+            // currently unused, can be uncommented to use fine grained instructions again
+            /* 
+    DISTRIBUTE_ALL.whenIsActive { //optimized instruction, just syncs all PE in 1-2 cycles instead of requiring a separate sync instruction for all PEs
+      stream_X_column.foreach(_ := True)
+      streamW_cmds.foreach(_.foreach(_ := True))
+      ppBuf.io.readDone := True // Safely toggle the Ping-Pong buffer exactly ONCE
+      goto(DISTRIBUTE_ALL_SYNC)
+    }
+
+    DISTRIBUTE_ALL_SYNC.whenIsActive {
+      enable_cmds.foreach(_.foreach(_ := True))
+      goto(NEXT)
+    }
+
+    DISTRIBUTE.whenIsActive { goto(WAIT_DISTRIBUTE) }
+    WAIT_DISTRIBUTE.whenIsActive {
+      when(decodedInst.arg5.asUInt === conf.X){
+        switch(pe_send_mode){
+          is(conf.PE_SINGLE) { /* ... */ }
+          is(conf.PE_COL)    { stream_X_column(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))) := True }
+          is(conf.PE_ROW)    { /* ... */ }
         }
+      }
+      .elsewhen(decodedInst.arg5.asUInt === conf.W){
+        switch(pe_send_mode){
+          is(conf.PE_SINGLE) { streamW_cmds(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))) := True }
+          is(conf.PE_COL)    { /* ... */ }
+          is(conf.PE_ROW)    { /* ... */ }
+        }
+      }
+      ppBuf.io.readDone := True
+      goto(NEXT)
+    }
+
+    SYNC_PE.whenIsActive{ enable_cmds(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(decodedInst.arg4.asUInt.resize(log2Up(NUM_PE))) := True; goto(NEXT) }
+    SYNC_PE_ROW.whenIsActive{ for(col <- 0 until NUM_PE){ enable_cmds(decodedInst.arg3.asUInt.resize(log2Up(NUM_PE)))(col) := True }; goto(NEXT) }
+   /*  WAIT_PE.onEntry {
+      delayTimer.clear()
+    }
+    
+    WAIT_ACCUM_ALL.onEntry {
+      delayTimer.clear()
+    }
+    WAIT_PE.onEntry {
+      delayTimer.clear()
+    }
+    
+    WAIT_PE_ALL.onEntry {
+      delayTimer.clear()
+    }
+
+    WAIT_ACCUM_ALL.onEntry {
+      delayTimer.clear()
+    } */
+
+    WAIT_PE.whenIsActive {
+      //when(dist_fsm_busy) {
+      //  delayTimer.clear() // CRITICAL: Keep timer reset until distFsm is done!
+      //} elsewhen(delayTimer.value < 10) {
+      //  delayTimer.increment() // Wait for PE flags to physically drop
+      when (array_computeDone(target_row)(target_col)) { 
+        goto(NEXT) 
+      } 
+    }
+
+    WAIT_PE_ALL.whenIsActive {
+      //when(dist_fsm_busy) {
+      //  delayTimer.clear() // CRITICAL: Keep timer reset until distFsm is done!
+      //} elsewhen(delayTimer.value < 10) {
+      //  delayTimer.increment() // Wait for PE flags to physically drop
+      when (all_array_computeDone) { 
+        goto(NEXT) 
+      } 
+    }
+
+    WAIT_ACCUM_ALL.whenIsActive { 
+      //when(delayTimer.value < 10) {
+      //  delayTimer.increment() // Wait for accumulator flush flags to drop
+      when (all_pipelined_accum_done) { 
+        goto(NEXT) 
+      } 
+    }
+ */
+        }
+
 
         ap_done := fsm.isActive(fsm.DONE)
         ap_idle := fsm.isActive(fsm.IDLE)
