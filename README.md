@@ -1,6 +1,8 @@
 # Bachelor Thesis 2026 - Ternary LLM FPGA Accelerator
 
-This repo hosts all the files for the LLM FPGA Accelerator project, including simulation tests.
+This repo hosts all the files for the LLM FPGA Accelerator bachelor project I did in 2026, including simulation tests. 
+The FPGA was programmed and deployed using the [Coyote](https://github.com/fpgasystems/Coyote) framework. All pre-built bitstreams can only be deployed on Coyote, however the source code may be compiled for other platforms as well.
+To generate the bitstreams for Coyote, follow the README [here](https://github.com/fpgasystems/ternaryLLM/tree/main/ternaryLLM_FPGA)
 
 # Directories
 
